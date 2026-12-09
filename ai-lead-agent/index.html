@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Lead Agent — Live Demo | Swarnnim Agnihotri</title><meta name="description" content="Live demo: an AI agent that answers customer questions, captures leads and hands over to WhatsApp. Built by Swarnnim Agnihotri."><style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#0b1220;color:#e8eef7;margin:0;padding:32px 18px 120px}main{max-width:760px;margin:0 auto}
+.badge{display:inline-block;background:#f5c542;color:#111;font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px;letter-spacing:.04em}
+h1{font-size:32px;line-height:1.15;margin:14px 0 8px}h1 span{color:#5eead4}.sub{color:#a9bcd4;font-size:17px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:22px 0}.card{background:#111c30;border:1px solid #22385c;border-radius:16px;padding:16px}.card b{display:block;font-size:16px;margin-bottom:6px}.card p{color:#a9bcd4;font-size:14px;line-height:1.5;margin:0}
+.chat{background:#0e1830;border:1px solid #22385c;border-radius:20px;padding:16px;margin:22px 0}.msgs{min-height:220px;max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.m{max-width:82%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45}.bot{background:#16263f;align-self:flex-start;border-bottom-left-radius:4px}.me{background:#0d9488;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.row{display:flex;gap:8px;margin-top:12px}input{flex:1;background:#0b1220;border:1px solid #2b4a6b;color:#fff;border-radius:12px;padding:12px;font-size:15px}button{background:#0d9488;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{background:#16263f;border:1px solid #2b4a6b;color:#cfe0f2;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.cta{display:block;text-align:center;background:#25d366;color:#06281a;font-weight:800;text-decoration:none;border-radius:14px;padding:15px;margin:18px 0;font-size:16px}
+small{color:#7d93b2;line-height:1.5;display:block}h2{font-size:21px;margin:26px 0 8px}
+</style></head><body><main>
+<span class="badge">LIVE DEMO</span>
+<h1>Meet your <span>AI Lead Agent</span></h1>
+<p class="sub">It answers customer questions in seconds, captures every lead with name + number, and hands hot buyers straight to your WhatsApp. Try it below — this demo runs a sample dental clinic.</p>
+<div class="chat"><div class="msgs" id="msgs"></div>
+<div class="row"><input id="in" placeholder="Ask about treatments, prices, timings…" aria-label="Chat message"><button id="send">Send</button></div>
+<div class="chips"><span class="chip">What are your timings?</span><span class="chip">Root canal price?</span><span class="chip">Book an appointment</span><span class="chip">Where are you located?</span></div></div>
+<div class="grid">
+<div class="card"><b>Answers instantly, 24×7</b><p>Trained on your services, prices and FAQs — in English, Hindi and Gujarati.</p></div>
+<div class="card"><b>Captures every lead</b><p>Name, number and need saved to your Google Sheet the moment they chat.</p></div>
+<div class="card"><b>Human handover</b><p>Serious buyers and tricky questions route to your WhatsApp with full context.</p></div>
+<div class="card"><b>Works everywhere</b><p>Your website, WhatsApp and Instagram — one agent, every channel.</p></div>
+</div>
+<h2>What you get</h2>
+<p class="sub">Custom AI agent trained on your business · lead capture to Google Sheet/CRM · WhatsApp handover · one revision round · handover guide. Intro pricing for first clients — message me for a quote.</p>
+<a class="cta" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20saw%20your%20AI%20Lead%20Agent%20demo%20and%20want%20one%20for%20my%20business.">Get this for my business on WhatsApp</a>
+<small>Demo by Swarnnim Agnihotri — premium websites &amp; AI automation. The clinic, prices and answers in this demo are samples; your agent uses your real business details.</small>
+</main><script>
+const msgs=document.getElementById('msgs'),inp=document.getElementById('in');let stage=0,lead={};
+function add(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+function bot(t){setTimeout(()=>add(t,'bot'),350)}
+add("Hi! I'm the AI assistant for BrightSmile Dental (demo). Ask me about treatments, prices or timings — or type 'book' to grab an appointment slot.",'bot');
+const faqs=[[/tim|hour|open/i,"We're open Mon–Sat, 9 AM to 7 PM. Sundays by appointment. Want me to book you a slot?"],[/root canal/i,"Root canal treatment starts at ₹4,500 (sample price). The exact quote depends on the tooth — a quick X-ray confirms it. Shall I book your check-up?"],[/implant/i,"Dental implants start at ₹22,000 including the crown (sample price), with EMI options. Want a free consultation slot?"],[/price|cost|charge/i,"Sample prices: cleaning ₹999, filling ₹1,500, root canal ₹4,500, implant ₹22,000. Your final quote is confirmed after a check-up. Want to book one?"],[/where|location|address|reach/i,"We're at Satellite, Ahmedabad (demo address) — easy parking nearby. I can share the Google Maps link on WhatsApp once you book."],[/braces|align/i,"Braces start at ₹28,000 and clear aligners at ₹65,000 (sample prices), both with monthly plans. Want a free smile assessment?"]];
+function reply(q){
+ if(stage===1){lead.name=q;stage=2;bot("Thanks, "+q.split(' ')[0]+"! What's the best WhatsApp number to confirm your appointment?");return}
+ if(stage===2){if(/\d{10}/.test(q.replace(/\D/g,''))){lead.phone=q;stage=3;bot("Perfect — lead captured ✅ Name: "+lead.name+" · Number: "+lead.phone+". In a live setup this lands in the clinic's Google Sheet instantly and the team confirms on WhatsApp. Anything else?")}else bot("That doesn't look like a 10-digit number — could you re-check?");return}
+ if(/book|appointment|slot/i.test(q)){stage=1;bot("Great, let's book you in. What's your name?");return}
+ for(const[re,a]of faqs){if(re.test(q)){bot(a);return}}
+ bot("Good question — in a live setup I'd answer from the clinic's real info, and anything I can't handle goes straight to the team on WhatsApp. Try asking about timings, prices, or type 'book'.");
+}
+function send(){const v=inp.value.trim();if(!v)return;add(v,'me');inp.value='';reply(v)}
+document.getElementById('send').onclick=send;inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{add(c.textContent,'me');reply(c.textContent)});
+</script></body></html>
