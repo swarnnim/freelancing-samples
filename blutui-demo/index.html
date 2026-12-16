@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Havenbrook Homes — Sample Demo (Blutui-ready build)</title><meta name="robots" content="noindex">
+<meta name="description" content="Sample home-builder site by Swarnnim Agnihotri. Code-first build structured for a direct port to the Blutui CMS for agencies. Fictional listings; no customer data is collected.">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0f1f2e;color:#eaf2f8;margin:0;line-height:1.55}
+a{color:#8fd3ff}header{background:#0b1826;padding:14px 16px;position:sticky;top:0;z-index:5;border-bottom:1px solid #24405c}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:.02em}.brand span{color:#c9a45c}
+.nav a{text-decoration:none;color:#dbe7f5;font-size:14px;margin-left:16px}
+.banner{background:#c9a45c;color:#10233a;font-weight:700;text-align:center;padding:10px 14px;font-size:14px}
+.hero{padding:44px 0 30px}.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.12;margin:0 0 12px}
+.hero p{font-size:18px;color:#b9cfe2;max-width:640px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.stat{background:#14304f;border:1px solid #2b4a6b;border-radius:12px;padding:12px 16px}
+.stat b{font-size:22px;display:block}.stat span{font-size:13px;color:#a9bfd6}
+h2{font-size:26px;margin:38px 0 6px}.sub{color:#a9bfd6;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#14304f;border:1px solid #2b4a6b;border-radius:14px;overflow:hidden;cursor:pointer}
+.card:hover{border-color:#c9a45c}
+.thumb{height:150px;display:flex;align-items:flex-end;padding:12px;font-weight:800;font-size:18px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.card .body{padding:14px 16px 16px}
+.price{font-size:20px;font-weight:800;color:#ffd98a}
+.meta{color:#a9bfd6;font-size:14px;margin-top:4px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#1f3a5c;color:#cfe6ff;margin-top:8px}
+.tag.sold{background:#5b2b2b;color:#ffc9c9}
+.detail{background:#0b1826;border:1px solid #c9a45c;border-radius:14px;padding:20px;margin-top:20px}
+.detail h3{margin:0 0 4px;font-size:24px}
+.detail .close{float:right;background:none;border:1px solid #2b4a6b;color:#dbe7f5;border-radius:8px;padding:6px 10px;cursor:pointer}
+form{background:#14304f;border:1px solid #2b4a6b;border-radius:14px;padding:20px;margin-top:8px}
+label{display:block;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #2b4a6b;background:#0b1826;color:#eaf2f8;font-size:15px}
+button.cta{background:#25d366;color:#062b16;font-weight:800;border:0;border-radius:999px;padding:13px 24px;margin-top:16px;cursor:pointer;font-size:15px}
+.map{width:100%;border-collapse:collapse;margin-top:8px}
+.map th,.map td{text-align:left;padding:10px 12px;border-bottom:1px solid #24405c;font-size:14px;vertical-align:top}
+.map th{color:#c9a45c}
+footer{border-top:1px solid #24405c;margin-top:44px;padding:22px 0 40px;color:#a9bfd6;font-size:14px}
+.muted{color:#a9bfd6}.small{font-size:13px}
+.pill{display:inline-block;background:#1f3a5c;border-radius:999px;padding:4px 10px;font-size:12px;margin:2px 4px 2px 0}
+</style></head><body>
+<header><div class="wrap nav"><div class="brand">Havenbrook <span>Homes</span></div>
+<nav><a href="#homes">Homes</a><a href="#enquire">Enquire</a><a href="#blutui-map">Blutui map</a></nav></div></header>
+<div class="banner">SAMPLE DEMO — fictional builder · code-first build structured for a direct Blutui port · not hosted on Blutui yet</div>
+<main class="wrap">
+<section class="hero">
+<h1>Homes built around the way you live.</h1>
+<p>Boutique builder, six current listings. Every home below is structured content — one record per home — so the sales team can edit price, status or photos without touching the design. That is the whole point of this demo.</p>
+<div class="stats">
+<div class="stat"><b>6</b><span>current listings</span></div>
+<div class="stat"><b>2–4 BHK</b><span>across 3 neighbourhoods</span></div>
+<div class="stat"><b>48 hrs</b><span>typical enquiry response (sample claim)</span></div>
+</div></section>
+
+<section id="homes">
+<h2>Current homes</h2>
+<p class="sub">Tap a home for details. Each card is rendered from one data record — the same record becomes a Blutui Collection entry on port. Shareable links work per home (e.g. #/homes/maple-villa).</p>
+<div class="grid" id="cards"></div>
+<div id="detail"></div>
+</section>
+
+<section id="enquire">
+<h2>Enquire about a home</h2>
+<p class="sub">Sample form. Nothing you type leaves this page — in the Blutui build this becomes a Blutui Form, with submissions listed in the project dashboard.</p>
+<form id="enquiry">
+<label for="f-name">Your name</label><input id="f-name" required autocomplete="name">
+<label for="f-phone">Phone / WhatsApp</label><input id="f-phone" required inputmode="tel" autocomplete="tel">
+<label for="f-home">Home you are interested in</label><select id="f-home"></select>
+<label for="f-msg">Anything we should know? (optional)</label><textarea id="f-msg" rows="3"></textarea>
+<button class="cta" type="submit">Send enquiry (sample)</button>
+<p class="small muted" id="form-note"></p>
+</form></section>
+
+<section id="blutui-map">
+<h2>How this maps to Blutui</h2>
+<p class="sub">Built by Swarnnim Agnihotri as a code-first demo for Graeme Blake, CEO of Blutui — to show platform fluency before the native Blutui account exists. Full porting notes: <a href="https://github.com/swarnnim/freelancing-samples/blob/main/blutui-demo/PORTING_MAP.md">PORTING_MAP.md</a>.</p>
+<table class="map">
+<tr><th>What you see here</th><th>Blutui feature</th><th>Port step</th></tr>
+<tr><td>6 homes in one data file, rendered by a loop</td><td>Collections + route patterns</td><td>Each record becomes a “Homes” Collection entry; <span class="pill">#/homes/{slug}</span> becomes <span class="pill">/homes/{slug}</span></td></tr>
+<tr><td>Hero, stats and section text</td><td>Canopy Blocks</td><td>Each section becomes a block the client edits on the page, inside the design</td></tr>
+<tr><td>Enquiry form + confirmation</td><td>Forms + submissions manager</td><td>Same fields as a Blutui Form; submissions land in the dashboard, not email</td></tr>
+<tr><td>One codebase, one live site</td><td>Cassettes</td><td>Festive-offer or campaign variant runs as a second Cassette on the same data</td></tr>
+<tr><td>Plain HTML / CSS / JS, no framework</td><td>Canvas + Courier</td><td>Markup lifts into Canvas templates almost unchanged; sync with Courier, review, publish</td></tr>
+</table>
+<p class="small muted">What this demo does <b>not</b> claim: it is not hosted on Blutui, and no Canopy edit, Collection entry or Cassette has been created yet — those need the Blutui account. What it does prove: the front end is already built the way Blutui expects it — content as data, sections as blocks, pages as routes — so the native rebuild is mechanical, not a redesign.</p>
+</section>
+</main>
+<footer><div class="wrap">
+<p>Sample prepared by Swarnnim Agnihotri. Fictional builder, fictional listings and prices; no customer data is collected on this page. Live-and-tested setup is guaranteed before handover; no revenue or appointment outcome is promised.</p>
+<p class="small">Blutui is a code-first CMS for agencies (Canvas templates, Courier CLI, Collections, Canopy editing, Cassettes, managed hosting). This page demonstrates the front end; the porting map shows the rest.</p>
+</div></footer>
+
+<script type="application/json" id="listings-data">
+[
+ {"slug":"maple-villa","name":"Maple Villa","area":"Green Acres","price":18500000,"beds":4,"baths":3,"size_sqft":2450,"status":"available","hue":152,"blurb":"Corner plot, double-height living room, kitchen garden and a study that fits a real desk."},
+ {"slug":"casa-luna","name":"Casa Luna","area":"Lakeview Enclave","price":14200000,"beds":3,"baths":2,"size_sqft":1780,"status":"available","hue":210,"blurb":"Morning light in every bedroom, a balcony over the lake walk, and storage that was actually planned."},
+ {"slug":"the-peepal-court","name":"The Peepal Court","area":"Old City Quarter","price":9800000,"beds":3,"baths":2,"size_sqft":1420,"status":"available","hue":32,"blurb":"Restored courtyard house: original peepal tree, modern plumbing, and a terrace built for evenings."},
+ {"slug":"iris-tower-4b","name":"Iris Tower 4B","area":"Tech Park Road","price":12600000,"beds":3,"baths":2,"size_sqft":1650,"status":"reserved","hue":265,"blurb":"High-floor apartment, city view, two covered parks and a gym that residents actually use."},
+ {"slug":"willow-cottage","name":"Willow Cottage","area":"Green Acres","price":7900000,"beds":2,"baths":2,"size_sqft":1150,"status":"available","hue":95,"blurb":"Small footprint, big garden. Single-level living for buyers who want less house and more life."},
+ {"slug":"meridian-penthouse","name":"Meridian Penthouse","area":"Lakeview Enclave","price":32000000,"beds":4,"baths":4,"size_sqft":3900,"status":"available","hue":345,"blurb":"Top-floor penthouse with a wraparound terrace, private lift lobby and a kitchen for serious cooking."}
+]
+</script>
+<script>
+var DATA=JSON.parse(document.getElementById('listings-data').textContent);
+function inr(n){return '\u20B9'+n.toLocaleString('en-IN');}
+function thumb(h,name){return 'background:linear-gradient(135deg,hsl('+h+',55%,38%),hsl('+((h+40)%360)+',60%,22%))';}
+function card(h){
+ return '<article class="card" data-slug="'+h.slug+'" tabindex="0" role="button" aria-label="'+h.name+'">'
+ +'<div class="thumb" style="'+thumb(h.hue,h.name)+'">'+h.name+'</div>'
+ +'<div class="body"><div class="price">'+inr(h.price)+'</div>'
+ +'<div class="meta">'+h.beds+' BHK · '+h.baths+' bath · '+h.size_sqft.toLocaleString('en-IN')+' sq ft · '+h.area+'</div>'
+ +'<span class="tag'+(h.status==='reserved'?' sold':'')+'">'+(h.status==='reserved'?'Reserved':'Available')+'</span>'
+ +'<p class="small muted">'+h.blurb+'</p></div></article>';
+}
+document.getElementById('cards').innerHTML=DATA.map(card).join('');
+var sel=document.getElementById('f-home');
+DATA.forEach(function(h){var o=document.createElement('option');o.value=h.slug;o.textContent=h.name+' — '+inr(h.price);sel.appendChild(o);});
+function show(slug){
+ var h=DATA.find(function(x){return x.slug===slug;});var box=document.getElementById('detail');
+ if(!h){box.innerHTML='';return;}
+ box.innerHTML='<div class="detail"><button class="close" onclick="location.hash=\'#homes\'">Close</button>'
+ +'<h3>'+h.name+'</h3><div class="price">'+inr(h.price)+'</div>'
+ +'<p>'+h.beds+' BHK · '+h.baths+' bath · '+h.size_sqft.toLocaleString('en-IN')+' sq ft · '+h.area+' · '+(h.status==='reserved'?'Reserved':'Available')+'</p>'
+ +'<p>'+h.blurb+'</p>'
+ +'<p class="small muted">In the Blutui build this page is a route pattern: /homes/'+h.slug+' — one template, one Collection entry. The enquiry form above is pre-filled with this home when you arrive from here.</p>'
+ +'<a href="#enquire" onclick="document.getElementById(\'f-home\').value=\''+h.slug+'\'">Enquire about '+h.name+' →</a></div>';
+ box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.getElementById('cards').addEventListener('click',function(e){var c=e.target.closest('.card');if(c){location.hash='#/homes/'+c.dataset.slug;}});
+document.getElementById('cards').addEventListener('keydown',function(e){if(e.key==='Enter'){var c=e.target.closest('.card');if(c){location.hash='#/homes/'+c.dataset.slug;}}});
+function route(){var m=location.hash.match(/#\/homes\/([\w-]+)/);show(m?m[1]:null);}
+window.addEventListener('hashchange',route);route();
+document.getElementById('enquiry').addEventListener('submit',function(e){
+ e.preventDefault();
+ document.getElementById('form-note').textContent='Sample only — captured on this page, sent nowhere. In the Blutui build this lands in the project\u2019s form submissions.';
+});
+</script>
+</body></html>
