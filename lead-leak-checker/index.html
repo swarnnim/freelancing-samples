@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Lead Leak Checker — free, no signup</title>
+<meta name="description" content="Paste your business website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your page, no signup, nothing stored.">
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --accent:#25d366; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; padding:24px 16px 64px; }
+  .wrap { max-width:680px; margin:0 auto; }
+  h1 { font-size:1.7rem; line-height:1.25; margin-bottom:8px; }
+  h1 span { color:var(--accent); }
+  .sub { color:var(--muted); margin-bottom:20px; }
+  .card { background:var(--card); border-radius:14px; padding:20px; margin:16px 0; }
+  label { display:block; font-weight:600; margin-bottom:6px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  input[type=url], input[type=text] { flex:1; min-width:220px; padding:12px 14px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:var(--ink); font-size:1rem; }
+  button { padding:12px 20px; border-radius:10px; border:0; background:var(--accent); color:#052e16; font-weight:700; font-size:1rem; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .hint { font-size:.85rem; color:var(--muted); margin-top:8px; }
+  .score { font-size:3.2rem; font-weight:800; line-height:1; }
+  .score small { font-size:1.2rem; color:var(--muted); }
+  .verdict { font-weight:700; margin-top:6px; }
+  .checks { list-style:none; margin-top:12px; }
+  .checks li { padding:10px 0; border-top:1px solid #334155; }
+  .checks .pass { color:var(--green); font-weight:700; }
+  .checks .fail { color:var(--red); font-weight:700; }
+  .checks .na { color:var(--muted); font-weight:700; }
+  .checks p { color:var(--muted); font-size:.92rem; }
+  .fixes ol { margin:8px 0 0 20px; }
+  .fixes li { margin-bottom:10px; }
+  .fixes li b { display:block; }
+  .fixes li span { color:var(--muted); font-size:.92rem; }
+  .cta { text-align:center; }
+  .cta a { display:inline-block; margin-top:10px; padding:12px 22px; border-radius:10px; background:var(--accent); color:#052e16; font-weight:700; text-decoration:none; }
+  .fine { font-size:.85rem; color:var(--muted); }
+  .fine h2 { font-size:1rem; color:var(--ink); margin-bottom:6px; }
+  .fine ul { margin-left:18px; }
+  .err { color:#fca5a5; }
+  .demo-link { color:var(--accent); cursor:pointer; text-decoration:underline; background:none; border:0; padding:0; font-size:.85rem; }
+  .hidden { display:none; }
+  footer { margin-top:28px; color:var(--muted); font-size:.85rem; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>WhatsApp <span>Lead Leak Checker</span></h1>
+  <p class="sub">Paste your business website link. In under a minute you get a lead-leak score out of 100 and your top 3 fixes — checked live from your own page. No signup, no email, nothing stored.</p>
+
+  <div class="card">
+    <label for="url">Your website link</label>
+    <div class="row">
+      <input type="url" id="url" placeholder="https://yourbusiness.com" autocomplete="off">
+      <button id="go" type="button">Check my site</button>
+    </div>
+    <p class="hint">We fetch your public page once, in your browser, and check only what is visible on it. <button class="demo-link" id="demo" type="button">Try a demo link</button></p>
+    <p class="hint hidden" id="status"></p>
+  </div>
+
+  <div class="card hidden" id="result">
+    <div class="score"><span id="scoreNum">–</span><small> / 100</small></div>
+    <p class="verdict" id="verdict"></p>
+    <p class="fine" id="scoreNote"></p>
+    <ul class="checks" id="checks"></ul>
+  </div>
+
+  <div class="card fixes hidden" id="fixesCard">
+    <h2>Your top 3 fixes</h2>
+    <ol id="fixes"></ol>
+  </div>
+
+  <div class="card hidden" id="failCard">
+    <h2>We couldn&rsquo;t load that page</h2>
+    <p class="err" id="failMsg"></p>
+    <p class="fine" style="margin-top:8px">No score is shown, because a score from a page we couldn&rsquo;t read would be invented. Check the link and try again, or run the quick self-check:</p>
+    <ul class="checks" id="manualList"></ul>
+  </div>
+
+  <div class="card cta">
+    <h2>Want a human to check the rest?</h2>
+    <p class="fine">This tool checks what is visible on your page. A manual audit also looks at your Google profile, your reply setup and the exact words enquirers see — a 5-minute video of 3 leaks.</p>
+    <p><strong>5 free manual audits a week.</strong></p>
+    <a id="auditLink" href="mailto:samrock9589@gmail.com?subject=Manual%20lead-leak%20audit%20request">Request my free audit</a>
+    <p class="fine" style="margin-top:10px">Send your link by email. No subscription, no obligation.</p>
+  </div>
+
+  <div class="card fine">
+    <h2>What this tool checks — and what it cannot</h2>
+    <ul>
+      <li><b>Checked, from your page itself:</b> a WhatsApp click-to-chat button, a tap-to-call link, an enquiry or booking form, answers to common questions on the page, a mobile-friendly viewport tag, and a real page title with readable text.</li>
+      <li><b>Not checked, and never guessed:</b> how fast anyone replies on WhatsApp, your Google ranking, how many visitors you get, or what enquirers actually do. Any tool that claims those numbers from a URL alone is inventing them.</li>
+      <li><b>Load time</b> is measured through the fetch used to read your page, so it is approximate — treat it as a rough signal, not a lab measurement.</li>
+    </ul>
+  </div>
+
+  <footer>Built by Swarnnim Agnihotri — WhatsApp lead-capture systems for clinics, cafes, salons and realtors. Sample first, fixed price.</footer>
+</div>
+
+<script>
+(function () {
+  var CHECKS = [
+    { id: "whatsapp", weight: 25, label: "WhatsApp click-to-chat button",
+      pass: "Found a WhatsApp link (wa.me or api.whatsapp.com) — visitors can message you in one tap.",
+      fail: "No WhatsApp link found on the page — visitors must save your number first, and most won't.",
+      fix: ["Add a WhatsApp button", "One tap-to-chat button (wa.me link) on every page, ideally floating. Enquirers message you instead of leaving."] },
+    { id: "call", weight: 15, label: "Tap-to-call link",
+      pass: "Found a tap-to-call (tel:) link — phone visitors can call without typing the number.",
+      fail: "No tap-to-call link found — on a phone, your number is text to copy, not a button to tap.",
+      fix: ["Make your number tappable", "Wrap the phone number in a tel: link so mobile visitors call in one tap."] },
+    { id: "form", weight: 20, label: "Enquiry or booking capture",
+      pass: "Found an enquiry form or a booking/appointment link — requests can arrive even when nobody is at the desk.",
+      fail: "No enquiry form or booking link found — after-hours enquiries have nowhere to go.",
+      fix: ["Capture the enquiry", "Add a short form (name + service + time) or a booking link, so requests are saved even after hours."] },
+    { id: "answers", weight: 15, label: "Answers to common questions on the page",
+      pass: "The page answers common questions (price, timings, booking, location) — fewer repeat messages to handle by hand.",
+      fail: "Common questions (price, timings, booking, location) are mostly unanswered on the page — every one of them becomes a message you must reply to.",
+      fix: ["Answer the repeat questions on the page", "Put price range, timings and how to book in plain text on the page, so enquirers don't have to ask."] },
+    { id: "mobile", weight: 10, label: "Mobile-friendly page setup",
+      pass: "Found a mobile viewport tag — the page is set up to display properly on phones.",
+      fail: "No mobile viewport tag found — the page may render badly on phones, where most local enquiries start.",
+      fix: ["Fix the mobile view", "Add a viewport tag and check the page on a phone — most local visitors arrive on mobile."] },
+    { id: "title", weight: 15, label: "Real title and readable content",
+      pass: "The page has a real title and readable text — visitors (and search) can tell what you do.",
+      fail: "Missing a clear title or readable text — visitors can't tell at a glance what you offer.",
+      fix: ["Say what you do, up front", "Give the page a clear title and one line stating the service, area and how to book."] }
+  ];
+
+  var ANSWER_WORDS = ["price", "pricing", "timing", "timings", "hours", "open", "book", "booking", "location", "address", "services", "treatment", "menu", "fees", "charges"];
+
+  function normalise(raw) {
+    raw = (raw || "").trim();
+    if (!raw) return null;
+    if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+    try { return new URL(raw).href; } catch (e) { return null; }
+  }
+
+  function fetchViaProxy(target) {
+    var urls = [
+      "https://api.allorigins.win/get?url=" + encodeURIComponent(target),
+      "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target)
+    ];
+    var t0 = performance.now();
+    function tryOne(i) {
+      if (i >= urls.length) return Promise.reject(new Error("fetch failed"));
+      return fetch(urls[i]).then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json().then(function (j) {
+          var html = (typeof j === "string") ? j : (j.contents || "");
+          if (!html) throw new Error("empty");
+          return { html: html, ms: Math.round(performance.now() - t0) };
+        });
+      }).catch(function () { return tryOne(i + 1); });
+    }
+    return tryOne(0);
+  }
+
+  function runChecks(doc, text) {
+    var lower = text.toLowerCase();
+    var hrefs = Array.prototype.map.call(doc.querySelectorAll("a[href]"), function (a) { return a.getAttribute("href") || ""; }).join(" ");
+    var results = {};
+    results.whatsapp = /wa\.me|api\.whatsapp\.com|web\.whatsapp\.com/i.test(hrefs + " " + text);
+    results.call = /tel:/i.test(hrefs);
+    var form = doc.querySelector("form");
+    var hasFields = form && /name|phone|tel|email|date|time|service|message/i.test(form.innerHTML);
+    var bookingLink = /book|appointment|reserve|enquir/i.test(hrefs);
+    results.form = !!(hasFields || bookingLink);
+    var hits = ANSWER_WORDS.filter(function (w) { return lower.indexOf(w) !== -1; }).length;
+    results.answers = hits >= 3 || /faq/i.test(text);
+    results.mobile = !!doc.querySelector('meta[name="viewport"]');
+    var title = (doc.querySelector("title") || {}).textContent || "";
+    results.title = title.trim().length > 3 && text.trim().length > 200;
+    return results;
+  }
+
+  function verdictFor(score) {
+    if (score >= 80) return "Looking strong — a few small leaks left.";
+    if (score >= 50) return "Leaking leads — the fixes below are worth doing this week.";
+    return "Most enquiries are slipping away — start with fix 1.";
+  }
+
+  var goBtn = document.getElementById("go");
+  var urlInput = document.getElementById("url");
+  var statusEl = document.getElementById("status");
+  var resultEl = document.getElementById("result");
+  var failCard = document.getElementById("failCard");
+  var fixesCard = document.getElementById("fixesCard");
+
+  document.getElementById("demo").addEventListener("click", function () {
+    urlInput.value = "https://swarnnim.github.io/freelancing-samples/dr-shah-clinic-wellness-demo/";
+    urlInput.focus();
+  });
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    statusEl.classList.remove("hidden");
+  }
+
+  function manualChecklist() {
+    var ul = document.getElementById("manualList");
+    ul.innerHTML = "";
+    CHECKS.forEach(function (c) {
+      var li = document.createElement("li");
+      li.innerHTML = "<b>" + c.label + "</b><p>" + c.fail.replace(/^No /, "Check whether there is no ").replace(/\.$/, ".") + "</p>";
+      ul.appendChild(li);
+    });
+  }
+
+  goBtn.addEventListener("click", function () {
+    var target = normalise(urlInput.value);
+    if (!target) { setStatus("Enter a valid website link, e.g. https://yourbusiness.com"); return; }
+    urlInput.value = target;
+    goBtn.disabled = true;
+    resultEl.classList.add("hidden");
+    failCard.classList.add("hidden");
+    fixesCard.classList.add("hidden");
+    setStatus("Loading your page…");
+    document.getElementById("auditLink").href =
+      "mailto:samrock9589@gmail.com?subject=" + encodeURIComponent("Manual lead-leak audit — " + target) +
+      "&body=" + encodeURIComponent("Hi Swarnnim,\n\nPlease send me a free manual lead-leak audit for this site:\n" + target + "\n\nThanks!");
+
+    fetchViaProxy(target).then(function (res) {
+      var doc = new DOMParser().parseFromString(res.html, "text/html");
+      var text = doc.body ? doc.body.innerText || "" : "";
+      var found = runChecks(doc, text);
+      var earned = 0, possible = 0, failed = [];
+      var list = document.getElementById("checks");
+      list.innerHTML = "";
+      CHECKS.forEach(function (c) {
+        possible += c.weight;
+        var ok = found[c.id];
+        if (ok) earned += c.weight; else failed.push(c);
+        var li = document.createElement("li");
+        li.innerHTML = '<span class="' + (ok ? "pass" : "fail") + '">' + (ok ? "✓ PASS" : "✕ GAP") + '</span> — <b>' + c.label + "</b> (" + c.weight + " pts)<p>" + (ok ? c.pass : c.fail) + "</p>";
+        list.appendChild(li);
+      });
+      var score = Math.round((earned / possible) * 100);
+      document.getElementById("scoreNum").textContent = score;
+      document.getElementById("verdict").textContent = verdictFor(score);
+      document.getElementById("scoreNote").textContent =
+        "Checked just now from your live page (" + target + "). Page loaded in about " + (res.ms / 1000).toFixed(1) +
+        "s through the reader used — approximate, not a lab measurement. Score is based on all 6 checks above; nothing was estimated or filled in.";
+      var fixes = document.getElementById("fixes");
+      fixes.innerHTML = "";
+      if (failed.length === 0) {
+        var li = document.createElement("li");
+        li.innerHTML = "<b>No leaks found in these 6 checks.</b><span>The checks above all pass. What this tool can't see — reply speed, Google profile, real visitor behaviour — is what the manual audit covers.</span>";
+        fixes.appendChild(li);
+      } else {
+        failed.slice(0, 3).forEach(function (c, i) {
+          var li = document.createElement("li");
+          li.innerHTML = "<b>" + (i + 1) + ". " + c.fix[0] + "</b><span>" + c.fix[1] + "</span>";
+          fixes.appendChild(li);
+        });
+      }
+      resultEl.classList.remove("hidden");
+      fixesCard.classList.remove("hidden");
+      setStatus("Checked " + target);
+      goBtn.disabled = false;
+    }).catch(function () {
+      document.getElementById("failMsg").textContent =
+        "The page at " + target + " could not be loaded from this browser (it may block outside readers, or the link may be wrong).";
+      manualChecklist();
+      failCard.classList.remove("hidden");
+      setStatus("Could not load that page — no score shown.");
+      goBtn.disabled = false;
+    });
+  });
+
+  urlInput.addEventListener("keydown", function (e) { if (e.key === "Enter") goBtn.click(); });
+})();
+</script>
+</body>
+</html>
