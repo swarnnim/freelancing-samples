@@ -136,20 +136,36 @@
     try { return new URL(raw).href; } catch (e) { return null; }
   }
 
+  // Fetch strategy (honest, no invented data):
+  //  1. Direct fetch first — works for same-origin pages and sites that allow CORS.
+  //  2. Public reader proxies as fallbacks (each can be down; a failed proxy is
+  //     reported as "couldn't load", never papered over with a guessed score).
+  //  Each attempt declares whether it returns JSON or raw HTML, because
+  //  treating a raw-HTML proxy as JSON silently breaks the fallback chain.
   function fetchViaProxy(target) {
-    var urls = [
-      "https://api.allorigins.win/get?url=" + encodeURIComponent(target),
-      "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target)
+    var attempts = [
+      { url: target, kind: "text", via: "direct" },
+      { url: "https://api.allorigins.win/get?url=" + encodeURIComponent(target), kind: "json", via: "allorigins" },
+      { url: "https://api.allorigins.win/raw?url=" + encodeURIComponent(target), kind: "text", via: "allorigins-raw" },
+      { url: "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target), kind: "text", via: "codetabs" },
+      { url: "https://corsproxy.io/?url=" + encodeURIComponent(target), kind: "text", via: "corsproxy" }
     ];
     var t0 = performance.now();
     function tryOne(i) {
-      if (i >= urls.length) return Promise.reject(new Error("fetch failed"));
-      return fetch(urls[i]).then(function (r) {
+      if (i >= attempts.length) return Promise.reject(new Error("fetch failed"));
+      var a = attempts[i];
+      return fetch(a.url).then(function (r) {
         if (!r.ok) throw new Error("http " + r.status);
-        return r.json().then(function (j) {
-          var html = (typeof j === "string") ? j : (j.contents || "");
-          if (!html) throw new Error("empty");
-          return { html: html, ms: Math.round(performance.now() - t0) };
+        if (a.kind === "json") {
+          return r.json().then(function (j) {
+            var html = (typeof j === "string") ? j : (j.contents || "");
+            if (!html) throw new Error("empty");
+            return { html: html, ms: Math.round(performance.now() - t0), via: a.via };
+          });
+        }
+        return r.text().then(function (html) {
+          if (!html || html.length < 50) throw new Error("empty");
+          return { html: html, ms: Math.round(performance.now() - t0), via: a.via };
         });
       }).catch(function () { return tryOne(i + 1); });
     }
@@ -239,8 +255,8 @@
       document.getElementById("scoreNum").textContent = score;
       document.getElementById("verdict").textContent = verdictFor(score);
       document.getElementById("scoreNote").textContent =
-        "Checked just now from your live page (" + target + "). Page loaded in about " + (res.ms / 1000).toFixed(1) +
-        "s through the reader used — approximate, not a lab measurement. Score is based on all 6 checks above; nothing was estimated or filled in.";
+        "Checked just now from your live page (" + target + "), read " + (res.via === "direct" ? "directly" : "via the " + res.via + " reader") + ". Page loaded in about " + (res.ms / 1000).toFixed(1) +
+        "s — approximate, not a lab measurement. Score is based on all 6 checks above; nothing was estimated or filled in.";
       var fixes = document.getElementById("fixes");
       fixes.innerHTML = "";
       if (failed.length === 0) {
@@ -260,7 +276,7 @@
       goBtn.disabled = false;
     }).catch(function () {
       document.getElementById("failMsg").textContent =
-        "The page at " + target + " could not be loaded from this browser (it may block outside readers, or the link may be wrong).";
+        "The page at " + target + " could not be loaded from this browser — a direct read and the public readers all failed (the readers themselves are sometimes down). It may block outside readers, or the link may be wrong.";
       manualChecklist();
       failCard.classList.remove("hidden");
       setStatus("Could not load that page — no score shown.");
