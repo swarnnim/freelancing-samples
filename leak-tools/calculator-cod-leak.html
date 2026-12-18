@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COD & Abandoned-Cart Leak Calculator for D2C Sellers — Free</title>
+<meta name="description" content="How much does your D2C store lose every month to COD returns (RTO) and abandoned carts? Enter your own numbers — free, no sign-up, nothing leaves your browser.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b0f14;color:#e8eef4;line-height:1.55;padding:24px 16px}
+  .wrap{max-width:680px;margin:0 auto}
+  h1{font-size:28px;line-height:1.2;margin-bottom:8px}
+  .sub{color:#9fb0c0;margin-bottom:24px}
+  .card{background:#141b24;border:1px solid #243040;border-radius:14px;padding:20px;margin-bottom:16px}
+  label{display:block;font-size:14px;color:#c6d3e0;margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  select{width:100%;padding:12px;border-radius:8px;border:1px solid #33465c;background:#0b0f14;color:#fff;font-size:16px}
+  input[type=range]{width:100%;accent-color:#f59e0b}
+  .val{color:#fbbf24;font-weight:700}
+  button{width:100%;padding:14px;border:0;border-radius:10px;background:#f59e0b;color:#231303;font-size:17px;font-weight:700;cursor:pointer;margin-top:18px}
+  button:hover{background:#fbbf24}
+  .result{display:none;background:#1d1503;border:1px solid #f59e0b;border-radius:14px;padding:22px;margin-top:16px}
+  .big{font-size:38px;font-weight:800;color:#fbbf24;line-height:1.1}
+  .big small{font-size:16px;color:#9fb0c0;font-weight:400}
+  .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2c2307;font-size:15px}
+  .row:last-child{border-bottom:0}
+  .row b{color:#fff}
+  .cta{margin-top:18px;background:#1a2635;border:1px solid #33465c;border-radius:10px;padding:16px;font-size:15px}
+  .cta a{color:#4ade80;font-weight:700}
+  .note{font-size:13px;color:#8fa1b3;margin-top:16px}
+  .back{font-size:14px;color:#9fb0c0}
+  .back a{color:#4ade80}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="back"><a href="index.html">&larr; All free tools</a></p>
+  <h1>COD &amp; Abandoned-Cart Leak Calculator</h1>
+  <p class="sub">For D2C sellers on Shopify, WooCommerce and Instagram shops. Your numbers, your browser — nothing is sent anywhere.</p>
+
+  <div class="card">
+    <label>Orders per month — <span class="val" id="ordersVal">300</span></label>
+    <input type="range" id="orders" min="20" max="5000" step="10" value="300">
+    <label>Average order value (Rs) — <span class="val" id="aovVal">Rs 900</span></label>
+    <input type="range" id="aov" min="200" max="5000" step="50" value="900">
+    <label>% of orders paid by COD — <span class="val" id="codVal">60%</span></label>
+    <input type="range" id="cod" min="0" max="100" value="60">
+    <label>COD return / RTO rate — <span class="val" id="rtoVal">20%</span></label>
+    <input type="range" id="rto" min="0" max="60" value="20">
+    <label>Shipping cost lost per returned COD order (Rs) — <span class="val" id="shipVal">Rs 120</span></label>
+    <input type="range" id="ship" min="0" max="400" step="10" value="120">
+    <label>Cart abandonment rate — <span class="val" id="abVal">70%</span></label>
+    <input type="range" id="ab" min="30" max="90" value="70">
+    <label>% of abandoned carts a WhatsApp nudge could recover — <span class="val" id="recVal">15%</span></label>
+    <input type="range" id="rec" min="5" max="40" value="15">
+    <button onclick="calc()">Calculate my monthly leak</button>
+  </div>
+
+  <div class="result" id="result">
+    <div class="big"><span id="leakMonth">Rs 0</span><br><small>leaking every month — RTO + abandoned carts</small></div>
+    <div style="height:14px"></div>
+    <div class="row"><span>Lost to COD returns (RTO) / month</span><b id="rtoLoss">Rs 0</b></div>
+    <div class="row"><span>Recoverable from abandoned carts / month</span><b id="cartRec">Rs 0</b></div>
+    <div class="row"><span>Leak / year</span><b id="leakYear">Rs 0</b></div>
+    <div class="row"><span>A Rs 14,999 Lead System pays for itself in</span><b id="breakeven">—</b></div>
+    <div class="cta">
+      <b>Want the recovery plan for your store?</b><br>
+      I build WhatsApp agents that confirm COD orders before dispatch, recover abandoned carts and answer order queries instantly. Get a free 1-page plan based on your numbers:
+      <a href="https://forms.gle/RPBq3sJft6L6xhPH7" target="_blank" rel="noopener">Get my free recovery plan &rarr;</a>
+      <br><span style="color:#8fa1b3;font-size:13px">No spam. One email with your plan, nothing else unless you reply. — Swarnnim Agnihotri</span>
+    </div>
+  </div>
+
+  <p class="note">Assumptions shown, not hidden: RTO loss = returned COD orders &times; (shipping lost + half the order value tied up in reverse logistics and re-shipping — adjust shipping if your courier charges differ). Cart recovery = checkouts started &times; abandonment &times; recovery % &times; order value, where checkouts started is estimated from orders &divide; (1 &minus; abandonment). Edit the recovery % to match your own experience. Estimates from your own inputs, not guarantees.</p>
+</div>
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = n => "Rs " + Math.round(n).toLocaleString("en-IN");
+  const ids = ["orders","aov","cod","rto","ship","ab","rec"];
+  ids.forEach(id=>$(id).addEventListener("input",()=>{
+    $("ordersVal").textContent=$("orders").value;
+    $("aovVal").textContent=fmt(+$("aov").value);
+    $("codVal").textContent=$("cod").value+"%";
+    $("rtoVal").textContent=$("rto").value+"%";
+    $("shipVal").textContent=fmt(+$("ship").value);
+    $("abVal").textContent=$("ab").value+"%";
+    $("recVal").textContent=$("rec").value+"%";
+  }));
+  function calc(){
+    const orders=+ $("orders").value, aov=+ $("aov").value,
+          cod=+ $("cod").value/100, rto=+ $("rto").value/100,
+          ship=+ $("ship").value, ab=+ $("ab").value/100, rec=+ $("rec").value/100;
+    const codOrders = orders*cod;
+    const returned = codOrders*rto;
+    const rtoLoss = returned*(ship + aov*0.5); // shipping lost + half order value stuck in return cycle
+    const checkouts = orders/(1-ab);
+    const abandoned = checkouts*ab;
+    const cartRec = abandoned*rec*aov;
+    const leak = rtoLoss + cartRec;
+    $("rtoLoss").textContent = fmt(rtoLoss);
+    $("cartRec").textContent = fmt(cartRec);
+    $("leakMonth").textContent = fmt(leak);
+    $("leakYear").textContent = fmt(leak*12);
+    $("breakeven").textContent = cartRec>0 ? Math.max(1,Math.ceil(14999/cartRec*30))+" days (on cart recovery alone)" : "—";
+    $("result").style.display="block";
+    $("result").scrollIntoView({behavior:"smooth"});
+  }
+</script>
+</body>
+</html>
