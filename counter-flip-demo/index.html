@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Counter Flip — Be the Customer, Then Be the Owner (Demo)</title>
+<meta name="description" content="A 60-second interactive demo: first you play the customer messaging a business on WhatsApp, then you flip the counter and see exactly what the owner sees — lead score, value, follow-up. Sample data only, nothing is sent.">
+<style>
+  :root{
+    --bg:#0a0f0d; --card:#121a17; --card2:#0f1513; --ink:#eef5f0; --muted:#9db3a8;
+    --line:#223029; --green:#25d366; --green-d:#128c7e; --violet:#7c5cff; --amber:#f5a623;
+    --red:#ef4444; --wa-bg:#efeae2; --wa-head:#008069; --bubble-bot:#fff; --bubble-user:#dcf8c6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:0 0 64px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+  header{padding:28px 0 8px;text-align:center}
+  .eyebrow{display:inline-block;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--green);border:1px solid #1e3a2c;background:#0f1f17;padding:6px 12px;border-radius:99px;font-weight:700}
+  h1{font-size:clamp(1.7rem,4.5vw,2.7rem);line-height:1.12;margin:14px 0 10px;letter-spacing:-.02em}
+  h1 span{color:var(--green)}
+  .sub{color:var(--muted);max-width:640px;margin:0 auto;font-size:1.02rem}
+  .sub b{color:var(--ink)}
+  /* honesty banner */
+  .honest{max-width:1060px;margin:16px auto 0;padding:10px 14px;border:1px dashed #3a5a48;border-radius:12px;background:#0e1a14;color:#b8d2c2;font-size:.88rem;text-align:center}
+  .honest b{color:#d7ecdd}
+  /* progress: 3 steps + 60s clock */
+  .steps{display:flex;gap:10px;align-items:center;justify-content:center;margin:22px 0 4px;flex-wrap:wrap}
+  .step{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:.9rem;font-weight:600}
+  .step .n{width:22px;height:22px;border-radius:50%;background:#223029;display:grid;place-items:center;font-size:.78rem;color:var(--ink)}
+  .step.on{border-color:var(--green);color:var(--ink)}
+  .step.on .n{background:var(--green);color:#052e16}
+  .step.done .n{background:var(--green-d);color:#fff}
+  .clock{font-variant-numeric:tabular-nums;font-weight:800}
+  .clock b{color:var(--green);font-size:1.15rem}
+  .grid{display:grid;grid-template-columns:1fr;gap:20px;margin-top:20px}
+  @media(min-width:900px){.grid{grid-template-columns:400px 1fr;align-items:start}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .card h2{font-size:1.15rem;margin-bottom:4px}
+  .card .hint{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+  /* niche picker */
+  .niches{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .niche{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+  .niche:hover{border-color:var(--green)}
+  .niche.on{border-color:var(--green);background:#12291d;box-shadow:0 0 0 1px var(--green)}
+  .niche .ic{font-size:1.5rem}
+  .niche b{display:block;margin-top:6px}
+  .niche span{color:var(--muted);font-size:.84rem}
+  .bizline{margin-top:14px;padding:12px;border-radius:12px;background:#0d1f16;border:1px solid #1e3a2c;font-size:.92rem}
+  .bizline b{color:var(--green)}
+  /* race bar */
+  .race{margin-top:18px}
+  .race h3{font-size:.95rem;margin-bottom:8px}
+  .race-row{display:grid;grid-template-columns:110px 1fr 74px;gap:8px;align-items:center;font-size:.86rem;margin:7px 0}
+  .race-row .who{font-weight:700}
+  .bar{height:10px;background:#0a0f0d;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .bar .fast{background:linear-gradient(90deg,var(--green),#7cf2a8);width:4%}
+  .bar .slow{background:linear-gradient(90deg,var(--amber),var(--red));width:100%}
+  .race-row .t{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+  .race small{color:var(--muted)}
+  .race small a{color:#8fd6a8}
+  /* calculator */
+  .calc label{display:block;font-weight:600;font-size:.92rem;margin:14px 0 4px}
+  .calc label output{float:right;color:var(--green)}
+  input[type=range]{width:100%;accent-color:var(--green)}
+  .calc .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .calc select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0a0f0d;color:var(--ink);font:inherit}
+  .money{margin-top:16px;padding:16px;border-radius:14px;background:#0d1f16;border:1px solid #1e3a2c;text-align:center}
+  .money .big{font-size:2.1rem;font-weight:800;line-height:1.1}
+  .money .big small{font-size:1rem;color:var(--muted);font-weight:600}
+  .money p{color:var(--muted);font-size:.88rem;margin-top:4px}
+  .money .formula{font-size:.8rem;color:#7fa08d;margin-top:8px}
+  .assump{font-size:.82rem;color:var(--muted);margin-top:10px}
+  .assump summary{cursor:pointer;color:#c4d8c9;font-weight:600}
+  /* phone + flip */
+  .stage{perspective:1400px}
+  .flipper{position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+  .flipper.flipped{transform:rotateY(180deg)}
+  .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .face.back{position:absolute;inset:0;transform:rotateY(180deg)}
+  .phone{width:100%;max-width:400px;margin:0 auto;background:var(--wa-bg);color:#111b21;border-radius:36px;border:10px solid #1f2c34;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden;display:flex;flex-direction:column;height:640px}
+  .chat-head{background:var(--wa-head);color:#fff;display:flex;align-items:center;gap:10px;padding:12px}
+  .avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px;font-weight:700;background:linear-gradient(135deg,#00a884,#075e54)}
+  .chat-head .who{flex:1;min-width:0}
+  .chat-head .who b{font-size:15px;display:block}
+  .chat-head .who span{font-size:12px;opacity:.85}
+  .pill{font-size:11px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:99px;white-space:nowrap}
+  .chat{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:18px 18px}
+  .msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:.93rem;line-height:1.45;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg.bot{background:var(--bubble-bot);align-self:flex-start;border-bottom-left-radius:3px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+  .msg.user{background:var(--bubble-user);align-self:flex-end;border-bottom-right-radius:3px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+  .msg .meta{display:block;font-size:.68rem;color:#667781;text-align:right;margin-top:3px}
+  .msg.card-msg{padding:0;overflow:hidden;max-width:88%}
+  .msg.card-msg .cbody{padding:10px 12px}
+  .msg.card-msg .cfoot{background:#f0f2f5;padding:8px 12px;font-size:.82rem;color:#008069;font-weight:700}
+  .typing{display:inline-flex;gap:4px;padding:12px 14px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#90a4ae;animation:tp 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes tp{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px 4px}
+  .chip{border:1px solid #b8c4c0;background:#fff;color:#008069;border-radius:99px;padding:8px 13px;font-size:.86rem;font-weight:600;cursor:pointer;font:inherit}
+  .chip:hover{background:#e7f8f1}
+  .composer{display:flex;gap:8px;padding:10px 12px;background:#f0f2f5}
+  .composer input{flex:1;padding:11px 14px;border:0;border-radius:99px;font-size:.95rem;font:inherit;outline:none;min-width:0}
+  .composer button{width:44px;height:44px;border-radius:50%;border:0;background:var(--wa-head);color:#fff;font-size:18px;cursor:pointer;flex:none}
+  .flipbar{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;padding:13px 16px;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer}
+  .btn.go{background:var(--green);color:#052e16}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  /* owner view (back of phone) */
+  .owner{background:#0f1513;color:var(--ink);border-radius:36px;border:10px solid #1f2c34;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden;height:640px;display:flex;flex-direction:column}
+  .owner-head{background:linear-gradient(135deg,#1b2a23,#12291d);padding:16px;border-bottom:1px solid var(--line)}
+  .owner-head b{font-size:1.05rem}
+  .owner-head span{display:block;color:var(--muted);font-size:.85rem}
+  .owner-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .kpi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .kpi div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .kpi b{font-size:1.25rem;display:block}
+  .kpi span{font-size:.75rem;color:var(--muted)}
+  .leadrow{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.9rem}
+  .leadrow b{color:var(--green)}
+  .tag{display:inline-block;background:#1e3a2c;color:#a9e6bd;border-radius:99px;padding:2px 9px;font-size:.75rem;font-weight:700;margin:2px 2px 0 0}
+  .todo{list-style:none;font-size:.9rem}
+  .todo li{padding:8px 0;border-top:1px solid var(--line)}
+  .todo li:first-child{border-top:0}
+  .todo .done{color:var(--green);font-weight:700}
+  /* result + CTA */
+  .result{margin-top:20px;text-align:center}
+  .result .score{font-size:2.6rem;font-weight:800}
+  .result .score small{font-size:1rem;color:var(--muted)}
+  .cta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .cta-row a,.cta-row button{display:inline-block;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none;font:inherit;cursor:pointer;border:0}
+  .cta-wa{background:var(--green);color:#052e16}
+  .cta-copy{background:#1c2b23;color:var(--ink);border:1px solid var(--line)}
+  .fine{max-width:680px;margin:18px auto 0;color:var(--muted);font-size:.85rem;text-align:center}
+  .fine a{color:#8fd6a8}
+  .sources{margin-top:26px}
+  .sources h2{font-size:1rem;margin-bottom:8px}
+  .sources li{color:var(--muted);font-size:.86rem;margin:4px 0 4px 18px}
+  .sources a{color:#8fd6a8;word-break:break-all}
+  @media (prefers-reduced-motion:reduce){.flipper{transition:none}.msg{animation:none}.typing i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="eyebrow">New demo concept · Round 6 · Inventor lane 2</span>
+  <h1>The Counter Flip — <span>be the customer,<br>then be the owner.</span></h1>
+  <p class="sub">Most demos show you a chatbot. This one lets you <b>feel both sides of the sale</b>: first you message the business as a customer, then you flip the phone and see exactly what the owner sees — the lead, its value, and the follow-up already done. <b>60 seconds. No signup. Nothing you type leaves this page.</b></p>
+</header>
+
+<div class="honest"><b>Honest labels:</b> sample business, sample prices, sample slots — no real booking, order or message is made. Reply-time bars use published research (cited below), not this demo's clients. The money figure is an <b>illustration from your own slider inputs</b> under stated assumptions — not a promise.</div>
+
+<div class="steps" id="steps" aria-label="Demo progress">
+  <div class="step on" id="st1"><span class="n">1</span> Pick a business</div>
+  <div class="step" id="st2"><span class="n">2</span> Play the customer</div>
+  <div class="step" id="st3"><span class="n">3</span> Flip — be the owner</div>
+  <div class="step clock" title="Counts down from your first tap">⏱ <b id="clock">60</b>s left</div>
+</div>
+
+<div class="grid">
+  <!-- LEFT: controls -->
+  <div>
+    <section class="card" aria-label="Choose a business">
+      <h2>Step 1 — Whose counter is this?</h2>
+      <p class="hint">Pick the business closest to yours. The chat, prices and follow-up change with it — the agent is the same idea in every niche.</p>
+      <div class="niches" id="niches" role="group" aria-label="Business type">
+        <button class="niche on" data-niche="clinic"><span class="ic">🏥</span><b>Clinic</b><span>Appointments, reminders, no-shows</span></button>
+        <button class="niche" data-niche="coaching"><span class="ic">🎓</span><b>Coaching class</b><span>Batch enquiry, fees, demo class</span></button>
+        <button class="niche" data-niche="d2c"><span class="ic">🛍️</span><b>D2C store</b><span>COD confirm, order status, returns</span></button>
+        <button class="niche" data-niche="realtor"><span class="ic">🏠</span><b>Realtor</b><span>Site visit, price, availability</span></button>
+      </div>
+      <div class="bizline" id="bizline"></div>
+
+      <div class="race">
+        <h3>⚡ The reply race — why the first minute matters</h3>
+        <div class="race-row"><span class="who">🤖 With agent</span><div class="bar"><i class="fast"></i></div><span class="t" id="raceFast">~8 sec</span></div>
+        <div class="race-row"><span class="who">🕐 Typical business</span><div class="bar"><i class="slow"></i></div><span class="t">4h 50m</span></div>
+        <small>Typical reply 4h 50m is the published average from Chili Piper's 2022 audit of B2B demo requests (vendors that never replied excluded). MIT/InsideSales (2007): contacting a lead within 5 minutes vs 30 made qualification <b>21× more likely</b>. Sources below.</small>
+      </div>
+    </section>
+
+    <section class="card calc" aria-label="Money calculator" style="margin-top:20px">
+      <h2>Your numbers, your leak — live</h2>
+      <p class="hint">Move the sliders to your real business. The figure updates instantly. It is an illustration, and the maths is shown — change the assumption if you disagree with it.</p>
+      <label>WhatsApp / form enquiries per day <output id="oEnq">10 / day</output></label>
+      <input type="range" id="enq" min="1" max="50" value="10" aria-label="Enquiries per day">
+      <label>Average value of one converted enquiry <output id="oVal">₹800</output></label>
+      <input type="range" id="val" min="200" max="5000" step="100" value="800" aria-label="Average value">
+      <div class="row2">
+        <div>
+          <label for="lost">Share lost to slow/no reply</label>
+          <select id="lost">
+            <option value="0.23">23% — never replied (HBR audit)</option>
+            <option value="0.15">15% — cautious estimate</option>
+            <option value="0.35">35% — busy solo owner</option>
+            <option value="0.50">50% — replies next day</option>
+          </select>
+        </div>
+        <div>
+          <label for="conv">Of the saved ones, % that convert</label>
+          <select id="conv">
+            <option value="0.30">30%</option>
+            <option value="0.20">20%</option>
+            <option value="0.50">50%</option>
+          </select>
+        </div>
+      </div>
+      <div class="money">
+        <div class="big"><span id="moneyOut">₹16,560</span><small> / month</small></div>
+        <p id="moneyLine">illustrative value at stake — enquiries a fast reply could rescue</p>
+        <div class="formula" id="formula"></div>
+      </div>
+      <details class="assump">
+        <summary>What this number assumes (tap to read)</summary>
+        <p style="margin-top:8px">Monthly value = enquiries/day × 30 days × share-lost × conversion-rate × average value. The “share lost” default (23%) is the share of companies that never replied at all in the Harvard Business Review audit of 2,241 US companies (2011) — used here only as a planning assumption, not as a claim about your business. Your real figure depends on your actual reply speed and close rate, which only your own inbox can show. The demo agent does not guarantee any conversion rate.</p>
+      </details>
+    </section>
+  </div>
+
+  <!-- RIGHT: the phone -->
+  <div>
+    <div class="stage">
+      <div class="flipper" id="flipper">
+        <!-- FRONT: customer view -->
+        <div class="face front">
+          <div class="phone" aria-label="Customer chat demo">
+            <div class="chat-head">
+              <div class="avatar" id="avatar">🏥</div>
+              <div class="who"><b id="bizName">Sunrise Clinic — sample</b><span id="bizStatus">online · replies instantly in this demo</span></div>
+              <span class="pill" id="replyPill">⏱ reply: —</span>
+            </div>
+            <div class="chat" id="chat" aria-live="polite"></div>
+            <div class="chips" id="chips"></div>
+            <div class="composer">
+              <input id="input" type="text" placeholder="Type as the customer… try “price?”" aria-label="Type a message as the customer" autocomplete="off">
+              <button id="send" aria-label="Send message">➤</button>
+            </div>
+          </div>
+        </div>
+        <!-- BACK: owner view -->
+        <div class="face back">
+          <div class="owner" aria-label="Owner dashboard demo">
+            <div class="owner-head"><b>📋 Owner view — the same conversation</b><span id="ownerSub">Sunrise Clinic · today · sample data only</span></div>
+            <div class="owner-body">
+              <div class="kpi">
+                <div><b id="kReply">—</b><span>first reply</span></div>
+                <div><b id="kScore">—</b><span>lead score /100</span></div>
+                <div><b id="kValue">—</b><span>booking value</span></div>
+              </div>
+              <div class="leadrow" id="leadRow"></div>
+              <div class="leadrow"><b>🏷️ Auto-tags</b><br><span id="tags"></span></div>
+              <div class="leadrow"><b>✅ Already done — no human touched this</b>
+                <ul class="todo" id="todo"></ul>
+              </div>
+              <div class="leadrow"><b>👤 Needs a human next</b><br><span id="humanNext"></span></div>
+              <button class="btn go" id="flipBack" style="margin-top:2px">← Back to the customer chat</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flipbar">
+      <button class="btn go" id="flipBtn" disabled>🔄 Flip the counter — see the owner's side</button>
+      <button class="btn ghost" id="resetBtn">↺ Restart demo</button>
+    </div>
+
+    <section class="card result" id="resultCard" hidden>
+      <h2>Your 60-second result</h2>
+      <div class="score"><span id="resTime">—</span><small> from first tap to confirmed booking</small></div>
+      <p class="hint" id="resLine" style="margin-top:6px"></p>
+      <div class="cta-row">
+        <a class="cta-wa" id="waCta" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20Counter%20Flip%20demo%20%E2%80%94%20please%20send%20me%20a%20sample%20for%20my%20business" target="_blank" rel="noopener">💬 WhatsApp Swarnnim — send me a sample for my business</a>
+        <button class="cta-copy" id="copyBtn">📋 Copy my demo summary</button>
+        <button class="cta-copy" id="dlBtn">⬇ Download summary (.md)</button>
+      </div>
+      <p class="fine">Prices for a build are quoted after discovery — the clinic Lead System on Sam's samples page is Rs 14,999, Agent Care Rs 4,999/mo. Nothing in this demo is a quote for your business.</p>
+    </section>
+  </div>
+</div>
+
+<section class="wrap sources">
+  <h2>Sources — free, public, checked 19 Dec 2026</h2>
+  <ul>
+    <li>Interactive demos convert ~32% higher than static/live-only demos (Walnut 2026 platform data, via PageDuel) — <a href="https://pageduel.com/blog/interactive-demo-vs-static-screenshot-ab-test">pageduel.com/blog/interactive-demo-vs-static-screenshot-ab-test</a></li>
+    <li>Interactive-demo viewers convert 24.35% vs 3.05% for non-viewers (Storylane 2026, 110,257 sessions, via Dale) — <a href="https://getdale.com/interactive-demo-conversion-rate-2026-benchmarks-that-actually-matter/">getdale.com/interactive-demo-conversion-rate-2026-benchmarks-that-actually-matter</a></li>
+    <li>MIT / InsideSales Lead Response Management Study (2007, Oldroyd): 5-min vs 30-min contact — 100× contact odds, 21× qualification odds; 15,000+ leads — via <a href="https://cognautic.com/answers/speed-to-lead-statistics">cognautic.com/answers/speed-to-lead-statistics</a></li>
+    <li>Harvard Business Review, “The Short Life of Online Sales Leads” (2011): average first reply 42 hours; 23% never replied; reply within an hour ≈ 7× more likely to qualify — via <a href="https://cognautic.com/answers/speed-to-lead-statistics">cognautic.com/answers/speed-to-lead-statistics</a></li>
+    <li>Chili Piper vendor audit (2022): average vendor response 4h 50m, excluding never-replies — via <a href="https://cognautic.com/answers/speed-to-lead-statistics">cognautic.com/answers/speed-to-lead-statistics</a></li>
+    <li>WhatsApp business messages ~98% open rate (platform data, Ominiflow 2026 benchmark of 1,500+ accounts — vendor data, treat as directional) — <a href="https://ominiflow.com/blog/whatsapp-api-benchmark-2026">ominiflow.com/blog/whatsapp-api-benchmark-2026</a></li>
+  </ul>
+</section>
+
+<p class="fine">Built by Swarnnim Agnihotri (Sam10) — demo concept “The Counter Flip”, Round 6 Inventor lane 2, 19 Dec 2026. Single file, no external dependencies, no tracking, no data sent anywhere. All businesses, people, prices, slots and results are fictional samples. The agent in this demo is a small keyword script — a production build connects to the business's real calendar, catalogue and WhatsApp number.</p>
+</div>
+
+<script>
+"use strict";
+/* ---------- sample data only — no real business, client or result ---------- */
+const NICHES = {
+  clinic: {icon:"🏥", name:"Sunrise Clinic — sample", status:"online · replies instantly in this demo",
+    line:"<b>Sunrise Clinic (sample)</b> · General consult ₹500 · Dental ₹700 · Skin ₹800 · Eye ₹600 · pay at clinic, no advance in chat.",
+    greet:"Namaste! This is Sunrise Clinic's assistant (demo). How can I help — a slot, a fee, or directions?",
+    chips:["Do you have a slot tomorrow?","What is the dental fee?","Where is the clinic?"],
+    price:"₹500", priceLabel:"General consultation", value:"₹500", valueLabel:"consultation fee (pay at clinic)",
+    confirmTitle:"✅ Appointment confirmed (sample)", confirmBody:"General consultation · Tomorrow, 10:30 AM · Dr. Meera (sample) · Token A-12 · Pay ₹500 at the clinic.",
+    tags:["appointment","tomorrow 10:30","first-visit","high-intent"], score:86,
+    todo:["Replied in seconds — customer never waited","Asked one question, then offered the earliest slot","Booked + sent confirmation + reminder set (demo: 24h & 2h before)","Added to today's list — no double-booking in this sample"],
+    human:"Confirming the slot on the real calendar and greeting the patient at arrival. The agent never invents a doctor's availability in production — it reads the calendar.",
+    kw:{slot:1, price:1, fee:1, cost:1, location:1, where:1, address:1, discount:0}},
+  coaching:{icon:"🎓", name:"BrightPath Coaching — sample", status:"online · replies instantly in this demo",
+    line:"<b>BrightPath Coaching (sample)</b> · Class 10 Science batch ₹2,500/mo · Free demo class every Saturday 11 AM.",
+    greet:"Hi! This is BrightPath Coaching's assistant (demo). Want batch timings, fees, or a free demo class?",
+    chips:["When is the next batch?","What are the fees?","Can I attend a free demo class?"],
+    price:"₹2,500/mo", priceLabel:"Class 10 Science batch", value:"₹2,500", valueLabel:"first month fee (sample)",
+    confirmTitle:"✅ Demo class booked (sample)", confirmBody:"Free demo class · Saturday, 11:00 AM · Class 10 Science · Seat held for you — bring one friend free (sample offer).",
+    tags:["demo-class","saturday 11 AM","price-aware","high-intent"], score:82,
+    todo:["Replied in seconds — parent never waited","Answered fees exactly as listed — no invented discount","Booked the free demo class + reminder set (demo)","Noted 'bring a friend' so the counsellor can follow up once"],
+    human:"The counsellor calls once before Saturday to confirm. The agent never promises a seat the batch doesn't have — it reads real batch capacity in production.",
+    kw:{batch:1, fee:1, price:1, cost:1, demo:1, free:1, timing:1, when:1}},
+  d2c:{icon:"🛍️", name:"UrbanKraft Store — sample", status:"online · replies instantly in this demo",
+    line:"<b>UrbanKraft Store (sample)</b> · Handloom cotton kurta ₹1,499 · COD available · Free returns in 7 days.",
+    greet:"Hello! This is UrbanKraft's assistant (demo). Ask me about COD, delivery, sizes — or track an order.",
+    chips:["Is COD available?","How long is delivery?","What is the return policy?"],
+    price:"₹1,499", priceLabel:"Handloom cotton kurta", value:"₹1,499", valueLabel:"order value (sample)",
+    confirmTitle:"✅ Order confirmed (sample)", confirmBody:"Handloom cotton kurta, M · ₹1,499 · COD · Delivery in 3–4 days · Return free within 7 days. No payment taken in this demo.",
+    tags:["COD","kurta M","delivery 3–4 days","ready-to-buy"], score:91,
+    todo:["Replied in seconds — shopper never waited","Confirmed COD with a YES reply (demo) — cuts fake/RTO orders in production","Sent order summary + delivery window","Flagged size M stock check for the owner"],
+    human:"Packing and dispatch. In production the agent verifies COD by reply and checks real stock before confirming — it never confirms what isn't in stock.",
+    kw:{cod:1, delivery:1, return:1, price:1, cost:1, size:1, track:1}},
+  realtor:{icon:"🏠", name:"Havenbrook Homes — sample", status:"online · replies instantly in this demo",
+    line:"<b>Havenbrook Homes (sample)</b> · 3 BHK from ₹68 lakh · Site visits Sat–Sun 10 AM–6 PM · 6 sample listings.",
+    greet:"Hi! This is Havenbrook Homes' assistant (demo). Looking for a 3 BHK, a site visit, or a price list?",
+    chips:["Show me 3 BHK options","Can I visit this weekend?","What is the price?"],
+    price:"₹68 lakh+", priceLabel:"3 BHK, from", value:"₹68,00,000", valueLabel:"property value (sample listing)",
+    confirmTitle:"✅ Site visit booked (sample)", confirmBody:"3 BHK, Maple Villa (sample) · Saturday, 11:00 AM · Pickup from Ujala Circle available · Agent: Priya (sample).",
+    tags:["site-visit","saturday 11 AM","3 BHK","high-intent"], score:88,
+    todo:["Replied in seconds — buyer never waited","Matched 3 BHK + budget before offering a visit","Booked the visit + sent location pin (demo) + reminder set","Sent the shortlist to the agent's phone so no lead sits unread"],
+    human:"The site-visit agent hosts the visit. In production the agent only offers homes actually available — it reads the live listings, never a stale PDF.",
+    kw:{visit:1, price:1, cost:1, bhk:1, "3":1, location:1, where:1, available:1}}
+};
+let niche = "clinic";
+let startedAt = null, firstReplyMs = null, booked = false, flipDone = false, clockInt = null, secsLeft = 60;
+const $ = id => document.getElementById(id);
+const chat = $("chat"), chipsEl = $("chips"), input = $("input");
+
+function nowTime(){const d=new Date();let h=d.getHours(),m=String(d.getMinutes()).padStart(2,"0");const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+m+" "+ap;}
+function startClock(){ if(startedAt) return; startedAt=Date.now();
+  clockInt=setInterval(()=>{const el=Math.floor((Date.now()-startedAt)/1000); secsLeft=Math.max(0,60-el); $("clock").textContent=secsLeft;
+    if(secsLeft===0){clearInterval(clockInt); $("clock").textContent="0";}},500);}
+function markStep(n){[1,2,3].forEach(i=>{const el=$("st"+i); el.classList.remove("on"); if(i<n) el.classList.add("done");}); if(n<=3) $("st"+n).classList.add("on");}
+function addMsg(text, who, card){
+  const d=document.createElement("div"); d.className="msg "+who;
+  if(card){ d.classList.add("card-msg"); d.innerHTML='<div class="cbody"><b>'+card.title+'</b><br>'+card.body+'</div><div class="cfoot">Sample confirmation — nothing was booked for real</div>'; }
+  else { d.textContent=text; const m=document.createElement("span"); m.className="meta"; m.textContent=nowTime()+(who==="user"?" ✓✓":""); d.appendChild(m); }
+  chat.appendChild(d); chat.scrollTop=chat.scrollHeight; return d;
+}
+function typing(cb, delay){
+  const t=document.createElement("div"); t.className="msg bot typing"; t.innerHTML="<i></i><i></i><i></i>";
+  chat.appendChild(t); chat.scrollTop=chat.scrollHeight;
+  setTimeout(()=>{ t.remove(); cb(); }, delay||900);
+}
+function setChips(list){ chipsEl.innerHTML=""; list.forEach(c=>{const b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=c; b.onclick=()=>sendUser(c); chipsEl.appendChild(b);}); }
+function loadNiche(key, resetChat){
+  niche=key; const N=NICHES[key];
+  document.querySelectorAll(".niche").forEach(b=>b.classList.toggle("on", b.dataset.niche===key));
+  $("avatar").textContent=N.icon; $("bizName").textContent=N.name; $("bizStatus").textContent=N.status; $("bizline").innerHTML=N.line;
+  $("ownerSub").textContent=N.name.replace(" — sample","")+" · today · sample data only";
+  $("raceFast").textContent="~8 sec";
+  if(resetChat!==false){ chat.innerHTML=""; booked=false; flipDone=false; firstReplyMs=null;
+    $("flipBtn").disabled=true; $("resultCard").hidden=true; $("flipper").classList.remove("flipped");
+    addMsg(N.greet,"bot"); setChips(N.chips); markStep(2); }
+  try{ const u=new URL(location.href); u.searchParams.set("niche",key); history.replaceState(null,"",u); }catch(e){}
+}
+function replyFor(text){
+  const N=NICHES[niche], t=text.toLowerCase();
+  const has=(...ws)=>ws.some(w=>t.includes(w));
+  if(has("price","fee","cost","kitna","rate")) return "The "+N.priceLabel+" is <b>"+N.price+"</b> (sample price). No hidden charges — and no advance is taken in chat. Want me to hold the earliest slot for you?";
+  if(has("slot","appointment","book","visit","batch","demo","order","buy","cod")) return "Done in one step — tap <b>“Yes, confirm”</b> below and I'll lock it in with a confirmation and reminders. Nothing is charged in this demo.";
+  if(has("where","location","address","direction","reach")) return "We're the sample listing for this demo, so there's no real address to share — in production the agent sends the real location pin from the business profile. Want the earliest slot instead?";
+  if(has("discount","offer","cheap","negotiate")) return "I can only quote the listed sample price ("+N.price+") — I don't invent discounts. A human from the business can discuss offers. Shall I book you in meanwhile?";
+  if(has("hi","hello","hey","namaste","namaskar")) return N.greet;
+  if(has("human","agent","call","person","owner")) return "Of course — I'll flag this for a human and keep your place in the queue. They'll see the full chat, so you won't repeat yourself. Anything else I can answer meanwhile?";
+  if(has("return","refund","cancel","deliver","track","size","timing","when","time")) return "Good question — for this sample business the listed answer is in the panel on the left ("+N.line.replace(/<[^>]+>/g,"")+"). In production I read the real catalogue/calendar, so I never guess. Want me to confirm the booking?";
+  return "I don't want to guess — that's outside what this sample business listed. A human from the business would take this one, and they'd see this whole chat. Want me to book the standard option meanwhile, or shall I flag it for a human?";
+}
+function sendUser(text){
+  text=(text||"").trim(); if(!text) return;
+  startClock(); addMsg(text,"user");
+  const t0=performance.now();
+  typing(()=>{
+    const ms=Math.round(performance.now()-t0+900);
+    if(firstReplyMs===null){ firstReplyMs=ms; $("replyPill").textContent="⏱ reply: "+(ms/1000).toFixed(1)+"s (in this demo)"; }
+    const N=NICHES[niche];
+    const d=document.createElement("div"); d.className="msg bot";
+    d.innerHTML=replyFor(text)+'<span class="meta">'+nowTime()+'</span>';
+    chat.appendChild(d); chat.scrollTop=chat.scrollHeight;
+    if(!booked){ booked="asked";
+      const c=document.createElement("div"); c.className="chips"; c.style.padding="4px 12px 10px";
+      c.innerHTML='<button class="chip" id="yesBtn">✅ Yes, confirm</button><button class="chip" id="noBtn">Not yet — ask something else</button>';
+      chat.appendChild(c); chat.scrollTop=chat.scrollHeight;
+      $("yesBtn").onclick=()=>{ c.remove(); confirmBooking(); };
+      $("noBtn").onclick=()=>{ c.remove(); booked=false; addMsg("No rush — ask me anything else, or tap a suggestion above.","bot"); };
+    }
+  });
+}
+function confirmBooking(){
+  const N=NICHES[niche]; startClock();
+  typing(()=>{
+    addMsg("", "bot", {title:N.confirmTitle, body:N.confirmBody});
+    addMsg("That's the whole customer side — about 30 seconds, one question, no waiting. Now flip the phone and see what the owner just got, without lifting a finger.","bot");
+    booked=true; $("flipBtn").disabled=false; markStep(3);
+    fillOwner();
+  }, 1100);
+}
+function fillOwner(){
+  const N=NICHES[niche];
+  $("kReply").textContent=firstReplyMs? (firstReplyMs/1000).toFixed(1)+"s" : "~8s";
+  $("kScore").textContent=N.score;
+  $("kValue").textContent=N.value;
+  $("leadRow").innerHTML="<b>👤 New lead — “You” (sample customer)</b><br>Intent: "+N.tags[0]+" · Channel: WhatsApp (demo) · Value: <b>"+N.value+"</b> "+N.valueLabel+" · First reply "+(firstReplyMs?(firstReplyMs/1000).toFixed(1)+"s":"~8s")+" · No repeat questions asked.";
+  $("tags").innerHTML=N.tags.map(t=>'<span class="tag">'+t+'</span>').join("");
+  $("todo").innerHTML=N.todo.map(t=>'<li><span class="done">✓</span> '+t+'</li>').join("");
+  $("humanNext").textContent=N.human;
+  const secs=startedAt? Math.round((Date.now()-startedAt)/1000): 0;
+  $("resTime").textContent=secs+"s";
+  $("resLine").textContent="You played the customer, got a confirmed "+N.valueLabel.split(" (")[0]+" in "+secs+" seconds — and the owner already has a scored lead, tags and follow-ups. In the old way, that same message would still be unread at 4h 50m (published average).";
+  $("resultCard").hidden=false;
+}
+function summaryText(){
+  const N=NICHES[niche];
+  return "Counter Flip demo — my 60-second result (sample data only)\n"
+    +"Business tried: "+N.name+"\n"
+    +"First reply in demo: "+(firstReplyMs?(firstReplyMs/1000).toFixed(1)+"s":"—")+" · Lead score: "+N.score+"/100 · Value: "+N.value+" "+N.valueLabel+"\n"
+    +"Illustrative monthly value at stake (my sliders): "+$("moneyOut").textContent+" / month — formula: "+$("formula").textContent+"\n"
+    +"No real booking or message was made. Ask Swarnnim for a sample built for my business.";
+}
+function calc(){
+  const enq=+ $("enq").value, val=+$("val").value, lost=+$("lost").value, conv=+$("conv").value;
+  $("oEnq").textContent=enq+" / day"; $("oVal").textContent="₹"+val.toLocaleString("en-IN");
+  const m=Math.round(enq*30*lost*conv*val);
+  $("moneyOut").textContent="₹"+m.toLocaleString("en-IN");
+  $("moneyLine").textContent="illustrative value at stake — enquiries a fast reply could rescue";
+  $("formula").textContent=enq+" enquiries/day × 30 days × "+Math.round(lost*100)+"% assumed lost × "+Math.round(conv*100)+"% convert × ₹"+val.toLocaleString("en-IN")+" = ₹"+m.toLocaleString("en-IN")+"/mo";
+}
+["enq","val","lost","conv"].forEach(id=>$(id).addEventListener("input",calc));
+document.querySelectorAll(".niche").forEach(b=>b.addEventListener("click",()=>{ loadNiche(b.dataset.niche); startClock(); }));
+$("send").onclick=()=>{ sendUser(input.value); input.value=""; input.focus(); };
+input.addEventListener("keydown",e=>{ if(e.key==="Enter"){ sendUser(input.value); input.value=""; }});
+$("flipBtn").onclick=()=>{ startClock(); $("flipper").classList.add("flipped"); flipDone=true;
+  if(booked===true){ /* owner already filled */ } else { fillOwner(); }
+  setTimeout(()=>$("flipBack").focus(),750); };
+$("flipBack").onclick=()=>$("flipper").classList.remove("flipped");
+$("resetBtn").onclick=()=>{ clearInterval(clockInt); startedAt=null; secsLeft=60; $("clock").textContent="60"; $("replyPill").textContent="⏱ reply: —"; loadNiche(niche); markStep(1); };
+$("copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(summaryText()); $("copyBtn").textContent="✓ Copied — paste it anywhere"; setTimeout(()=>$("copyBtn").textContent="📋 Copy my demo summary",2500);}catch(e){ alert(summaryText()); } };
+$("dlBtn").onclick=()=>{ const blob=new Blob([summaryText()+"\n\nAssumptions: monthly value = enquiries/day x 30 x share-lost x conversion x avg value. Share-lost default 23% = HBR 2011 audit share never replied. Sources in the demo page footer.\n"],{type:"text/markdown"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="counter-flip-demo-summary.md"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+/* deep link: ?niche=clinic|coaching|d2c|realtor */
+(function(){ let k="clinic"; try{ k=new URL(location.href).searchParams.get("niche")||"clinic"; }catch(e){}
+  if(!NICHES[k]) k="clinic"; loadNiche(k); calc(); markStep(1); })();
+</script>
+</body>
+</html>

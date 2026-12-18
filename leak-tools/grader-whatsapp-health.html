@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Reply-Health Grader — Free 2-Minute Check for Local Businesses</title>
+<meta name="description" content="Grade your business's WhatsApp reply health in 2 minutes: 10 questions about your own operation, a score out of 100, and your single biggest leak. Free, no sign-up, nothing leaves your browser.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b0f14;color:#e8eef4;line-height:1.55;padding:24px 16px}
+  .wrap{max-width:680px;margin:0 auto}
+  h1{font-size:28px;line-height:1.2;margin-bottom:8px}
+  .sub{color:#9fb0c0;margin-bottom:24px}
+  .card{background:#141b24;border:1px solid #243040;border-radius:14px;padding:20px;margin-bottom:16px}
+  .q{margin-bottom:18px}
+  .q p{font-weight:600;margin-bottom:8px}
+  .q label{display:block;font-size:14px;color:#c6d3e0;padding:7px 10px;border:1px solid #243040;border-radius:8px;margin-bottom:6px;cursor:pointer}
+  .q label:hover{border-color:#22c55e}
+  .q input{margin-right:8px;accent-color:#22c55e}
+  button{width:100%;padding:14px;border:0;border-radius:10px;background:#22c55e;color:#06210f;font-size:17px;font-weight:700;cursor:pointer;margin-top:8px}
+  button:hover{background:#4ade80}
+  .result{display:none;background:#101f16;border:1px solid #22c55e;border-radius:14px;padding:22px;margin-top:16px}
+  .big{font-size:44px;font-weight:800;color:#4ade80;line-height:1.1}
+  .big small{font-size:16px;color:#9fb0c0;font-weight:400}
+  .tier{font-size:20px;font-weight:700;margin:6px 0 12px}
+  .row{padding:8px 0;border-bottom:1px solid #1e2c3a;font-size:15px}
+  .row:last-child{border-bottom:0}
+  .cta{margin-top:18px;background:#1a2635;border:1px solid #33465c;border-radius:10px;padding:16px;font-size:15px}
+  .cta a{color:#4ade80;font-weight:700}
+  .note{font-size:13px;color:#8fa1b3;margin-top:16px}
+  .back{font-size:14px;color:#9fb0c0}
+  .back a{color:#4ade80}
+  .warn{color:#fbbf24}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="back"><a href="index.html">&larr; All free tools</a></p>
+  <h1>WhatsApp Reply-Health Grader</h1>
+  <p class="sub">10 questions about <b>your own</b> business. 2 minutes. A score out of 100, your biggest leak, and 3 next steps. Nothing is fetched about any business and nothing leaves your browser.</p>
+
+  <div class="card" id="quiz"></div>
+  <button onclick="grade()">Grade my WhatsApp health</button>
+
+  <div class="result" id="result">
+    <div class="big"><span id="score">0</span><small> / 100</small></div>
+    <div class="tier" id="tier"></div>
+    <div class="row"><b>Your biggest leak:</b> <span id="leak"></span></div>
+    <div class="row"><b>Next steps:</b><br><span id="steps"></span></div>
+    <div class="cta">
+      <b>Want the full fix plan for your score?</b><br>
+      I build WhatsApp systems that answer, book and follow up automatically. Get a free 1-page plan for your business:
+      <a href="https://forms.gle/REPLACE-WITH-REAL-FORM" target="_blank" rel="noopener">Get my free fix plan &rarr;</a>
+      <br><span style="color:#8fa1b3;font-size:13px">No spam. One email with your plan, nothing else unless you reply. — Swarnnim Agnihotri</span>
+    </div>
+  </div>
+  <p class="note">This grader is a self-assessment from your own answers — it does not check your WhatsApp, your reviews or any other business. Scores are a guide to prioritise fixes, not a guarantee of results.</p>
+</div>
+<script>
+const QUESTIONS = [
+  {q:"How fast does a new WhatsApp enquiry usually get a first reply?", opts:[["Within 5 minutes",10],["Within an hour",7],["Same day, but hours later",4],["Next day or never",0]], leak:"Reply speed — enquiries answered hours later usually book elsewhere."},
+  {q:"Who answers enquiries after hours / on Sundays?", opts:[["An automated reply + booking flow",10],["Someone checks the phone sometimes",5],["Nobody — it waits till morning",0]], leak:"After-hours cover — enquiries sent at night are the easiest bookings to lose."},
+  {q:"Can a customer book / order without talking to a human first?", opts:[["Yes — link, catalogue or form",10],["Partly — they can ask, then we book manually",5],["No — everything is by phone/chat",0]], leak:"Booking friction — every manual step loses a share of buyers."},
+  {q:"Do you send appointment / order reminders?", opts:[["Automatic reminders",10],["Manual reminders when we remember",5],["No reminders",0]], leak:"No-shows — reminders are the cheapest recovered revenue there is."},
+  {q:"Do you follow up with enquiries that never booked?", opts:[["Yes, automatically within a day",10],["Sometimes, manually",5],["No — once they go quiet, they are gone",0]], leak:"Follow-up — most buyers need a second touch before they book."},
+  {q:"Do you ask happy customers for a Google review?", opts:[["Yes, automatically after service/delivery",10],["Sometimes, when we remember",5],["Never",0]], leak:"Review loop — no ask means no new reviews, and reviews are your cheapest advertising."},
+  {q:"Is your catalogue / price list / menu easy to find on WhatsApp?", opts:[["Yes — catalogue + pinned prices",10],["Partly — we send it when asked",5],["No — people have to ask for everything",0]], leak:"Catalogue — every 'please send price list' is a delay that loses buyers."},
+  {q:"Can customers pay you through a link (UPI / payment link)?", opts:[["Yes",10],["No — cash / bank transfer only",0]], leak:"Payment friction — a payment link closes sales that bank details lose."},
+  {q:"How many hours a week do you (the owner) personally spend answering routine questions?", opts:[["Under 2 hours",10],["2–7 hours",5],["Over 7 hours",0]], leak:"Owner time — hours spent answering 'what are your timings?' are hours not spent growing."},
+  {q:"When a call is missed, what happens?", opts:[["Auto-reply with a booking link",10],["We call back when we notice",5],["Nothing — we may never know they called",0]], leak:"Missed calls — a missed call with no auto-reply is a customer you may never hear from again."}
+];
+const quiz = document.getElementById("quiz");
+QUESTIONS.forEach((item,i)=>{
+  const div=document.createElement("div"); div.className="q";
+  div.innerHTML="<p>"+(i+1)+". "+item.q+"</p>"+item.opts.map((o,j)=>
+    '<label><input type="radio" name="q'+i+'" value="'+o[1]+'" data-leak="'+(j===item.opts.length-1?1:0)+'">'+o[0]+"</label>").join("");
+  quiz.appendChild(div);
+});
+function grade(){
+  let total=0, answered=0, worstLeak="";
+  QUESTIONS.forEach((item,i)=>{
+    const sel=document.querySelector('input[name="q'+i+'"]:checked');
+    if(sel){ answered++; total+=+sel.value; if(+sel.value===0 && !worstLeak) worstLeak=item.leak; }
+  });
+  if(answered<10){ alert("Please answer all 10 questions — it takes under 2 minutes."); return; }
+  const tier = total>=80 ? "Watertight — your system is strong; the gains now are in speed and upsell." :
+               total>=55 ? "Coping — it works, but it depends on humans remembering. One busy week leaks bookings." :
+               total>=30 ? "Leaking — several routine gaps are costing you enquiries every week." :
+                           "Wide open — most enquiries are leaking before they ever become bookings.";
+  document.getElementById("score").textContent=total;
+  document.getElementById("tier").textContent=tier;
+  document.getElementById("leak").textContent=worstLeak || "No single zero-score gap — your biggest win is tightening the lowest-scoring answers above.";
+  const steps = total>=80 ? "1) Add an upsell/cross-sell nudge after booking. 2) Ask every happy customer for a review automatically. 3) Track reply time weekly — it slips first." :
+                total>=55 ? "1) Automate after-hours replies + booking. 2) Add automatic reminders. 3) Put a payment link in your WhatsApp profile." :
+                "1) Set up an instant auto-reply with a booking link. 2) Add automatic reminders + follow-ups. 3) Publish a catalogue with prices.";
+  document.getElementById("steps").textContent=steps;
+  document.getElementById("result").style.display="block";
+  document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+</script>
+</body>
+</html>

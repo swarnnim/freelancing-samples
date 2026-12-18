@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReplyGap Replay — Watch a lost customer slip away, then watch an agent save them</title>
+<meta name="description" content="A 2-minute interactive replay for clinics and D2C sellers: enter your own numbers, pick a real scenario, and watch what a slow reply costs — side by side with what an instant AI agent does with the same customer. Free reply templates included. No signup, nothing stored.">
+<style>
+  :root{--bg:#0b1220;--card:#141d33;--card2:#0f172a;--ink:#eef2ff;--muted:#9aa7c2;--line:#24314f;--green:#25d366;--green-d:#128c7e;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;--violet:#a78bfa}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:24px 16px 80px}
+  .wrap{max-width:980px;margin:0 auto}
+  .pill{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#052e16;background:var(--green);border-radius:999px;padding:4px 12px;margin-bottom:12px}
+  h1{font-size:2rem;line-height:1.2;margin-bottom:10px}
+  h1 span{color:var(--green)}
+  .sub{color:var(--muted);font-size:1.05rem;max-width:720px}
+  .sub b{color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+  h2{font-size:1.25rem;margin-bottom:6px}
+  h3{font-size:1rem;margin-bottom:8px}
+  .fine{font-size:.88rem;color:var(--muted)}
+  .fine a{color:var(--blue)}
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .seg button{flex:1;min-width:140px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;font-size:1rem;cursor:pointer}
+  .seg button.on{border-color:var(--green);background:#052e16;color:#bbf7d0}
+  .seg button small{display:block;font-weight:400;color:var(--muted);font-size:.82rem;margin-top:2px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+  label span{color:var(--muted);font-weight:400}
+  input[type=number],input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:1rem}
+  input[type=range]{width:100%;accent-color:var(--green)}
+  .field{margin-bottom:14px}
+  .val{color:var(--green);font-weight:700}
+  .scen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:640px){.scen{grid-template-columns:1fr}}
+  .scen button{text-align:left;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font-size:.95rem}
+  .scen button.on{border-color:var(--violet);background:#1e1b3a}
+  .scen button b{display:block;margin-bottom:2px}
+  .scen button span{color:var(--muted);font-size:.85rem}
+  .bigbtn{display:block;width:100%;padding:16px;border:0;border-radius:12px;background:var(--green);color:#052e16;font-weight:800;font-size:1.1rem;cursor:pointer}
+  .bigbtn:disabled{opacity:.55;cursor:wait}
+  .ghostbtn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+  /* phones */
+  .phones{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.phones{grid-template-columns:1fr}}
+  .phone{background:#0b1410;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .phone.today{border-color:#7f1d1d}
+  .phone.agent{border-color:#14532d}
+  .phead{padding:12px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .phone.today .phead{background:#450a0a}
+  .phone.agent .phead{background:#052e16}
+  .phead small{font-weight:400;opacity:.85}
+  .chat{padding:14px 12px;min-height:340px;display:flex;flex-direction:column;gap:8px;background:#0b1410}
+  .msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:.93rem;line-height:1.45;animation:pop .3s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg small{display:block;font-size:.72rem;opacity:.65;margin-top:3px}
+  .cust{align-self:flex-start;background:#1e293b;border-bottom-left-radius:4px}
+  .biz{align-self:flex-end;background:#005c4b;border-bottom-right-radius:4px}
+  .biz.late{background:#3f2a12}
+  .sys{align-self:center;background:#1e293b;color:var(--amber);font-size:.82rem;text-align:center;max-width:94%}
+  .outcome{padding:12px 14px;font-weight:700;font-size:.95rem}
+  .phone.today .outcome{background:#450a0a;color:#fca5a5}
+  .phone.agent .outcome{background:#052e16;color:#86efac}
+  .ticker{text-align:center;padding:16px}
+  .ticker .num{font-size:2.6rem;font-weight:800;line-height:1}
+  .ticker .num small{font-size:1rem;color:var(--muted)}
+  .loss{color:var(--red)} .save{color:var(--green)}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  @media(max-width:640px){.nums{grid-template-columns:1fr}}
+  .nums .n{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .nums .n b{display:block;font-size:1.35rem}
+  .nums .n span{font-size:.85rem;color:var(--muted)}
+  .formula{font-size:.88rem;color:var(--muted);background:var(--card2);border-radius:10px;padding:12px;margin-top:12px}
+  .formula b{color:var(--ink)}
+  .tpl{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card2)}
+  .tpl h3{margin-bottom:4px}
+  .tpl p{white-space:pre-line;font-size:.93rem;background:#0b1220;border-radius:8px;padding:10px;margin:8px 0}
+  .tpl .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .copybtn{background:var(--green);color:#052e16;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+  .tag{font-size:.75rem;font-weight:700;color:var(--violet);text-transform:uppercase;letter-spacing:.05em}
+  .cta{text-align:center}
+  .cta a.big{display:inline-block;margin-top:12px;padding:14px 26px;border-radius:12px;background:var(--green);color:#052e16;font-weight:800;text-decoration:none;font-size:1.05rem}
+  .pricegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;text-align:center}
+  @media(max-width:640px){.pricegrid{grid-template-columns:1fr}}
+  .pricegrid div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card2)}
+  .pricegrid b{display:block;font-size:1.15rem}
+  .pricegrid span{font-size:.85rem;color:var(--muted)}
+  .hidden{display:none}
+  footer{margin-top:32px;color:var(--muted);font-size:.85rem;text-align:center}
+  .est{border-left:3px solid var(--amber);padding:10px 12px;background:#221a05;border-radius:0 10px 10px 0;font-size:.88rem;color:#fde68a;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<span class="pill">Free tool · 2 minutes · No signup</span>
+<h1>ReplyGap Replay<span> — watch one customer slip away, then watch an agent save the same one.</span></h1>
+<p class="sub">Your website can look perfect and still leak customers on WhatsApp — because the <b>first reply comes hours late, or never</b>. Pick your business, enter <b>your own numbers</b>, pick a real scenario, and press play. You will see the same customer, the same message, two different endings — and what each ending is worth in your money.</p>
+
+<!-- STEP 1 -->
+<div class="card">
+  <h2>1 · Your business</h2>
+  <div class="seg" id="bizSeg">
+    <button type="button" data-biz="clinic" class="on">🏥 Clinic / Dental / Physio<small>Appointments, no-shows, price questions</small></button>
+    <button type="button" data-biz="d2c">🛍️ D2C / Online store<small>COD orders, size &amp; price questions, RTO</small></button>
+  </div>
+  <div class="seg" id="curSeg">
+    <button type="button" data-cur="INR" class="on">₹ INR — India</button>
+    <button type="button" data-cur="USD">$ USD — International</button>
+  </div>
+  <div class="grid">
+    <div class="field">
+      <label id="volLabel">WhatsApp enquiries per day <span>— new chats asking about treatment</span></label>
+      <input type="number" id="vol" value="20" min="1" max="1000">
+    </div>
+    <div class="field">
+      <label id="valLabel">Average value of one booking <span>— consultation fee</span></label>
+      <input type="number" id="val" value="600" min="1" max="1000000">
+    </div>
+  </div>
+  <div class="grid">
+    <div class="field">
+      <label>Your usual first-reply delay</label>
+      <select id="delay">
+        <option value="5">Under 5 minutes — we reply fast</option>
+        <option value="60" selected>About 1 hour</option>
+        <option value="240">About 4 hours</option>
+        <option value="720">Next morning (12+ hours)</option>
+      </select>
+      <p class="fine">Split it honestly: count after-hours messages separately. Most leaks happen after 8 pm.</p>
+    </div>
+    <div class="field">
+      <label id="rateLabel">No-show rate — <span class="val" id="rateVal">15%</span> <span>— share of booked slots that go empty</span></label>
+      <input type="range" id="rate" min="0" max="40" value="15" step="1">
+      <p class="fine" id="rateHint">Published Indian OPD no-show rates run ~15–40%; under 10% is good for a private clinic. Source: Rinoxy, care.rinoxy.com.</p>
+    </div>
+  </div>
+  <div class="field" id="codField" style="display:none">
+    <label>COD share of orders — <span class="val" id="codVal">70%</span></label>
+    <input type="range" id="cod" min="0" max="100" value="70" step="5">
+    <p class="fine">COD is 60–75% of orders for most Indian D2C brands. COD orders fail far more often than prepaid ones.</p>
+  </div>
+  <div class="field">
+    <label>Cost of one failed delivery / empty slot <span>— editable; defaults are published figures, not yours</span></label>
+    <input type="number" id="failCost" value="350" min="0">
+    <p class="fine" id="failHint">Default ₹350 = ClickPost's loaded cost of one RTO on a ₹1,200 order (shipping both ways + handling + wasted ad spend). For a clinic, set this to your consultation fee if you prefer.</p>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="card">
+  <h2>2 · Pick the scenario that hurts most</h2>
+  <p class="fine" style="margin-bottom:12px">Same customer, same first message, in both replays. Only the reply changes.</p>
+  <div class="scen" id="scenSeg"></div>
+</div>
+
+<!-- STEP 3 -->
+<div class="card">
+  <h2>3 · Press play — the replay</h2>
+  <p class="fine" style="margin-bottom:12px">Left: what happens today. Right: the same conversation with an instant AI agent answering first and handing over to a human only when needed. The ticker counts the value at stake in this one conversation.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <button class="bigbtn" id="playBtn" type="button" style="flex:1;min-width:220px">▶ Play the replay</button>
+    <button class="ghostbtn" id="resetBtn" type="button">Reset</button>
+  </div>
+  <div class="ticker">
+    <div class="fine">Value at stake in this one conversation</div>
+    <div class="num"><span id="ticker">₹0</span></div>
+    <div class="fine" id="tickerNote">Press play. The number ticks up as the customer waits.</div>
+  </div>
+  <div class="phones">
+    <div class="phone today">
+      <div class="phead"><span>😶 TODAY — replying late</span><small id="todayClock">21:47</small></div>
+      <div class="chat" id="chatToday"></div>
+      <div class="outcome hidden" id="outToday"></div>
+    </div>
+    <div class="phone agent">
+      <div class="phead"><span>🤖 WITH AN AGENT — instant reply</span><small>21:47</small></div>
+      <div class="chat" id="chatAgent"></div>
+      <div class="outcome hidden" id="outAgent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="card hidden" id="resultCard">
+  <h2>Your numbers — not ours</h2>
+  <p class="fine">Every figure below is arithmetic on <b>the numbers you just entered</b>. Change any input above and press play again — the result changes with it. Nothing here is a promise of revenue.</p>
+  <div class="nums" style="margin-top:14px">
+    <div class="n"><b id="mAtRisk" class="loss">—</b><span id="mAtRiskL">at risk every month<br>from slow replies + empty slots</span></div>
+    <div class="n"><b id="mRecov" class="save">—</b><span>recoverable every month<br>if an agent recovers half of it *</span></div>
+    <div class="n"><b id="mPerDay">—</b><span>lost or at risk<br>every working day</span></div>
+  </div>
+  <div class="field" style="margin-top:16px">
+    <label>Recovery assumption — <span class="val" id="recVal">50%</span> <span>of the at-risk value an agent could recover (reminders, instant replies, COD confirmation). Move it — the maths follows.</span></label>
+    <input type="range" id="rec" min="10" max="90" value="50" step="5">
+  </div>
+  <div class="formula" id="formula"></div>
+  <div class="est">* ESTIMATE, not a forecast. The 50% recovery figure is <b>your slider</b>, not a measured result. Published evidence only says reminders cut no-shows by 30–60% (Cochrane review) and that leads contacted within an hour were ~7× as likely to qualify as those contacted an hour later (Harvard Business Review, 2011, web leads). Your real recovery depends on your prices, your follow-up, and whether customers actually want the slot or the product.</div>
+  <h3 style="margin-top:18px">What this is worth against the build</h3>
+  <div class="pricegrid">
+    <div><b>Quick Audit · <span class="auditPrice">₹1,999</span></b><span>1 workflow mapped + costed, 3 days. Fee credited 100% to a build.</span></div>
+    <div><b>WhatsApp Agent — Starter · <span class="starterPrice">₹29,999</span></b><span>FAQ agent, 1 channel, 30-day support. The floor, not the target.</span></div>
+    <div><b>WhatsApp Agent — Growth · <span class="growthPrice">₹49,999</span></b><span>COD confirmation + cart recovery + reminders + dashboard. The build this replay points at.</span></div>
+  </div>
+  <p class="fine" style="margin-top:10px">50% advance, balance on go-live. If the first milestone doesn't meet the success criteria agreed in writing, the deposit is refundable within 7 days of delivery. No revenue or lead-volume guarantee — only delivery to the criteria we both sign.</p>
+  <div class="cta">
+    <a class="big" id="ctaBtn" href="mailto:samrock9589@gmail.com?subject=ReplyGap%20Replay%20—%20build%20this%20for%20my%20business">Get this agent built for my business →</a>
+    <p class="fine" style="margin-top:8px">Email Swarnnim Agnihotri — attach your replay result (copy it below) and he replies with the next step. No subscription, no obligation.</p>
+    <p><button class="ghostbtn" id="copyResult" type="button">Copy my replay result</button> <span class="fine" id="copyMsg"></span></p>
+  </div>
+</div>
+
+<!-- TEMPLATES -->
+<div class="card">
+  <h2>Free takeaway — 6 replies you can copy-paste today</h2>
+  <p class="fine" style="margin-bottom:14px">You don't need to buy anything to stop some of the leak. These are the exact first replies the agent in the replay uses. Copy them into WhatsApp Business quick replies tonight. English + Hinglish where it helps.</p>
+  <div id="tplList"></div>
+</div>
+
+<!-- HONESTY -->
+<div class="card">
+  <h2>What this tool knows — and what it cannot know</h2>
+  <ul class="fine" style="margin-left:18px">
+    <li><b>Knows:</b> the numbers you typed, and the arithmetic on them. The replay scripts are fixed scenarios, not your real chats.</li>
+    <li><b>Cited, not invented:</b> Indian clinic no-show rates ~15–40% (Rinoxy); COD RTO 18–37.5% vs prepaid 2–5.3% (ClickPost FY2026, via upGrowth); ~₹350 loaded cost per RTO on a ₹1,200 order (ClickPost); reminders cut no-shows 30–60% (Cochrane); leads contacted within 1 hour ~7× as likely to qualify (HBR, 2011). Links below.</li>
+    <li><b>Cannot know:</b> how fast you really reply, your Google ranking, your visitor count, or what any individual customer will do. Any tool claiming those from a form alone is inventing them.</li>
+    <li><b>Privacy:</b> everything runs in your browser. Nothing you type is sent or stored anywhere.</li>
+  </ul>
+  <p class="fine" style="margin-top:10px">Sources:
+    <a href="https://care.rinoxy.com/glossary/no-show-rate" target="_blank" rel="noopener">Rinoxy — No-show rate, India benchmarks</a> ·
+    <a href="https://upgrowth.in/rto-cost-ecommerce-india/" target="_blank" rel="noopener">upGrowth — RTO cost in ecommerce, India</a> ·
+    <a href="https://heyeleanor.co/en/blog/response-time-on-whatsapp/" target="_blank" rel="noopener">HeyEleanor — WhatsApp response time &amp; speed to lead</a>
+  </p>
+</div>
+
+<footer>Built by Swarnnim Agnihotri — WhatsApp AI agents for clinics and D2C brands. Sample first, fixed price, 50% advance.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var state={biz:"clinic",cur:"INR",scen:"clinic-price",playing:false,timers:[]};
+
+/* ---------- scenarios: same customer, two endings ---------- */
+var SCEN={
+ "clinic-price":{biz:"clinic",title:"“What does cleaning cost?” — 9:47 pm",desc:"Price question after hours. She is comparing 3 clinics.",
+  today:[["cust","Hi, what is the cost of teeth cleaning? Do you have a slot tomorrow?", "21:47"],
+   ["sys","No reply. The clinic phone is on silent. She opens the next clinic on Google.", "22:15"],
+   ["cust","Hello? Anybody there?", "22:31"],
+   ["sys","She books a 10:30 slot with the clinic that replied in 4 minutes.", "23:05"],
+   ["biz late","Good morning! Cleaning is ₹800. Tomorrow 11 am is free. Shall I book?", "09:12"],
+   ["cust","Already booked elsewhere, thanks.", "09:14"]],
+  agent:[["cust","Hi, what is the cost of teeth cleaning? Do you have a slot tomorrow?", "21:47"],
+   ["biz","Hi! Teeth cleaning is ₹800, takes 30 mins. Tomorrow we have 10:30 am and 4:00 pm — which suits you?", "21:47"],
+   ["cust","10:30 works. Is it painful?", "21:49"],
+   ["biz","Mild sensitivity for a day is normal — nothing painful. Shall I hold 10:30 for you, Priya? I need your full name to confirm.", "21:49"],
+   ["cust","Priya Sharma. Please book it.", "21:52"],
+   ["biz","Booked ✅ Priya Sharma, tomorrow 10:30 am, teeth cleaning ₹800. Please arrive 10 mins early. I'll remind you tonight at 8 pm. Reply CANCEL if plans change.", "21:52"]],
+  outToday:"LOST — booked with a competitor. One reply 11 hours late was worth ₹0.",
+  outAgent:"SAVED — booked in 5 minutes, at 9:47 pm, while the clinic was closed. Reminder queued for tonight."},
+ "clinic-noshow":{biz:"clinic",title:"The empty 5:30 slot",desc:"A booked patient forgets. Nobody reminds her.",
+  today:[["cust","Hi, I need an appointment for my mother, knee pain. Tomorrow 5:30?", "10:02"],
+   ["biz","Yes, 5:30 tomorrow is booked for Mrs. Desai.", "11:40"],
+   ["sys","No reminder is sent. No confirmation is asked for.", "—"],
+   ["sys","5:30 pm. The chair stays empty. The doctor waits 20 minutes.", "17:30"],
+   ["biz late","Madam, you had an appointment today at 5:30. You didn't come.", "18:05"],
+   ["cust","Oh no, I completely forgot! Sorry. Can I come next week?", "18:40"]],
+  agent:[["cust","Hi, I need an appointment for my mother, knee pain. Tomorrow 5:30?", "10:02"],
+   ["biz","Yes — 5:30 tomorrow is open. Shall I book it for Mrs. Desai? Please reply YES to confirm.", "10:02"],
+   ["cust","YES", "10:05"],
+   ["biz","Booked ✅ Mrs. Desai, tomorrow 5:30 pm, knee consultation. Fee ₹600, pay at the clinic.", "10:05"],
+   ["biz","Reminder: Mrs. Desai's appointment is tomorrow at 5:30 pm. Reply 1 to confirm, 2 to reschedule.", "20:00"],
+   ["cust","1", "20:04"],
+   ["biz","Confirmed, see you tomorrow at 5:30 👍", "20:04"]],
+  outToday:"LOST — one empty slot, one doctor idle, one patient who now books 'next week, maybe'.",
+  outAgent:"SAVED — confirmed twice, reminded once. The slot was used, not wasted."},
+ "d2c-cod":{biz:"d2c",title:"The COD order that came back",desc:"A ₹1,200 COD order ships. Nobody confirms it. The buyer refuses delivery.",
+  today:[["cust","Order placed! COD, kurti set ₹1,199. When will it arrive?", "14:20"],
+   ["sys","No confirmation call or message. The parcel ships anyway.", "Day 1"],
+   ["sys","Delivery agent calls twice. The buyer is at work and doesn't pick up.", "Day 3"],
+   ["sys","Parcel returns to origin (RTO). Shipping both ways is billed. No revenue.", "Day 6"],
+   ["biz late","Hello, your order was returned. Would you like us to reship?", "Day 7"],
+   ["cust","I already bought it from another page.", "Day 7"]],
+  agent:[["cust","Order placed! COD, kurti set ₹1,199. When will it arrive?", "14:20"],
+   ["biz","Thanks for your order! 🎉 Kurti set ₹1,199, COD. It arrives in 3–4 days. Please reply YES to confirm you will be available to receive it.", "14:20"],
+   ["cust","YES", "14:26"],
+   ["biz","Confirmed ✅ Your order ships today. Keep ₹1,199 ready — you can also pay by UPI at delivery. Track it here: [link]", "14:26"],
+   ["biz","Your parcel arrives today between 2–5 pm. Please keep ₹1,199 ready. Reply if you need a different time.", "Day 3, 09:00"],
+   ["cust","Ok, I'm home after 3.", "Day 3, 09:12"],
+   ["biz","Noted — delivery after 3 pm. Thank you!", "Day 3, 09:12"]],
+  outToday:"LOST — one RTO: ~₹350 gone in shipping + handling, plus the wasted ad spend, plus the customer.",
+  outAgent:"SAVED — confirmed before shipping, delivery timed to the buyer. RTO risk cut before the parcel moved."},
+ "d2c-size":{biz:"d2c",title:"“Which size should I take?” — 11:20 pm",desc:"A buyer is ready to pay. She needs one answer: size.",
+  today:[["cust","Hi! I like the oversized tee. I'm 5'4\", usually M. Should I take M or L?", "23:20"],
+   ["sys","No reply overnight. She scrolls Instagram and finds the same tee elsewhere.", "23:40"],
+   ["cust","Still waiting…", "08:10"],
+   ["biz late","Hello! For oversized fit, take your usual size M. Would you like the link?", "10:30"],
+   ["cust","I ordered it from somewhere else last night.", "10:35"]],
+  agent:[["cust","Hi! I like the oversized tee. I'm 5'4\", usually M. Should I take M or L?", "23:20"],
+   ["biz","Hi! For our oversized fit, take your usual size M — it will sit relaxed, not baggy. M is in stock in black and beige. Which colour?", "23:20"],
+   ["cust","Black M please.", "23:22"],
+   ["biz","Black, size M — ₹799. Shall I send the order link? Prepaid gets 5% off, COD is fine too.", "23:22"],
+   ["cust","Send link, I'll pay now.", "23:24"],
+   ["biz","Here you go: [order link]. Your M in black is reserved for 30 minutes while you check out ✅", "23:24"]],
+  outToday:"LOST — a buyer with her card out, gone by morning. The 11-hour reply answered a question nobody was asking any more.",
+  outAgent:"SAVED — answered in seconds, sized her, sent the link, reserved the stock. Order placed before midnight."}
+};
+
+var TEMPLATES=[
+ {tag:"Clinic · Price question",title:"Instant price + slot reply",body:"Hi! {Treatment} is ₹{price}, takes about {mins} mins. We have {slot1} and {slot2} tomorrow — which suits you?"},
+ {tag:"Clinic · Booking confirmed",title:"Booking confirmation + reminder promise",body:"Booked ✅ {Name}, {day} at {time}, {treatment} ₹{price}. Please arrive 10 mins early. I'll remind you the evening before. Reply CANCEL if plans change."},
+ {tag:"Clinic · Day-before reminder",title:"Reminder that cuts no-shows",body:"Reminder: your appointment is tomorrow at {time}. Reply 1 to confirm, 2 to reschedule. — {Clinic name}"},
+ {tag:"Clinic · No-show win-back",title:"Win back the patient who missed",body:"Hi {Name}, we missed you today at {time}. No worries — would {day} at {time2} work instead? Reply YES and I'll rebook you."},
+ {tag:"D2C · COD confirmation",title:"Confirm before you ship (kills RTO)",body:"Thanks for your order! 🎉 {Product} ₹{price}, COD. It arrives in 3–4 days. Please reply YES to confirm you'll be available to receive it."},
+ {tag:"D2C · Delivery-day nudge",title:"Delivery-day message",body:"Your parcel arrives today between {window}. Please keep ₹{price} ready — UPI at delivery works too. Reply if you need a different time."}
+];
+var TEMPLATES_HI="Hinglish tip: the same messages work in Hinglish — e.g. “Hi! Teeth cleaning ₹800 hai, 30 min lagega. Kal 10:30 ya 4 baje — kaunsa time theek rahega?” Customers reply faster to the language they think in.";
+
+/* ---------- helpers ---------- */
+function sym(){return state.cur==="INR"?"₹":"$"}
+function fmt(n){var s=sym();var v=Math.round(n);return s+v.toLocaleString("en-IN")}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:0}
+function segWire(id,fn){var els=$(id).querySelectorAll("button");els.forEach(function(b){b.addEventListener("click",function(){els.forEach(function(x){x.classList.remove("on")});b.classList.add("on");fn(b.dataset)} )})}
+
+/* ---------- scenario list ---------- */
+function renderScen(){
+ var box=$("scenSeg");box.innerHTML="";
+ Object.keys(SCEN).forEach(function(k){
+  var s=SCEN[k];if(s.biz!==state.biz)return;
+  var b=document.createElement("button");b.type="button";b.dataset.scen=k;
+  if(k===state.scen)b.classList.add("on");
+  b.innerHTML="<b>"+s.title+"</b><span>"+s.desc+"</span>";
+  b.addEventListener("click",function(){state.scen=k;renderScen();resetReplay()});
+  box.appendChild(b);
+ });
+ if(!box.querySelector(".on")){var first=box.querySelector("button");if(first){state.scen=first.dataset.scen;first.classList.add("on")}}
+}
+function renderTpl(){
+ var box=$("tplList");box.innerHTML="";
+ TEMPLATES.forEach(function(t){
+  var d=document.createElement("div");d.className="tpl";
+  d.innerHTML='<span class="tag">'+t.tag+'</span><h3>'+t.title+'</h3><p></p><div class="row"><button class="copybtn" type="button">Copy reply</button><span class="fine">Paste into WhatsApp Business → Quick replies.</span></div>';
+  d.querySelector("p").textContent=t.body;
+  d.querySelector(".copybtn").addEventListener("click",function(){
+   var txt=t.body;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){d.querySelector(".copybtn").textContent="Copied ✓";setTimeout(function(){d.querySelector(".copybtn").textContent="Copy reply"},2000)})}else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);d.querySelector(".copybtn").textContent="Copied ✓"}
+  });
+  box.appendChild(d);
+ });
+ var p=document.createElement("p");p.className="fine";p.textContent=TEMPLATES_HI;box.appendChild(p);
+}
+
+/* ---------- business / currency switching ---------- */
+function applyBiz(){
+ var clinic=state.biz==="clinic";
+ $("volLabel").innerHTML=clinic?"WhatsApp enquiries per day <span>— new chats asking about treatment</span>":"Orders per day <span>— all orders, COD + prepaid</span>";
+ $("valLabel").innerHTML=clinic?"Average value of one booking <span>— consultation fee</span>":"Average order value <span>— per delivered order</span>";
+ $("rateLabel").firstChild.textContent=clinic?"No-show rate — ":"RTO rate (COD orders) — ";
+ $("rateHint").textContent=clinic?"Published Indian OPD no-show rates run ~15–40%; under 10% is good for a private clinic. Source: Rinoxy, care.rinoxy.com.":"Published COD RTO in India runs 18–37.5% vs 2–5.3% for prepaid (ClickPost FY2026). Set your real rate if you know it.";
+ $("rate").max=clinic?"40":"40";$("rate").value=clinic?"15":"25";$("rateVal").textContent=clinic?"15%":"25%";
+ $("codField").style.display=clinic?"none":"block";
+ $("failHint").textContent=clinic?"Default is your consultation fee — set it below to the fee. An empty slot also wastes the doctor's time and the slot another patient wanted.":"Default ₹350 = ClickPost's loaded cost of one RTO on a ₹1,200 order (shipping both ways + handling + wasted ad spend). Edit it to your real per-RTO cost.";
+ if(clinic){$("val").value=state.cur==="INR"?600:40}else{$("val").value=state.cur==="INR"?1199:25}
+ $("failCost").value=state.cur==="INR"?350:5;
+ state.scen=clinic?"clinic-price":"d2c-cod";
+ renderScen();resetReplay();updatePrices();compute();
+}
+function updatePrices(){
+ var inr=state.cur==="INR";
+ document.querySelectorAll(".auditPrice").forEach(function(e){e.textContent=inr?"₹1,999":"$99"});
+ document.querySelectorAll(".starterPrice").forEach(function(e){e.textContent=inr?"₹29,999":"$750"});
+ document.querySelectorAll(".growthPrice").forEach(function(e){e.textContent=inr?"₹49,999":"$1,800"});
+}
+function bind(){
+ segWire("bizSeg",function(d){state.biz=d.biz;applyBiz()});
+ segWire("curSeg",function(d){state.cur=d.cur;applyBiz();compute()});
+ $("rate").addEventListener("input",function(){$("rateVal").textContent=$("rate").value+"%"});
+ $("cod").addEventListener("input",function(){$("codVal").textContent=$("cod").value+"%"});
+ $("rec").addEventListener("input",function(){$("recVal").textContent=$("rec").value+"%";compute()});
+ ["vol","val","delay","rate","cod","failCost"].forEach(function(id){$(id).addEventListener("input",compute)});
+ $("playBtn").addEventListener("click",play);
+ $("resetBtn").addEventListener("click",resetReplay);
+ $("copyResult").addEventListener("click",copyResult);
+}
+
+/* ---------- replay ---------- */
+function clearTimers(){state.timers.forEach(clearTimeout);state.timers=[];state.playing=false;$("playBtn").disabled=false;$("playBtn").textContent="▶ Play the replay"}
+function resetReplay(){
+ clearTimers();
+ $("chatToday").innerHTML="";$("chatAgent").innerHTML="";
+ $("outToday").classList.add("hidden");$("outAgent").classList.add("hidden");
+ $("ticker").textContent=sym()+"0";$("tickerNote").textContent="Press play. The number ticks up as the customer waits.";
+ $("resultCard").classList.add("hidden");
+}
+function bubble(chat,who,text,time,late){
+ var d=document.createElement("div");
+ d.className="msg "+who+(late?" late":"");
+ d.innerHTML="";d.textContent=text;
+ var s=document.createElement("small");s.textContent=time;d.appendChild(s);
+ chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+}
+function play(){
+ if(state.playing)return;
+ resetReplay();state.playing=true;$("playBtn").disabled=true;$("playBtn").textContent="Playing…";
+ var s=SCEN[state.scen];var value=num("val");var step=0;var tick=0;
+ var tickTimer=setInterval(function(){tick+=value/24;$("ticker").textContent=fmt(tick);$("tickerNote").textContent="Value at stake while the customer waits — one booking/order worth "+fmt(value)+"."},400);
+ state.timers.push(tickTimer);
+ var all=[];var max=Math.max(s.today.length,s.agent.length);
+ for(var i=0;i<max;i++){
+  if(s.today[i])all.push({chat:"today",m:s.today[i],at:900+i*1400});
+  if(s.agent[i])all.push({chat:"agent",m:s.agent[i],at:900+i*1400+500});
+ }
+ all.sort(function(a,b){return a.at-b.at});
+ all.forEach(function(item){
+  state.timers.push(setTimeout(function(){
+   var m=item.m;var chat=item.chat==="today"?$("chatToday"):$("chatAgent");
+   var who=m[0]==="cust"?"cust":(m[0]==="sys"?"sys":"biz");
+   bubble(chat,who,m[1],m[2],m[0]==="biz late");
+  },item.at));
+ });
+ var end=900+max*1400+1200;
+ state.timers.push(setTimeout(function(){
+  clearInterval(tickTimer);$("ticker").textContent=fmt(value);
+  $("tickerNote").textContent="This one conversation was worth "+fmt(value)+". One a day is "+fmt(value*26)+" a month.";
+  $("outToday").textContent=s.outToday;$("outToday").classList.remove("hidden");
+  $("outAgent").textContent=s.outAgent;$("outAgent").classList.remove("hidden");
+  state.playing=false;$("playBtn").disabled=false;$("playBtn").textContent="↻ Replay it";
+  compute();$("resultCard").classList.remove("hidden");
+  if($("resultCard").scrollIntoView)$("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
+ },end));
+}
+
+/* ---------- calculator: user's numbers only ---------- */
+function compute(){
+ var vol=num("vol"),val=num("val"),rate=num("rate")/100,delay=parseInt($("delay").value,10)||60;
+ var failCost=num("failCost"),rec=num("rec")/100;
+ var days=state.biz==="clinic"?26:30;
+ var atRisk,perDay,formula;
+ if(state.biz==="clinic"){
+  var noShowsPerDay=vol*rate;
+  var monthlyNoShow=noShowsPerDay*val*days;
+  var slowShare=delay<=5?0.10:delay<=60?0.25:delay<=240?0.40:0.55;
+  var monthlySlow=vol*val*slowShare*days*0.5; /* half of slow-reply enquiries are assumed at risk of going elsewhere; shown in formula */
+  atRisk=monthlyNoShow+monthlySlow;perDay=atRisk/days;
+  formula="<b>Your maths:</b> "+vol+" bookings/day × "+Math.round(rate*100)+"% no-show = "+noShowsPerDay.toFixed(1)+" empty slots/day × "+fmt(val)+" × "+days+" days = <b>"+fmt(monthlyNoShow)+"/month empty slots</b>. Plus slow replies: "+vol+" enquiries/day × "+fmt(val)+" × "+Math.round(slowShare*100)+"% assumed lost to delay × 50% of enquiries affected × "+days+" days = <b>"+fmt(monthlySlow)+"/month</b>. Total at risk <b>"+fmt(atRisk)+"/month</b>. The "+Math.round(slowShare*100)+"% and 50% are assumptions you can argue with — change the delay above and watch them move.";
+ }else{
+  var codShare=num("cod")/100;
+  var rtoPerDay=vol*codShare*rate;
+  var monthlyRTO=rtoPerDay*days;
+  var monthlyCost=monthlyRTO*failCost;
+  var slowShare2=delay<=5?0.10:delay<=60?0.25:delay<=240?0.40:0.55;
+  var monthlySlow2=vol*val*slowShare2*days*0.20;
+  atRisk=monthlyCost+monthlySlow2;perDay=atRisk/days;
+  formula="<b>Your maths:</b> "+vol+" orders/day × "+Math.round(codShare*100)+"% COD × "+Math.round(rate*100)+"% RTO = "+rtoPerDay.toFixed(1)+" RTOs/day × "+fmt(failCost)+" per RTO × "+days+" days = <b>"+fmt(monthlyCost)+"/month in RTO cost</b>. Plus slow replies on pre-sale questions: "+vol+" orders/day × "+fmt(val)+" × "+Math.round(slowShare2*100)+"% assumed lost × 20% of orders affected × "+days+" days = <b>"+fmt(monthlySlow2)+"/month</b>. Total at risk <b>"+fmt(atRisk)+"/month</b>. The loss shares are assumptions — your real rate is the one in your courier dashboard.";
+ }
+ $("mAtRisk").textContent=fmt(atRisk);
+ $("mRecov").textContent=fmt(atRisk*rec);
+ $("mPerDay").textContent=fmt(perDay);
+ $("formula").innerHTML=formula+"<br><br>Recoverable at your "+Math.round(rec*100)+"% setting: <b>"+fmt(atRisk*rec)+"/month</b>. A Growth build ("+(state.cur==="INR"?"₹49,999":"$1,800")+") pays for itself in "+(atRisk*rec>0?( (state.cur==="INR"?49999:1800)/(atRisk*rec) ).toFixed(1):"—")+" months of recovered value at that setting — <b>if</b> the recovery rate holds. That 'if' is why the Quick Audit ("+(state.cur==="INR"?"₹1,999":"$99")+", credited to the build) maps your real workflow first.";
+ var subj=encodeURIComponent("ReplyGap Replay — "+(state.biz==="clinic"?"clinic":"D2C")+" — "+fmt(atRisk)+"/month at risk");
+ var body=encodeURIComponent("Hi Swarnnim,\n\nI ran the ReplyGap Replay for my "+(state.biz==="clinic"?"clinic":"store")+".\nMy numbers: "+vol+" per day, avg value "+fmt(val)+", at risk "+fmt(atRisk)+"/month, recoverable at my setting "+fmt(atRisk*rec)+"/month.\nScenario: "+SCEN[state.scen].title+"\n\nPlease tell me the next step for a Quick Audit.\n\nThanks!");
+ $("ctaBtn").href="mailto:samrock9589@gmail.com?subject="+subj+"&body="+body;
+}
+function copyResult(){
+ var txt="ReplyGap Replay — my result\nBusiness: "+(state.biz==="clinic"?"Clinic":"D2C")+" ("+state.cur+")\nScenario: "+SCEN[state.scen].title+"\nPer day: "+num("vol")+", avg value: "+fmt(num("val"))+"\nAt risk/month: "+$("mAtRisk").textContent+"\nRecoverable/month at "+$("rec").value+"%: "+$("mRecov").textContent+"\n(Estimate from my own inputs — not a forecast.)";
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){$("copyMsg").textContent="Copied ✓ — paste it into the email."})}else{$("copyMsg").textContent="Copy failed — select the numbers above manually."}
+}
+
+renderScen();renderTpl();bind();compute();
+})();
+</script>
+</body>
+</html>

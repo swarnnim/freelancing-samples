@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revenue Leak Calculator — Clinics &amp; D2C Brands | Free Tool</title>
+<meta name="description" content="Free calculator: find exactly how much money your clinic loses to no-shows, or your D2C brand loses to COD returns (RTO) — and what fixing it is worth. Estimates only, no sign-up, nothing sent anywhere.">
+<style>
+  :root{
+    --bg:#0b0f1a; --card:#121829; --card2:#0f1526; --line:#232c47;
+    --text:#eef1f8; --muted:#9aa5c0; --accent:#22d3ee; --accent2:#a78bfa;
+    --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;padding:0 0 64px}
+  .wrap{max-width:920px;margin:0 auto;padding:0 18px}
+  header{padding:44px 0 10px;text-align:center}
+  .pill{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid #1e3a4a;background:#0d1f2b;border-radius:999px;padding:6px 14px;margin-bottom:16px}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.12;font-weight:800;letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);max-width:640px;margin:14px auto 0;font-size:16px}
+  .tabs{display:flex;gap:10px;justify-content:center;margin:28px 0 20px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:11px 22px;font-size:15px;font-weight:600;cursor:pointer;transition:.15s}
+  .tab.active{background:linear-gradient(90deg,#0e7490,#6d28d9);color:#fff;border-color:transparent}
+  .panel{display:none}
+  .panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:18px}
+  .card h2{font-size:19px;margin-bottom:4px}
+  .card .hint{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  label .val{color:var(--accent);font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+  input[type=number],select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font-size:15px}
+  input[type=number]:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .rowline{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  .rowline:last-child{border-bottom:none}
+  .rowline b{font-variant-numeric:tabular-nums}
+  .big{font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:-.02em;color:var(--bad);font-variant-numeric:tabular-nums}
+  .big small{font-size:15px;color:var(--muted);font-weight:500}
+  .verdict{display:inline-block;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700;margin-top:8px}
+  .verdict.good{background:#064e3b;color:var(--good)}
+  .verdict.warn{background:#451a03;color:var(--warn)}
+  .verdict.bad{background:#450a0a;color:var(--bad)}
+  .bars{margin-top:14px}
+  .bar-row{margin-bottom:12px}
+  .bar-row .blabel{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:5px}
+  .bar{height:12px;background:#1b2340;border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:999px;transition:width .3s}
+  .bar .fill-now{background:linear-gradient(90deg,#f87171,#f59e0b)}
+  .bar .fill-after{background:linear-gradient(90deg,#34d399,#22d3ee)}
+  .bar .fill-bench{background:#475569}
+  .recovered{color:var(--good)}
+  .cta{background:linear-gradient(135deg,#0e7490,#6d28d9);border:none;border-radius:var(--radius);padding:26px;text-align:center}
+  .cta h2{font-size:21px;margin-bottom:6px}
+  .cta p{color:#dbeafe;font-size:14.5px;max-width:560px;margin:0 auto 16px}
+  .btn{display:inline-block;background:#fff;color:#0b0f1a;font-weight:700;border-radius:999px;padding:12px 24px;text-decoration:none;font-size:15px;margin:4px}
+  .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+  .fine{color:var(--muted);font-size:12.5px}
+  .fine a{color:var(--accent)}
+  details{margin-top:10px}
+  details summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600}
+  details p,details li{font-size:13.5px;color:var(--muted);margin-top:8px}
+  .src{font-size:12.5px;color:var(--muted);margin-top:14px}
+  .src a{color:var(--accent);word-break:break-all}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
+  .mono{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="pill">Free tool &middot; No sign-up &middot; Nothing leaves your browser</span>
+  <h1>How much money is <span class="grad">leaking</span> out of your business every month?</h1>
+  <p class="sub">Two calculators in one. Clinics: the cost of patients who never show up. D2C brands: the cost of COD orders that come back (RTO). Answer in 30 seconds — every figure is an <strong>estimate</strong> from numbers you enter.</p>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab active" id="tab-clinic" onclick="switchTab('clinic')" role="tab">🏥 Clinic — No-Show Leak</button>
+  <button class="tab" id="tab-d2c" onclick="switchTab('d2c')" role="tab">📦 D2C — COD Return (RTO) Leak</button>
+</div>
+
+<!-- ================= CLINIC PANEL ================= -->
+<section class="panel active" id="panel-clinic">
+  <div class="card">
+    <h2>Your clinic, in numbers</h2>
+    <p class="hint">Use last month's real figures if you have them — the defaults are typical Indian private-clinic values.</p>
+    <div class="grid">
+      <div>
+        <label>Booked appointments per day <span class="val" id="c-apts-val">30</span></label>
+        <input type="range" id="c-apts" min="5" max="120" value="30" oninput="calcClinic()">
+      </div>
+      <div>
+        <label>Working days per month <span class="val" id="c-days-val">26</span></label>
+        <input type="range" id="c-days" min="10" max="31" value="26" oninput="calcClinic()">
+      </div>
+      <div>
+        <label>Your no-show rate <span class="val" id="c-rate-val">18%</span></label>
+        <input type="range" id="c-rate" min="0" max="50" value="18" oninput="calcClinic()">
+      </div>
+      <div>
+        <label>Average consult fee (₹) <span class="val" id="c-fee-val">₹600</span></label>
+        <input type="range" id="c-fee" min="100" max="5000" step="50" value="600" oninput="calcClinic()">
+      </div>
+      <div>
+        <label>Reminder system — expected no-show reduction <span class="val" id="c-cut-val">40%</span></label>
+        <input type="range" id="c-cut" min="0" max="70" value="40" oninput="calcClinic()">
+        <div class="fine" style="margin-top:4px">Published studies report automated reminders cut no-shows by ~14–38%; WhatsApp reminder systems in India commonly claim 30–50%. Adjust to your own experience.</div>
+      </div>
+      <div>
+        <label>Monthly cost of a reminder / WhatsApp system (₹)</label>
+        <input type="number" id="c-cost" min="0" max="100000" step="100" value="4999" oninput="calcClinic()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Your estimated leak</h2>
+    <div class="big" id="c-monthly">₹0 <small>/ month</small></div>
+    <span class="verdict warn" id="c-verdict">—</span>
+    <div style="margin-top:14px">
+      <div class="rowline"><span>No-shows per day (est.)</span><b id="c-perday">—</b></div>
+      <div class="rowline"><span>No-shows per month (est.)</span><b id="c-permonth">—</b></div>
+      <div class="rowline"><span>Lost revenue per day (est.)</span><b id="c-daily">—</b></div>
+      <div class="rowline"><span>Lost revenue per year (est.)</span><b id="c-yearly">—</b></div>
+      <div class="rowline"><span>Empty chair-hours per month (est.)</span><b id="c-hours">—</b></div>
+    </div>
+    <div class="bars">
+      <div class="bar-row">
+        <div class="blabel"><span>Your no-show rate</span><b id="c-bar-you">18%</b></div>
+        <div class="bar"><i class="fill-now" id="c-bar-you-fill" style="width:36%"></i></div>
+      </div>
+      <div class="bar-row">
+        <div class="blabel"><span>Indian private-clinic benchmark (typical 10–20%)</span><b>~15%</b></div>
+        <div class="bar"><i class="fill-bench" style="width:30%"></i></div>
+      </div>
+      <div class="bar-row">
+        <div class="blabel"><span>“Good” — under 10%</span><b>&lt;10%</b></div>
+        <div class="bar"><i class="fill-after" style="width:20%"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>What fixing it is worth <span class="fine">(projection, not a guarantee)</span></h2>
+    <div class="rowline"><span>Projected no-show rate after reminders</span><b id="c-newrate">—</b></div>
+    <div class="rowline"><span>Recovered revenue / month (est.)</span><b class="recovered" id="c-recovered">—</b></div>
+    <div class="rowline"><span>System cost / month</span><b id="c-syscost">—</b></div>
+    <div class="rowline"><span><strong>Net gain / month (est.)</strong></span><b class="recovered" id="c-net">—</b></div>
+    <div class="rowline"><span>Payback</span><b id="c-payback">—</b></div>
+    <p class="fine" style="margin-top:12px">Projection assumes the reduction you set above and that recovered slots are actually re-filled or re-booked. Real results depend on reminder quality, confirmation flow and your booking process.</p>
+    <div style="margin-top:16px">
+      <a class="btn" id="c-share" href="#" target="_blank" rel="noopener">Share my result on WhatsApp →</a>
+      <button class="btn ghost" style="background:var(--card2);color:var(--text);border:1px solid var(--line);cursor:pointer" onclick="window.print()">Print / save as PDF</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= D2C PANEL ================= -->
+<section class="panel" id="panel-d2c">
+  <div class="card">
+    <h2>Your store, in numbers</h2>
+    <p class="hint">COD = Cash on Delivery. RTO = Return to Origin — the order comes back undelivered. Defaults are typical Indian D2C values.</p>
+    <div class="grid">
+      <div>
+        <label>Orders per month <span class="val" id="d-orders-val">1,000</span></label>
+        <input type="range" id="d-orders" min="50" max="20000" step="50" value="1000" oninput="calcD2c()">
+      </div>
+      <div>
+        <label>Share of orders that are COD <span class="val" id="d-cod-val">65%</span></label>
+        <input type="range" id="d-cod" min="0" max="100" value="65" oninput="calcD2c()">
+      </div>
+      <div>
+        <label>Your COD RTO rate <span class="val" id="d-rto-val">27%</span></label>
+        <input type="range" id="d-rto" min="0" max="60" value="27" oninput="calcD2c()">
+      </div>
+      <div>
+        <label>Average order value (₹) <span class="val" id="d-aov-val">₹1,200</span></label>
+        <input type="range" id="d-aov" min="200" max="10000" step="100" value="1200" oninput="calcD2c()">
+      </div>
+      <div>
+        <label>Loaded cost of one RTO — shipping both ways + handling (₹) <span class="val" id="d-cost-val">₹350</span></label>
+        <input type="range" id="d-cost" min="100" max="800" step="10" value="350" oninput="calcD2c()">
+        <div class="fine" style="margin-top:4px">Published loaded-cost models put one RTO at ~₹285–₹490 on a ₹1,200 order (ClickPost, FY2026). Adjust to your courier bill.</div>
+      </div>
+      <div>
+        <label>Verification system — expected RTO reduction <span class="val" id="d-cut-val">50%</span></label>
+        <input type="range" id="d-cut" min="0" max="80" value="50" oninput="calcD2c()">
+        <div class="fine" style="margin-top:4px">WhatsApp order confirmation + address/pincode checks + prepaid incentives typically claim 15–20% of lost monthly revenue recovered. Your mileage varies — set it conservatively.</div>
+      </div>
+      <div>
+        <label>Monthly cost of a verification system (₹)</label>
+        <input type="number" id="d-sys" min="0" max="200000" step="100" value="4999" oninput="calcD2c()">
+      </div>
+      <div>
+        <label>Your prepaid RTO rate (for comparison) <span class="val" id="d-pre-val">3%</span></label>
+        <input type="range" id="d-pre" min="0" max="15" value="3" oninput="calcD2c()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Your estimated leak</h2>
+    <div class="big" id="d-monthly">₹0 <small>/ month</small></div>
+    <span class="verdict warn" id="d-verdict">—</span>
+    <div style="margin-top:14px">
+      <div class="rowline"><span>COD orders / month</span><b id="d-codorders">—</b></div>
+      <div class="rowline"><span>RTO orders / month (est.)</span><b id="d-rtos">—</b></div>
+      <div class="rowline"><span>Direct RTO logistics cost / month (est.)</span><b id="d-logcost">—</b></div>
+      <div class="rowline"><span>Lost order value stuck in RTO / month (est.)</span><b id="d-lostval">—</b></div>
+      <div class="rowline"><span>True cost of one RTO vs. your ad dashboard</span><b id="d-cac">—</b></div>
+      <div class="rowline"><span>Annual leak (est.)</span><b id="d-yearly">—</b></div>
+    </div>
+    <div class="bars">
+      <div class="bar-row">
+        <div class="blabel"><span>Your COD RTO rate</span><b id="d-bar-you">27%</b></div>
+        <div class="bar"><i class="fill-now" id="d-bar-you-fill" style="width:45%"></i></div>
+      </div>
+      <div class="bar-row">
+        <div class="blabel"><span>India COD average (20–30%)</span><b>~25%</b></div>
+        <div class="bar"><i class="fill-bench" style="width:42%"></i></div>
+      </div>
+      <div class="bar-row">
+        <div class="blabel"><span>Well-run brands (~12% or less)</span><b>≤12%</b></div>
+        <div class="bar"><i class="fill-after" style="width:20%"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>What fixing it is worth <span class="fine">(projection, not a guarantee)</span></h2>
+    <div class="rowline"><span>Projected COD RTO rate after verification</span><b id="d-newrate">—</b></div>
+    <div class="rowline"><span>RTOs avoided / month (est.)</span><b id="d-avoided">—</b></div>
+    <div class="rowline"><span>Logistics cost saved / month (est.)</span><b class="recovered" id="d-saved">—</b></div>
+    <div class="rowline"><span>Order value recovered / month (est.)</span><b class="recovered" id="d-recval">—</b></div>
+    <div class="rowline"><span><strong>Net gain / month (est.)</strong></span><b class="recovered" id="d-net">—</b></div>
+    <div class="rowline"><span>Payback</span><b id="d-payback">—</b></div>
+    <p class="fine" style="margin-top:12px">Projection assumes the reduction you set and that avoided RTOs convert into delivered, paid orders at your average order value. Real results depend on verification quality, category and delivery speed.</p>
+    <div style="margin-top:16px">
+      <a class="btn" id="d-share" href="#" target="_blank" rel="noopener">Share my result on WhatsApp →</a>
+      <button class="btn ghost" style="background:var(--card2);color:var(--text);border:1px solid var(--line);cursor:pointer" onclick="window.print()">Print / save as PDF</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA + SOURCES ================= -->
+<div class="cta">
+  <h2>Want the leak fixed, not just measured?</h2>
+  <p>Get a free 15-minute leak audit: I’ll look at your booking / checkout flow and tell you the 3 cheapest fixes — no pitch, no obligation. Built for clinics and D2C brands in India.</p>
+  <!-- EDIT THIS: put your WhatsApp number (country code, no +) and email below -->
+  <a class="btn" id="cta-wa" href="#" target="_blank" rel="noopener">💬 WhatsApp me my numbers</a>
+  <a class="btn ghost" id="cta-mail" href="#">✉️ Email for a free audit</a>
+  <p class="fine" style="color:#c7d2fe;margin-top:14px">Replies within one working day. Your numbers stay yours — this page sends nothing anywhere.</p>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <h2>How the numbers work — and where benchmarks come from</h2>
+  <details open>
+    <summary>Method &amp; honesty note</summary>
+    <p><strong>Clinic:</strong> Monthly leak = appointments/day × working days × no-show rate × consult fee. Empty chair-hours assume a 15-minute slot per appointment. “Recovered” = leak × reduction you set; net gain subtracts the system cost you entered. All outputs are <strong>estimates</strong> from your inputs, not audited figures.</p>
+    <p><strong>D2C:</strong> RTO orders = orders × COD share × COD RTO rate. Direct cost = RTO orders × your per-RTO cost. Lost order value = RTO orders × average order value (money never collected). “Recovered value” counts only the orders your reduction actually saves, at your average order value.</p>
+    <p>Benchmarks are industry ranges, not promises: your own last-month rate is always the right comparison. Nothing you type is stored or sent — the whole calculation runs in your browser.</p>
+  </details>
+  <div class="src">
+    <strong>Benchmark sources (accessed Dec 2026):</strong><br>
+    Clinic no-show 15–30% (Indian OPDs), reminders cut no-shows ~14–38% — <a href="https://medisray.com/blog/reduce-no-shows-clinic-india/" target="_blank" rel="noopener">Medisray</a> · <a href="https://www.ddev.codes/blog/how-to-reduce-patient-no-shows-the-online-booking-reminder-system-that-fills-empty-slots" target="_blank" rel="noopener">ddev.codes</a> · <a href="https://care.rinoxy.com/glossary/no-show-rate" target="_blank" rel="noopener">Rinoxy</a><br>
+    COD RTO 20–30% avg, ~₹350 loaded cost per RTO on a ₹1,200 order, prepaid RTO 2–5% — <a href="https://www.thegrowthagency.in/blogs/cod-rto-cost-india" target="_blank" rel="noopener">CODFLIP / Shipway, Unicommerce D2C Report 2026</a> · <a href="https://upgrowth.in/rto-cost-ecommerce-india/" target="_blank" rel="noopener">upGrowth / ClickPost FY2026</a> · <a href="https://theecomgrowth.com/cod-optimization-shopify-india/" target="_blank" rel="noopener">TheEcomGrowth</a>
+  </div>
+</div>
+
+<footer>
+  Free tool · Estimates only — not financial or medical advice · Built for Indian clinics &amp; D2C brands · Dec 2026
+</footer>
+
+</div>
+
+<script>
+/* ============ CONFIG — Sam: edit these two lines ============ */
+const LEAD_WHATSAPP = "918450060442";           // your WhatsApp number, country code, no +
+const LEAD_EMAIL    = "samrock9589@gmail.com";   // your email for audit requests
+/* ============================================================ */
+
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+
+/* ---- Pure logic (also exercised by QA tests) ---- */
+function clinicMath(a, d, r, fee, cut, cost){
+  const perDay = a * r / 100;
+  const perMonth = perDay * d;
+  const leakDay = perDay * fee;
+  const leakMonth = perMonth * fee;
+  const leakYear = leakMonth * 12;
+  const hours = perMonth * 0.25;               // 15-min slot
+  const newRate = r * (1 - cut / 100);
+  const recovered = leakMonth * cut / 100;
+  const net = recovered - cost;
+  const payback = recovered > 0 && cost > 0 ? (cost / recovered) : 0; // in months
+  return {perDay, perMonth, leakDay, leakMonth, leakYear, hours, newRate, recovered, net, payback};
+}
+function d2cMath(orders, codShare, rto, aov, rtoCost, cut, sysCost, preRto){
+  const codOrders = orders * codShare / 100;
+  const rtos = codOrders * rto / 100;
+  const logCost = rtos * rtoCost;
+  const lostVal = rtos * aov;
+  const leakMonth = logCost;                    // direct cash leak; lost value shown separately
+  const newRate = rto * (1 - cut / 100);
+  const avoided = rtos * cut / 100;
+  const savedLog = avoided * rtoCost;
+  const recVal = avoided * aov;
+  const net = savedLog + recVal - sysCost;
+  const payback = (savedLog + recVal) > 0 && sysCost > 0 ? (sysCost / (savedLog + recVal)) : 0;
+  return {codOrders, rtos, logCost, lostVal, leakMonth, newRate, avoided, savedLog, recVal, net, payback, leakYear: leakMonth * 12};
+}
+function verdict(rate, good, warn){
+  if (rate < good)  return ["good", "✅ In good shape — below the “good” line. Keep it there."];
+  if (rate <= warn) return ["warn", "⚠️ Typical — but typical still leaks money every month."];
+  return ["bad", "🔴 Leaking — well above the good range. Worth fixing first."];
+}
+function paybackText(paybackMonths, net){
+  if (net <= 0) return "Doesn't pay for itself at these settings — lower the system cost or raise the reduction.";
+  if (paybackMonths < 1) return "Under 1 month — pays for itself almost immediately (projection).";
+  return "≈ " + paybackMonths.toFixed(1) + " months to pay back (projection).";
+}
+
+/* ---- Clinic UI ---- */
+function calcClinic(){
+  const a = num("c-apts"), d = num("c-days"), r = num("c-rate"),
+        fee = num("c-fee"), cut = num("c-cut"), cost = num("c-cost");
+  $("c-apts-val").textContent = a;
+  $("c-days-val").textContent = d;
+  $("c-rate-val").textContent = r + "%";
+  $("c-fee-val").textContent = inr(fee);
+  $("c-cut-val").textContent = cut + "%";
+  const m = clinicMath(a, d, r, fee, cut, cost);
+  $("c-monthly").innerHTML = inr(m.leakMonth) + " <small>/ month</small>";
+  const [cls, txt] = verdict(r, 10, 20);
+  const v = $("c-verdict"); v.className = "verdict " + cls; v.textContent = txt;
+  $("c-perday").textContent = m.perDay.toFixed(1) + " patients";
+  $("c-permonth").textContent = Math.round(m.perMonth) + " patients";
+  $("c-daily").textContent = inr(m.leakDay);
+  $("c-yearly").textContent = inr(m.leakYear);
+  $("c-hours").textContent = m.hours.toFixed(1) + " hrs";
+  $("c-bar-you").textContent = r + "%";
+  $("c-bar-you-fill").style.width = Math.min(100, r * 2) + "%";
+  $("c-newrate").textContent = m.newRate.toFixed(1) + "%";
+  $("c-recovered").textContent = inr(m.recovered) + " / month";
+  $("c-syscost").textContent = inr(cost) + " / month";
+  $("c-net").textContent = (m.net >= 0 ? "+" : "−") + inr(Math.abs(m.net)) + " / month";
+  $("c-payback").textContent = paybackText(m.payback, m.net);
+  const msg = `Hi! I used the free Revenue Leak Calculator. My clinic loses an estimated ${inr(m.leakMonth)}/month to no-shows (${r}% no-show rate, ${a} appts/day at ${inr(fee)}). Fixing it could recover ~${inr(m.recovered)}/month. Can I get the free 15-min leak audit?`;
+  $("c-share").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  $("cta-wa").href = "https://wa.me/" + LEAD_WHATSAPP + "?text=" + encodeURIComponent(msg);
+  $("cta-mail").href = "mailto:" + LEAD_EMAIL + "?subject=" + encodeURIComponent("Free leak audit — clinic no-show calculator") + "&body=" + encodeURIComponent(msg);
+}
+
+/* ---- D2C UI ---- */
+function calcD2c(){
+  const o = num("d-orders"), cs = num("d-cod"), rto = num("d-rto"),
+        aov = num("d-aov"), rc = num("d-cost"), cut = num("d-cut"),
+        sys = num("d-sys"), pre = num("d-pre");
+  $("d-orders-val").textContent = o.toLocaleString("en-IN");
+  $("d-cod-val").textContent = cs + "%";
+  $("d-rto-val").textContent = rto + "%";
+  $("d-aov-val").textContent = inr(aov);
+  $("d-cost-val").textContent = inr(rc);
+  $("d-cut-val").textContent = cut + "%";
+  $("d-pre-val").textContent = pre + "%";
+  const m = d2cMath(o, cs, rto, aov, rc, cut, sys, pre);
+  $("d-monthly").innerHTML = inr(m.leakMonth) + " <small>/ month in direct RTO costs</small>";
+  const [cls, txt] = verdict(rto, 12, 30);
+  const v = $("d-verdict"); v.className = "verdict " + cls; v.textContent = txt;
+  $("d-codorders").textContent = Math.round(m.codOrders).toLocaleString("en-IN");
+  $("d-rtos").textContent = Math.round(m.rtos).toLocaleString("en-IN") + " orders";
+  $("d-logcost").textContent = inr(m.logCost);
+  $("d-lostval").textContent = inr(m.lostVal);
+  $("d-cac").textContent = inr(rc) + " per RTO, on top of ad spend";
+  $("d-yearly").textContent = inr(m.leakYear);
+  $("d-bar-you").textContent = rto + "%";
+  $("d-bar-you-fill").style.width = Math.min(100, rto * 1.67) + "%";
+  $("d-newrate").textContent = m.newRate.toFixed(1) + "%";
+  $("d-avoided").textContent = Math.round(m.avoided).toLocaleString("en-IN") + " orders";
+  $("d-saved").textContent = inr(m.savedLog) + " / month";
+  $("d-recval").textContent = inr(m.recVal) + " / month";
+  $("d-net").textContent = (m.net >= 0 ? "+" : "−") + inr(Math.abs(m.net)) + " / month";
+  $("d-payback").textContent = paybackText(m.payback, m.net);
+  const msg = `Hi! I used the free Revenue Leak Calculator. My D2C brand loses an estimated ${inr(m.logCost)}/month in direct RTO costs (${Math.round(m.rtos)} RTOs/month at ${rto}% COD RTO, ${inr(m.lostVal)} of order value stuck). Fixing it could recover ~${inr(m.savedLog + m.recVal)}/month. Can I get the free 15-min leak audit?`;
+  $("d-share").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+  $("cta-wa").href = "https://wa.me/" + LEAD_WHATSAPP + "?text=" + encodeURIComponent(msg);
+  $("cta-mail").href = "mailto:" + LEAD_EMAIL + "?subject=" + encodeURIComponent("Free leak audit — D2C RTO calculator") + "&body=" + encodeURIComponent(msg);
+}
+
+function switchTab(which){
+  $("tab-clinic").classList.toggle("active", which === "clinic");
+  $("tab-d2c").classList.toggle("active", which === "d2c");
+  $("panel-clinic").classList.toggle("active", which === "clinic");
+  $("panel-d2c").classList.toggle("active", which === "d2c");
+}
+
+calcClinic();
+calcD2c();
+</script>
+</body>
+</html>
