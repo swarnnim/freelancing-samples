@@ -1,94 +1,86 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Havenbrook Homes — Sample Demo (Blutui-ready build)</title><meta name="robots" content="noindex">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<title>Havenbrook Homes — Sample Demo (Blutui-ready build)</title>
+<meta name="robots" content="noindex">
 <meta name="description" content="Sample home-builder site by Swarnnim Agnihotri. Code-first build structured for a direct port to the Blutui CMS for agencies. Fictional listings; no customer data is collected.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Havenbrook Homes — Sample Demo (Blutui-ready build)">
+<meta property="og:description" content="Six fictional listings as structured content — one record per home — built to port straight into Blutui Collections, Canopy Blocks and Cassettes.">
+<meta property="og:url" content="https://swarnnim.github.io/freelancing-samples/blutui-demo/">
+<meta name="theme-color" content="#0f1f2e">
 <style>
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0f1f2e;color:#eaf2f8;margin:0;line-height:1.55}
-a{color:#8fd3ff}header{background:#0b1826;padding:14px 16px;position:sticky;top:0;z-index:5;border-bottom:1px solid #24405c}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0f1f2e;color:#eaf2f8;margin:0;line-height:1.55}
+a{color:#8fd3ff}
+header{background:#0b1826;padding:14px 16px;position:sticky;top:0;z-index:5;border-bottom:1px solid #24405c}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:800;font-size:20px;letter-spacing:.02em}.brand span{color:#c9a45c}
-.nav a{text-decoration:none;color:#dbe7f5;font-size:14px;margin-left:16px}
+.brand{font-weight:800;font-size:20px;letter-spacing:.02em;color:#eaf2f8;text-decoration:none}
+.brand span{color:#c9a45c}
+.nav nav a{text-decoration:none;color:#dbe7f5;font-size:14px;margin-left:16px}
+.nav nav a.cta-mini{background:#25d366;color:#062b16;font-weight:800;border-radius:999px;padding:8px 14px}
 .banner{background:#c9a45c;color:#10233a;font-weight:700;text-align:center;padding:10px 14px;font-size:14px}
-.hero{padding:44px 0 30px}.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.12;margin:0 0 12px}
+.hero{padding:44px 0 30px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.12;margin:0 0 12px}
 .hero p{font-size:18px;color:#b9cfe2;max-width:640px}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 .stat{background:#14304f;border:1px solid #2b4a6b;border-radius:12px;padding:12px 16px}
-.stat b{font-size:22px;display:block}.stat span{font-size:13px;color:#a9bfd6}
-h2{font-size:26px;margin:38px 0 6px}.sub{color:#a9bfd6;margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.stat b{font-size:22px;display:block}
+.stat span{font-size:13px;color:#a9bfd6}
+h2{font-size:26px;margin:38px 0 6px}
+.sub{color:#a9bfd6;margin:0 0 18px}
+.filters{background:#0b1826;border:1px solid #2b4a6b;border-radius:14px;padding:16px;margin-top:8px;display:flex;gap:16px;flex-wrap:wrap;align-items:end}
+.filters fieldset{border:0;padding:0;margin:0}
+.filters legend{font-size:13px;font-weight:700;color:#c9a45c;margin-bottom:6px}
+.fbtn{background:#14304f;border:1px solid #2b4a6b;color:#dbe7f5;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:14px;margin:0 4px 4px 0}
+.fbtn[aria-pressed="true"]{background:#c9a45c;color:#10233a;border-color:#c9a45c;font-weight:700}
+.fbtn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8fd3ff;outline-offset:2px}
+.filters label{font-size:13px;font-weight:700;color:#c9a45c;display:block;margin-bottom:6px}
+.filters select{background:#14304f;border:1px solid #2b4a6b;color:#eaf2f8;border-radius:9px;padding:8px 10px;font-size:14px}
+.countline{color:#a9bfd6;font-size:14px;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
 .card{background:#14304f;border:1px solid #2b4a6b;border-radius:14px;overflow:hidden;cursor:pointer}
-.card:hover{border-color:#c9a45c}
+.card:hover,.card:focus-visible{border-color:#c9a45c}
 .thumb{height:150px;display:flex;align-items:flex-end;padding:12px;font-weight:800;font-size:18px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 .card .body{padding:14px 16px 16px}
 .price{font-size:20px;font-weight:800;color:#ffd98a}
 .meta{color:#a9bfd6;font-size:14px;margin-top:4px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#1f3a5c;color:#cfe6ff;margin-top:8px}
-.tag.sold{background:#5b2b2b;color:#ffc9c9}
+.tag.reserved{background:#5b2b2b;color:#ffc9c9}
+.compare-row{margin-top:10px;font-size:14px;color:#a9bfd6}
+.compare-row input{accent-color:#c9a45c}
+.ph-note{font-size:12px;color:#a9bfd6;margin-top:8px}
 .detail{background:#0b1826;border:1px solid #c9a45c;border-radius:14px;padding:20px;margin-top:20px}
 .detail h3{margin:0 0 4px;font-size:24px}
 .detail .close{float:right;background:none;border:1px solid #2b4a6b;color:#dbe7f5;border-radius:8px;padding:6px 10px;cursor:pointer}
+.detail .actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:#25d366;color:#062b16;font-weight:800;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;font-size:15px;text-decoration:none;display:inline-block}
+.btn.ghost{background:none;border:1px solid #2b4a6b;color:#dbe7f5}
 form{background:#14304f;border:1px solid #2b4a6b;border-radius:14px;padding:20px;margin-top:8px}
-label{display:block;font-size:14px;margin:12px 0 4px}
-input,select,textarea{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #2b4a6b;background:#0b1826;color:#eaf2f8;font-size:15px}
+form label{display:block;font-size:14px;margin:12px 0 4px}
+form input,form select,form textarea{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #2b4a6b;background:#0b1826;color:#eaf2f8;font-size:15px}
+.err{color:#ffb4b4;font-size:13px;margin-top:4px}
 button.cta{background:#25d366;color:#062b16;font-weight:800;border:0;border-radius:999px;padding:13px 24px;margin-top:16px;cursor:pointer;font-size:15px}
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.mini{background:#14304f;border:1px solid #2b4a6b;border-radius:14px;padding:16px}
+.mini h3{margin:0 0 6px;font-size:17px;color:#ffd98a}
+.mini p{margin:0;color:#b9cfe2;font-size:14px}
 .map{width:100%;border-collapse:collapse;margin-top:8px}
 .map th,.map td{text-align:left;padding:10px 12px;border-bottom:1px solid #24405c;font-size:14px;vertical-align:top}
 .map th{color:#c9a45c}
 footer{border-top:1px solid #24405c;margin-top:44px;padding:22px 0 40px;color:#a9bfd6;font-size:14px}
 .muted{color:#a9bfd6}.small{font-size:13px}
 .pill{display:inline-block;background:#1f3a5c;border-radius:999px;padding:4px 10px;font-size:12px;margin:2px 4px 2px 0}
-</style></head><body>
-<header><div class="wrap nav"><div class="brand">Havenbrook <span>Homes</span></div>
-<nav><a href="#homes">Homes</a><a href="#enquire">Enquire</a><a href="#blutui-map">Blutui map</a></nav></div></header>
-<div class="banner">SAMPLE DEMO — fictional builder · code-first build structured for a direct Blutui port · not hosted on Blutui yet</div>
-<main class="wrap">
-<section class="hero">
-<h1>Homes built around the way you live.</h1>
-<p>Boutique builder, six current listings. Every home below is structured content — one record per home — so the sales team can edit price, status or photos without touching the design. That is the whole point of this demo.</p>
-<div class="stats">
-<div class="stat"><b>6</b><span>current listings</span></div>
-<div class="stat"><b>2–4 BHK</b><span>across 3 neighbourhoods</span></div>
-<div class="stat"><b>48 hrs</b><span>typical enquiry response (sample claim)</span></div>
-</div></section>
-
-<section id="homes">
-<h2>Current homes</h2>
-<p class="sub">Tap a home for details. Each card is rendered from one data record — the same record becomes a Blutui Collection entry on port. Shareable links work per home (e.g. #/homes/maple-villa).</p>
-<div class="grid" id="cards"></div>
-<div id="detail"></div>
-</section>
-
-<section id="enquire">
-<h2>Enquire about a home</h2>
-<p class="sub">Sample form. Nothing you type leaves this page — in the Blutui build this becomes a Blutui Form, with submissions listed in the project dashboard.</p>
-<form id="enquiry">
-<label for="f-name">Your name</label><input id="f-name" required autocomplete="name">
-<label for="f-phone">Phone / WhatsApp</label><input id="f-phone" required inputmode="tel" autocomplete="tel">
-<label for="f-home">Home you are interested in</label><select id="f-home"></select>
-<label for="f-msg">Anything we should know? (optional)</label><textarea id="f-msg" rows="3"></textarea>
-<button class="cta" type="submit">Send enquiry (sample)</button>
-<p class="small muted" id="form-note"></p>
-</form></section>
-
-<section id="blutui-map">
-<h2>How this maps to Blutui</h2>
-<p class="sub">Built by Swarnnim Agnihotri as a code-first demo for Graeme Blake, CEO of Blutui — to show platform fluency before the native Blutui account exists. Full porting notes: <a href="https://github.com/swarnnim/freelancing-samples/blob/main/blutui-demo/PORTING_MAP.md">PORTING_MAP.md</a>.</p>
-<table class="map">
-<tr><th>What you see here</th><th>Blutui feature</th><th>Port step</th></tr>
-<tr><td>6 homes in one data file, rendered by a loop</td><td>Collections + route patterns</td><td>Each record becomes a “Homes” Collection entry; <span class="pill">#/homes/{slug}</span> becomes <span class="pill">/homes/{slug}</span></td></tr>
-<tr><td>Hero, stats and section text</td><td>Canopy Blocks</td><td>Each section becomes a block the client edits on the page, inside the design</td></tr>
-<tr><td>Enquiry form + confirmation</td><td>Forms + submissions manager</td><td>Same fields as a Blutui Form; submissions land in the dashboard, not email</td></tr>
-<tr><td>One codebase, one live site</td><td>Cassettes</td><td>Festive-offer or campaign variant runs as a second Cassette on the same data</td></tr>
-<tr><td>Plain HTML / CSS / JS, no framework</td><td>Canvas + Courier</td><td>Markup lifts into Canvas templates almost unchanged; sync with Courier, review, publish</td></tr>
-</table>
-<p class="small muted">What this demo does <b>not</b> claim: it is not hosted on Blutui, and no Canopy edit, Collection entry or Cassette has been created yet — those need the Blutui account. What it does prove: the front end is already built the way Blutui expects it — content as data, sections as blocks, pages as routes — so the native rebuild is mechanical, not a redesign.</p>
-</section>
-</main>
-<footer><div class="wrap">
-<p>Sample prepared by Swarnnim Agnihotri. Fictional builder, fictional listings and prices; no customer data is collected on this page. Live-and-tested setup is guaranteed before handover; no revenue or appointment outcome is promised.</p>
-<p class="small">Blutui is a code-first CMS for agencies (Canvas templates, Courier CLI, Collections, Canopy editing, Cassettes, managed hosting). This page demonstrates the front end; the porting map shows the rest.</p>
-</div></footer>
-
+.tray{position:sticky;bottom:12px;z-index:5;background:#0b1826;border:1px solid #c9a45c;border-radius:14px;padding:12px 16px;margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tray[hidden]{display:none}
+.cmp-table{width:100%;border-collapse:collapse;margin-top:12px}
+.cmp-table th,.cmp-table td{text-align:left;padding:10px 12px;border-bottom:1px solid #24405c;font-size:14px;vertical-align:top}
+.cmp-table th{color:#c9a45c}
+</style>
 <script type="application/json" id="listings-data">
 [
  {"slug":"maple-villa","name":"Maple Villa","area":"Green Acres","price":18500000,"beds":4,"baths":3,"size_sqft":2450,"status":"available","hue":152,"blurb":"Corner plot, double-height living room, kitchen garden and a study that fits a real desk."},
@@ -99,39 +91,288 @@ footer{border-top:1px solid #24405c;margin-top:44px;padding:22px 0 40px;color:#a
  {"slug":"meridian-penthouse","name":"Meridian Penthouse","area":"Lakeview Enclave","price":32000000,"beds":4,"baths":4,"size_sqft":3900,"status":"available","hue":345,"blurb":"Top-floor penthouse with a wraparound terrace, private lift lobby and a kitchen for serious cooking."}
 ]
 </script>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#">Havenbrook <span>Homes</span></a>
+    <nav aria-label="Main">
+      <a href="#homes">Homes</a>
+      <a href="#enquire">Enquire</a>
+      <a href="#blutui-map">Blutui map</a>
+      <a class="cta-mini" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20saw%20the%20Havenbrook%20demo%20%E2%80%94%20please%20send%20me%20a%20sample%20for%20my%20business">Get a demo like this →</a>
+    </nav>
+  </div>
+</header>
+<div class="banner">SAMPLE DEMO — fictional builder · code-first build structured for a direct Blutui port · not hosted on Blutui yet</div>
+<main class="wrap">
+  <section class="hero">
+    <h1>Homes built around the way you live.</h1>
+    <p>Boutique builder, six current listings. Every home below is structured content — one record per home — so the sales team can edit price, status or photos without touching the design. That is the whole point of this demo.</p>
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><b>6</b><span>current listings</span></div>
+      <div class="stat" role="listitem"><b>2–4 BHK</b><span>across 4 neighbourhoods</span></div>
+      <div class="stat" role="listitem"><b>₹79 L – ₹3.20 Cr</b><span>verified sample price range</span></div>
+      <div class="stat" role="listitem"><b>48 hrs</b><span>typical enquiry response (sample claim)</span></div>
+    </div>
+    <p class="small muted" style="margin-top:14px">For agencies: this page is a code-first demo for Graeme Blake, CEO of Blutui — it shows platform fluency before the native Blutui account exists. <a href="#blutui-map">How it maps to Blutui ↓</a></p>
+  </section>
+
+  <noscript><p style="background:#5b2b2b;border-radius:10px;padding:12px 16px">This demo needs JavaScript for filters, per-home views and the enquiry form. The six sample homes are listed in the page data; please enable JavaScript or <a href="https://wa.me/918450060442">message Swarnnim on WhatsApp</a> for a walkthrough.</p></noscript>
+
+  <h2 id="homes">Current homes</h2>
+  <p class="sub">Filter, sort or compare — then tap a home for details. Each card is rendered from one data record; the same record becomes a Blutui Collection entry on port. Shareable links work per home (e.g. #/homes/maple-villa).</p>
+
+  <div class="filters" role="group" aria-label="Filter and sort homes">
+    <fieldset>
+      <legend>Status</legend>
+      <div id="status-filters" role="group" aria-label="Status filter">
+        <button type="button" class="fbtn" data-status="all" aria-pressed="true">All</button>
+        <button type="button" class="fbtn" data-status="available" aria-pressed="false">Available</button>
+        <button type="button" class="fbtn" data-status="reserved" aria-pressed="false">Reserved</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Bedrooms</legend>
+      <div id="bhk-filters" role="group" aria-label="Bedroom filter">
+        <button type="button" class="fbtn" data-bhk="all" aria-pressed="true">All BHK</button>
+        <button type="button" class="fbtn" data-bhk="2" aria-pressed="false">2 BHK</button>
+        <button type="button" class="fbtn" data-bhk="3" aria-pressed="false">3 BHK</button>
+        <button type="button" class="fbtn" data-bhk="4" aria-pressed="false">4 BHK</button>
+      </div>
+    </fieldset>
+    <div>
+      <label for="area">Neighbourhood</label>
+      <select id="area">
+        <option value="all">All neighbourhoods</option>
+        <option>Green Acres</option>
+        <option>Lakeview Enclave</option>
+        <option>Old City Quarter</option>
+        <option>Tech Park Road</option>
+      </select>
+    </div>
+    <div>
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="featured">Featured</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="size-desc">Largest first</option>
+      </select>
+    </div>
+  </div>
+  <p class="countline" id="count" aria-live="polite">Showing 6 of 6 homes.</p>
+
+  <div class="grid" id="cards"></div>
+  <div id="detail"></div>
+
+  <div class="tray" id="tray" hidden>
+    <strong id="tray-text">Compare:</strong>
+    <button type="button" class="btn ghost" id="compare-btn">Compare selected</button>
+    <button type="button" class="btn ghost" id="clear-compare">Clear</button>
+  </div>
+  <div id="compare-panel"></div>
+
+  <h2 id="enquire">Enquire about a home</h2>
+  <p class="sub">Sample form. Nothing you type leaves this page — in the Blutui build this becomes a Blutui Form, with submissions listed in the project dashboard.</p>
+  <form id="enquiry" novalidate>
+    <label for="f-name">Your name</label>
+    <input id="f-name" name="name" type="text" autocomplete="name">
+    <p class="err" id="err-name" hidden>Please add your name.</p>
+    <label for="f-phone">Phone / WhatsApp</label>
+    <input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="10-digit mobile, e.g. 98765 43210">
+    <p class="err" id="err-phone" hidden>Please add a valid 10-digit mobile number (country code +91 is fine).</p>
+    <label for="f-home">Home you are interested in</label>
+    <select id="f-home" name="home"></select>
+    <label for="f-notes">Anything we should know? (optional)</label>
+    <textarea id="f-notes" name="notes" rows="3"></textarea>
+    <button class="cta" type="submit">Send enquiry (sample)</button>
+    <p id="form-note" class="small muted" role="status" aria-live="polite"></p>
+  </form>
+
+  <h2>Why an agency would ship this</h2>
+  <p class="sub">Each card is a Blutui feature demonstrated live on this page — not a slide.</p>
+  <div class="cards4">
+    <div class="mini"><h3>Client edits, zero tickets</h3><p>Canopy lets the client change copy and photos on the page, inside the design. No developer ticket for a price change.</p></div>
+    <div class="mini"><h3>New listing = new record</h3><p>Collections hold the six homes as data. Add a seventh record and it appears on the site — no rebuild, no code edit.</p></div>
+    <div class="mini"><h3>Campaigns without a rebuild</h3><p>A festive offer runs as a second Cassette on the same listings data. Same homes, different front end, switched in the dashboard.</p></div>
+    <div class="mini"><h3>Preview before publish</h3><p>Courier syncs the build to a preview link. The client signs off what they see — then it goes live on their domain.</p></div>
+  </div>
+
+  <h2>What the client edits — and what stays yours</h2>
+  <table class="map">
+    <tr><th>Client edits in Canopy</th><th>Stays with the developer</th></tr>
+    <tr><td>Home prices, status, blurbs, photos</td><td>Layout, filters, sort, compare logic</td></tr>
+    <tr><td>Hero headline and section text</td><td>Design system, colours, type scale</td></tr>
+    <tr><td>New / removed listings (Collection entries)</td><td>Route patterns, form fields, integrations</td></tr>
+    <tr><td>Seasonal offer copy (Cassette)</td><td>Code, hosting, domains, SSL</td></tr>
+  </table>
+
+  <h2 id="blutui-map">How this maps to Blutui</h2>
+  <p class="sub">Built by Swarnnim Agnihotri as a code-first demo for Graeme Blake, CEO of Blutui — to show platform fluency before the native Blutui account exists. Full porting notes: <a href="https://github.com/swarnnim/freelancing-samples/blob/main/blutui-demo/PORTING_MAP.md">PORTING_MAP.md</a>.</p>
+  <table class="map">
+    <tr><th>What you see here</th><th>Blutui feature</th><th>Port step</th></tr>
+    <tr><td>6 homes in one data file, rendered by a loop</td><td>Collections + route patterns</td><td>Each record becomes a “Homes” Collection entry; #/homes/{slug} becomes /homes/{slug}</td></tr>
+    <tr><td>Filters, sort and compare on the same data</td><td>Collections (query / filter)</td><td>Filters become Collection queries; compare is a front-end view on the same records</td></tr>
+    <tr><td>Hero, stats and section text</td><td>Canopy Blocks</td><td>Each section becomes a block the client edits on the page, inside the design</td></tr>
+    <tr><td>Enquiry form + confirmation</td><td>Forms + submissions manager</td><td>Same fields as a Blutui Form; submissions land in the dashboard, not email</td></tr>
+    <tr><td>One codebase, one live site</td><td>Cassettes</td><td>Festive-offer or campaign variant runs as a second Cassette on the same data</td></tr>
+    <tr><td>Plain HTML / CSS / JS, no framework</td><td>Canvas + Courier</td><td>Markup lifts into Canvas templates almost unchanged; sync with Courier, review, publish</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:12px">Port effort from PORTING_MAP (re-verify against the repo before relying on it): Collections ~20 min · Canopy ~20 min · Forms ~10 min · Cassettes ~10 min · Canvas + Courier ~10 min — total about 1.5–2 hours. Blutui published pricing: $29/month per published project; development projects are free until published (prices checked 8 Dec 2026).</p>
+  <p><strong>What this demo does not claim:</strong> it is not hosted on Blutui, and no Canopy edit, Collection entry or Cassette has been created yet — those need the Blutui account. What it does prove: the front end is already built the way Blutui expects it — content as data, sections as blocks, pages as routes — so the native rebuild is mechanical, not a redesign.</p>
+  <p><a class="btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20saw%20the%20Havenbrook%20demo%20%E2%80%94%20please%20send%20me%20a%20sample%20for%20my%20business">Get a demo like this for my business →</a></p>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Sample prepared by Swarnnim Agnihotri. Fictional builder, fictional listings and prices; no customer data is collected on this page. Live-and-tested setup is guaranteed before handover; no revenue or appointment outcome is promised.</p>
+    <p>Blutui is a code-first CMS for agencies (Canvas templates, Courier CLI, Collections, Canopy editing, Cassettes, managed hosting). This page demonstrates the front end; the porting map shows the rest.</p>
+  </div>
+</footer>
 <script>
 var DATA=JSON.parse(document.getElementById('listings-data').textContent);
-function inr(n){return '\u20B9'+n.toLocaleString('en-IN');}
-function thumb(h,name){return 'background:linear-gradient(135deg,hsl('+h+',55%,38%),hsl('+((h+40)%360)+',60%,22%))';}
-function card(h){
- return '<article class="card" data-slug="'+h.slug+'" tabindex="0" role="button" aria-label="'+h.name+'">'
- +'<div class="thumb" style="'+thumb(h.hue,h.name)+'">'+h.name+'</div>'
- +'<div class="body"><div class="price">'+inr(h.price)+'</div>'
- +'<div class="meta">'+h.beds+' BHK · '+h.baths+' bath · '+h.size_sqft.toLocaleString('en-IN')+' sq ft · '+h.area+'</div>'
- +'<span class="tag'+(h.status==='reserved'?' sold':'')+'">'+(h.status==='reserved'?'Reserved':'Available')+'</span>'
- +'<p class="small muted">'+h.blurb+'</p></div></article>';
+function inr(n){
+  if(n>=10000000){ return '₹'+(n/10000000).toFixed(2)+' Cr'; }
+  return '₹'+Math.round(n/100000)+' L';
 }
-document.getElementById('cards').innerHTML=DATA.map(card).join('');
+function thumb(h,name){return 'background:linear-gradient(135deg,hsl('+h+',55%,38%),hsl('+((h+40)%360)+',60%,22%))';}
+var state={status:'all',bhk:'all',area:'all',sort:'featured'};
+var compare=[];
+function filtered(){
+  var list=DATA.filter(function(h){
+    if(state.status!=='all'&&h.status!==state.status)return false;
+    if(state.bhk!=='all'&&h.beds!==Number(state.bhk))return false;
+    if(state.area!=='all'&&h.area!==state.area)return false;
+    return true;
+  });
+  if(state.sort==='price-asc')list.sort(function(a,b){return a.price-b.price;});
+  if(state.sort==='price-desc')list.sort(function(a,b){return b.price-a.price;});
+  if(state.sort==='size-desc')list.sort(function(a,b){return b.size_sqft-a.size_sqft;});
+  return list;
+}
+function card(h){
+  var checked=compare.indexOf(h.slug)>=0?' checked':'';
+  return '<article class="card" tabindex="0" role="button" aria-label="'+h.name+', '+inr(h.price)+', '+h.beds+' BHK, '+h.status+'" data-slug="'+h.slug+'">'
+  +'<div class="thumb" style="'+thumb(h.hue,h.name)+'">'+h.name+'</div>'
+  +'<div class="body"><div class="price">'+inr(h.price)+'</div>'
+  +'<div class="meta">'+h.beds+' BHK · '+h.baths+' bath · '+h.size_sqft.toLocaleString('en-IN')+' sq ft · '+h.area+'</div>'
+  +'<span class="tag'+(h.status==='reserved'?' reserved':'')+'">'+(h.status==='reserved'?'Reserved':'Available')+'</span>'
+  +'<p>'+h.blurb+'</p>'
+  +'<p class="ph-note">Photo placeholder — client photos replace this in production.</p>'
+  +'<label class="compare-row"><input type="checkbox" data-compare="'+h.slug+'"'+checked+'> Compare</label>'
+  +'</div></article>';
+}
+function render(){
+  var list=filtered();
+  document.getElementById('cards').innerHTML=list.map(card).join('')||'<p>No homes match those filters. <button type="button" class="btn ghost" id="reset-filters">Clear filters</button></p>';
+  document.getElementById('count').textContent='Showing '+list.length+' of '+DATA.length+' homes.';
+  var rf=document.getElementById('reset-filters');
+  if(rf)rf.addEventListener('click',function(){state={status:'all',bhk:'all',area:'all',sort:'featured'};
+    document.querySelectorAll('#status-filters .fbtn').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.status==='all'));});
+    document.querySelectorAll('#bhk-filters .fbtn').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.bhk==='all'));});
+    document.getElementById('area').value='all';document.getElementById('sort').value='featured';render();});
+  updateTray();
+}
+function updateTray(){
+  var tray=document.getElementById('tray');
+  if(!compare.length){tray.hidden=true;return;}
+  tray.hidden=false;
+  document.getElementById('tray-text').textContent='Compare: '+compare.map(function(s){var h=DATA.find(function(x){return x.slug===s;});return h?h.name:s;}).join(' + ')+(compare.length<2?' — pick one more':'');
+}
+function showCompare(){
+  var box=document.getElementById('compare-panel');
+  if(compare.length<2){box.innerHTML='<p class="muted">Pick two homes to compare — tick “Compare” on any two cards.</p>';return;}
+  var hs=compare.map(function(s){return DATA.find(function(x){return x.slug===s;});});
+  function row(label,fn){return '<tr><th>'+label+'</th>'+hs.map(function(h){return '<td>'+fn(h)+'</td>';}).join('')+'</tr>';}
+  box.innerHTML='<h3>Side by side</h3><table class="cmp-table"><tr><th></th>'+hs.map(function(h){return '<th>'+h.name+'</th>';}).join('')+'</tr>'
+    +row('Price',function(h){return inr(h.price);})
+    +row('Bedrooms',function(h){return h.beds+' BHK';})
+    +row('Bathrooms',function(h){return h.baths;})
+    +row('Size',function(h){return h.size_sqft.toLocaleString('en-IN')+' sq ft';})
+    +row('Neighbourhood',function(h){return h.area;})
+    +row('Status',function(h){return h.status==='reserved'?'Reserved':'Available';})
+    +row('About',function(h){return h.blurb;})
+    +'</table><p><a class="btn ghost" href="#/homes/'+hs[0].slug+'">View '+hs[0].name+' →</a> <a class="btn ghost" href="#/homes/'+hs[1].slug+'">View '+hs[1].name+' →</a></p>';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 var sel=document.getElementById('f-home');
 DATA.forEach(function(h){var o=document.createElement('option');o.value=h.slug;o.textContent=h.name+' — '+inr(h.price);sel.appendChild(o);});
 function show(slug){
- var h=DATA.find(function(x){return x.slug===slug;});var box=document.getElementById('detail');
- if(!h){box.innerHTML='';return;}
- box.innerHTML='<div class="detail"><button class="close" onclick="location.hash=\'#homes\'">Close</button>'
- +'<h3>'+h.name+'</h3><div class="price">'+inr(h.price)+'</div>'
- +'<p>'+h.beds+' BHK · '+h.baths+' bath · '+h.size_sqft.toLocaleString('en-IN')+' sq ft · '+h.area+' · '+(h.status==='reserved'?'Reserved':'Available')+'</p>'
- +'<p>'+h.blurb+'</p>'
- +'<p class="small muted">In the Blutui build this page is a route pattern: /homes/'+h.slug+' — one template, one Collection entry. The enquiry form above is pre-filled with this home when you arrive from here.</p>'
- +'<a href="#enquire" onclick="document.getElementById(\'f-home\').value=\''+h.slug+'\'">Enquire about '+h.name+' →</a></div>';
- box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  var h=DATA.find(function(x){return x.slug===slug;});
+  var box=document.getElementById('detail');
+  if(!h){box.innerHTML='';return;}
+  box.innerHTML='<div class="detail"><button type="button" class="close" id="close-detail">Close ✕</button>'
+  +'<h3>'+h.name+'</h3><div class="price">'+inr(h.price)+'</div>'
+  +'<p class="meta">'+h.beds+' BHK · '+h.baths+' bath · '+h.size_sqft.toLocaleString('en-IN')+' sq ft · '+h.area+' · '+(h.status==='reserved'?'Reserved':'Available')+'</p>'
+  +'<p>'+h.blurb+'</p>'
+  +'<p class="small muted">Photo placeholder — client photos replace this in production.</p>'
+  +'<p class="small">In the Blutui build this page is a route pattern: /homes/'+h.slug+' — one template, one Collection entry. The enquiry form below is pre-filled with this home when you arrive from here.</p>'
+  +'<div class="actions"><button type="button" class="btn" id="enquire-home">Enquire about '+h.name+' →</button>'
+  +'<button type="button" class="btn ghost" id="copy-link">Copy shareable link</button>'
+  +'<span id="copy-note" class="small muted" role="status" aria-live="polite"></span></div></div>';
+  document.getElementById('close-detail').addEventListener('click',function(){location.hash='#/homes';});
+  document.getElementById('enquire-home').addEventListener('click',function(){
+    sel.value=h.slug;
+    document.getElementById('enquire').scrollIntoView({behavior:'smooth'});
+    document.getElementById('f-name').focus();
+  });
+  document.getElementById('copy-link').addEventListener('click',function(){
+    var url=location.origin+location.pathname+'#/homes/'+h.slug;
+    function done() { document.getElementById('copy-note').textContent='Link copied: '+url; }
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){document.getElementById('copy-note').textContent='Copy this link: '+url;});}
+    else{document.getElementById('copy-note').textContent='Copy this link: '+url;}
+  });
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-document.getElementById('cards').addEventListener('click',function(e){var c=e.target.closest('.card');if(c){location.hash='#/homes/'+c.dataset.slug;}});
-document.getElementById('cards').addEventListener('keydown',function(e){if(e.key==='Enter'){var c=e.target.closest('.card');if(c){location.hash='#/homes/'+c.dataset.slug;}}});
-function route(){var m=location.hash.match(/#\/homes\/([\w-]+)/);show(m?m[1]:null);}
-window.addEventListener('hashchange',route);route();
-document.getElementById('enquiry').addEventListener('submit',function(e){
- e.preventDefault();
- document.getElementById('form-note').textContent='Sample only — captured on this page, sent nowhere. In the Blutui build this lands in the project\u2019s form submissions.';
+document.getElementById('cards').addEventListener('click',function(e){
+  if(e.target.matches('input[data-compare]'))return;
+  if(e.target.closest('label'))return;
+  var c=e.target.closest('.card');if(c){location.hash='#/homes/'+c.dataset.slug;}
 });
+document.getElementById('cards').addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){var c=e.target.closest('.card');if(c){e.preventDefault();location.hash='#/homes/'+c.dataset.slug;}}
+});
+document.getElementById('cards').addEventListener('change',function(e){
+  var cb=e.target.closest('input[data-compare]');if(!cb)return;
+  var slug=cb.dataset.compare;
+  if(cb.checked){
+    if(compare.length>=2){cb.checked=false;alert('Compare holds two homes — untick one first.');return;}
+    compare.push(slug);
+  }else{compare=compare.filter(function(s){return s!==slug;});}
+  render();updateTray();
+});
+document.getElementById('compare-btn').addEventListener('click',showCompare);
+document.getElementById('clear-compare').addEventListener('click',function(){compare=[];document.getElementById('compare-panel').innerHTML='';render();});
+function bindFilterGroup(id,attr,key){
+  document.getElementById(id).addEventListener('click',function(e){
+    var b=e.target.closest('.fbtn');if(!b)return;
+    state[key]=b.dataset[attr];
+    document.querySelectorAll('#'+id+' .fbtn').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+    render();
+  });
+}
+bindFilterGroup('status-filters','status','status');
+bindFilterGroup('bhk-filters','bhk','bhk');
+document.getElementById('area').addEventListener('change',function(e){state.area=e.target.value;render();});
+document.getElementById('sort').addEventListener('change',function(e){state.sort=e.target.value;render();});
+function route(){var m=location.hash.match(/#\/homes\/([\w-]+)/);show(m?m[1]:null);}
+window.addEventListener('hashchange',route);
+document.getElementById('enquiry').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=document.getElementById('f-name').value.trim();
+  var phone=document.getElementById('f-phone').value.replace(/[\s-]/g,'');
+  var digits=phone.replace(/^\+91/,'').replace(/\D/g,'');
+  var nameOk=name.length>=2, phoneOk=/^[6-9]\d{9}$/.test(digits);
+  document.getElementById('err-name').hidden=nameOk;
+  document.getElementById('err-phone').hidden=phoneOk;
+  document.getElementById('f-name').setAttribute('aria-invalid',String(!nameOk));
+  document.getElementById('f-phone').setAttribute('aria-invalid',String(!phoneOk));
+  var note=document.getElementById('form-note');
+  if(!nameOk||!phoneOk){note.textContent='Please fix the highlighted fields — nothing was sent.';return;}
+  var home=DATA.find(function(x){return x.slug===sel.value;});
+  note.textContent='Sample only — captured on this page, sent nowhere. In the Blutui build this lands in the project’s form submissions. Thanks, '+name+' — enquiry noted for '+(home?home.name:'a home')+'.';
+});
+render();route();
 </script>
-</body></html>
+</body>
+</html>

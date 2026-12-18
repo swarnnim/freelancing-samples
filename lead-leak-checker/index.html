@@ -1,10 +1,18 @@
 <!DOCTYPE html>
+<!-- Lead Leak Checker v2 — patched 19 Dec 2026 (Round 5). Scoring (CHECKS, weights, verdicts, fetch chain, projection) byte-identical to the live file; additive only: OG/canonical, aria-live, noscript, per-check evidence, also-noticed line, failure transparency, second example. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <title>WhatsApp Lead Leak Checker — free, no signup</title>
 <meta name="description" content="Paste your business website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your page, no signup, nothing stored.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WhatsApp Lead Leak Checker — free, no signup">
+<meta property="og:description" content="Paste your business website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your page, no signup, nothing stored.">
+<meta property="og:url" content="https://swarnnim.github.io/freelancing-samples/lead-leak-checker/">
+<link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/lead-leak-checker/">
+<meta name="theme-color" content="#0f172a">
 <style>
   :root { --bg:#0f172a; --card:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --accent:#25d366; }
   * { box-sizing:border-box; margin:0; padding:0; }
@@ -57,6 +65,9 @@
   @media print { body { background:#fff; color:#111; } .card { background:#fff; border:1px solid #ccc; } .sub,.hint,#inputCard,.cta,footer,.btnrow { display:none !important; } .score,.verdict,.checks li,.fixes li { color:#111 !important; } }
   .hidden { display:none; }
   footer { margin-top:28px; color:var(--muted); font-size:.85rem; text-align:center; }
+  .evidence { font-size:.85rem; color:#94a3b8; margin-top:4px; word-break:break-word; }
+  .also { margin-top:8px; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid #8fd3ff; outline-offset:2px; }
 </style>
 </head>
 <body>
@@ -64,21 +75,25 @@
   <h1>WhatsApp <span>Lead Leak Checker</span></h1>
   <p class="sub">Paste your business website link. In under a minute you get a lead-leak score out of 100 and your top 3 fixes — checked live from your own page. No signup, no email, nothing stored.</p>
 
+  <noscript><p class="card" style="background:#5b2b2b">This checker needs JavaScript — it reads your page in your browser. With JavaScript off, <a href="mailto:samrock9589@gmail.com?subject=Manual%20lead-leak%20audit%20request">request a free manual audit by email</a> instead (5 free a week, no signup).</p></noscript>
+
   <div class="card" id="inputCard">
     <label for="url">Your website link</label>
     <div class="row">
       <input type="url" id="url" placeholder="https://yourbusiness.com" autocomplete="off">
       <button id="go" type="button">Check my site</button>
     </div>
-    <p class="hint">We fetch your public page once, in your browser, and check only what is visible on it. <button class="demo-link" id="demo" type="button">Try a demo link</button></p>
-    <p class="hint hidden" id="status"></p>
+    <p class="hint">We fetch your public page once, in your browser, and check only what is visible on it. <button class="demo-link" id="demo" type="button">Try a demo link</button> <button class="demo-link" id="demo2" type="button">Check this samples site</button></p>
+    <p class="hint hidden" id="status" role="status" aria-live="polite"></p>
   </div>
 
-  <div class="card hidden" id="result">
+  <div class="card hidden" id="result" aria-live="polite">
     <div class="score"><span id="scoreNum">–</span><small> / 100</small></div>
     <p class="verdict" id="verdict"></p>
     <p class="fine" id="scoreNote"></p>
+    <p class="fine also" id="alsoNoticed"></p>
     <ul class="checks" id="checks"></ul>
+    <p class="fine" style="margin-top:12px">Want a human to check the rest? <a href="mailto:samrock9589@gmail.com?subject=Manual%20lead-leak%20audit%20request">Request my free audit &rarr;</a> 5 free a week — a 5-minute video of 3 leaks.</p>
   </div>
 
   <div class="card fixes hidden" id="fixesCard">
@@ -192,8 +207,10 @@
       { url: "https://corsproxy.io/?url=" + encodeURIComponent(target), kind: "text", via: "corsproxy" }
     ];
     var t0 = performance.now();
+    var tried = [];
     function tryOne(i) {
-      if (i >= attempts.length) return Promise.reject(new Error("fetch failed"));
+      if (i >= attempts.length) return Promise.reject(new Error('fetch failed — tried: ' + tried.join(', ')));
+      tried.push(attempts[i].via);
       var a = attempts[i];
       return fetch(a.url).then(function (r) {
         if (!r.ok) throw new Error("http " + r.status);
@@ -231,6 +248,40 @@
     return results;
   }
 
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function firstHref(hrefs, re){
+    var parts = hrefs.split(/\s+/);
+    for (var i = 0; i < parts.length; i++) { if (re.test(parts[i])) return parts[i]; }
+    return "";
+  }
+  // Evidence for each check, quoted from the page itself. Scoring untouched.
+  function evidenceFor(id, doc, text, hrefs){
+    var lower = text.toLowerCase();
+    if (id === "whatsapp") { var w = firstHref(hrefs, /wa\.me|api\.whatsapp\.com/i); return w ? "WhatsApp link found: " + w.slice(0, 80) : ""; }
+    if (id === "call") { var t = firstHref(hrefs, /tel:/i); return t ? "Tap-to-call link found: " + t.slice(0, 80) : ""; }
+    if (id === "form") {
+      var f = firstHref(hrefs, /book|appointment|reserve|enquir/i);
+      if (f) return "Booking/enquiry link found: " + f.slice(0, 80);
+      var form = doc.querySelector("form");
+      return form ? "Enquiry form found on the page." : "";
+    }
+    if (id === "answers") {
+      var hits = ANSWER_WORDS.filter(function (w) { return lower.indexOf(w) !== -1; });
+      return hits.length ? "Words found on the page: " + hits.join(", ") : "";
+    }
+    if (id === "mobile") { var m = doc.querySelector('meta[name="viewport"]'); return m ? "Viewport tag: " + (m.getAttribute("content") || "").slice(0, 80) : ""; }
+    if (id === "title") { var ti = (doc.querySelector("title") || {}).textContent || ""; return ti.trim() ? "Page title: \u201c" + ti.trim().slice(0, 80) + "\u201d" : ""; }
+    return "";
+  }
+  var SEARCHED_FOR = {
+    whatsapp: "wa.me / api.whatsapp.com links",
+    call: "tel: links",
+    form: "an enquiry form, or a book / appointment / reserve / enquiry link",
+    answers: "price, timings, booking and location words on the page",
+    mobile: "a viewport meta tag",
+    title: "a page title longer than 3 characters and 200+ characters of readable text"
+  };
   var lastResult = null; // {target, score, earned, possible, failed, rows, ms, via, date}
   var prevScore = null;    // previous score in this session, for retest comparison
 
@@ -244,7 +295,8 @@
     L.push('Read ' + (r.via === 'direct' ? 'directly' : 'via the ' + r.via + ' reader') + ' · page load about ' + (r.ms/1000).toFixed(1) + 's (approximate, not a lab measurement).');
     L.push('');
     L.push('## Checks');
-    r.rows.forEach(function (row){ L.push('- [' + (row.ok ? 'PASS' : 'GAP') + '] ' + row.label + ' — ' + row.weight + ' pts — ' + (row.ok ? row.pass : row.fail)); });
+    r.rows.forEach(function (row){ L.push('- [' + (row.ok ? 'PASS' : 'GAP') + '] ' + row.label + ' — ' + row.weight + ' pts — ' + (row.ok ? row.pass : row.fail)); if (row.evidence) L.push('  Evidence: ' + row.evidence); });
+    if (r.also) L.push('Also noticed (not scored): ' + r.also);
     L.push('');
     L.push('## Top fixes');
     if (!r.failed.length) L.push('- No leaks found in these 6 checks.');
@@ -285,6 +337,11 @@
     urlInput.focus();
   });
 
+  document.getElementById("demo2").addEventListener("click", function () {
+    urlInput.value = "https://swarnnim.github.io/freelancing-samples/";
+    urlInput.focus();
+  });
+
   function setStatus(msg) {
     statusEl.textContent = msg;
     statusEl.classList.remove("hidden");
@@ -317,6 +374,7 @@
       var doc = new DOMParser().parseFromString(res.html, "text/html");
       var text = doc.body ? doc.body.innerText || "" : "";
       var found = runChecks(doc, text);
+      var hrefs = Array.prototype.map.call(doc.querySelectorAll("a[href]"), function (a) { return a.getAttribute("href") || ""; }).join(" ");
       var earned = 0, possible = 0, failed = [];
       var list = document.getElementById("checks");
       list.innerHTML = "";
@@ -325,15 +383,18 @@
         var ok = found[c.id];
         if (ok) earned += c.weight; else failed.push(c);
         var li = document.createElement("li");
-        li.innerHTML = '<span class="' + (ok ? "pass" : "fail") + '">' + (ok ? "✓ PASS" : "✕ GAP") + '</span> — <b>' + c.label + "</b> (" + c.weight + " pts)<p>" + (ok ? c.pass : c.fail) + '</p><div class="bar"><i class="' + (ok ? "" : "low") + '" style="width:' + (ok ? 100 : 0) + '%"></i></div>';
+        var ev = evidenceFor(c.id, doc, text, hrefs);
+        li.innerHTML = '<span class="' + (ok ? "pass" : "fail") + '">' + (ok ? "✓ PASS" : "✕ GAP") + '</span> — <b>' + c.label + "</b> (" + c.weight + " pts)<p>" + (ok ? c.pass : c.fail) + '</p>' + '<p class="evidence">' + (ok ? (ev ? 'Found — ' + esc(ev) : '') : 'Searched for ' + SEARCHED_FOR[c.id] + '.') + '</p><div class="bar"><i class="' + (ok ? "" : "low") + '" style="width:' + (ok ? 100 : 0) + '%"></i></div>';
         list.appendChild(li);
       });
       var score = Math.round((earned / possible) * 100);
       var projEarned = earned + failed.slice(0,3).reduce(function (a,c){ return a + c.weight; }, 0);
       var projected = Math.min(100, Math.round((projEarned / possible) * 100));
-      var rows = CHECKS.map(function (c){ return { label: c.label, weight: c.weight, ok: !!found[c.id], pass: c.pass, fail: c.fail }; });
+      var rows = CHECKS.map(function (c){ return { label: c.label, weight: c.weight, ok: !!found[c.id], pass: c.pass, fail: c.fail, evidence: evidenceFor(c.id, doc, text, hrefs) }; });
       if (lastResult) prevScore = lastResult.score;
-      lastResult = { target: target, score: score, earned: earned, possible: possible, failed: failed, rows: rows, ms: res.ms, via: res.via, projected: projected, date: new Date().toLocaleString('en-IN') };
+      var alsoText = (target.indexOf('https://') === 0 ? 'HTTPS: yes — the page loads over a secure connection. ' : 'HTTPS: no — the page loads over http, which browsers may flag. ') + 'Page size: about ' + Math.max(1, Math.round(res.html.length / 1024)) + ' KB of HTML. Read ' + (res.via === 'direct' ? 'directly' : 'via the ' + res.via + ' reader') + '.';
+      document.getElementById('alsoNoticed').textContent = 'Also noticed (not scored): ' + alsoText;
+      lastResult = { target: target, score: score, earned: earned, possible: possible, failed: failed, rows: rows, ms: res.ms, via: res.via, projected: projected, also: alsoText, date: new Date().toLocaleString('en-IN') };
       document.getElementById("baBefore").textContent = score + " / 100";
       document.getElementById("baAfter").textContent = projected + " / 100";
       var baBar = document.getElementById("baBar");
@@ -369,9 +430,9 @@
       fixesCard.classList.remove("hidden");
       setStatus("Checked " + target);
       goBtn.disabled = false;
-    }).catch(function () {
+    }).catch(function (err) {
       document.getElementById("failMsg").textContent =
-        "The page at " + target + " could not be loaded from this browser — a direct read and the public readers all failed (the readers themselves are sometimes down). It may block outside readers, or the link may be wrong.";
+        "The page at " + target + " could not be loaded from this browser — a direct read and the public readers all failed (the readers themselves are sometimes down). " + (err && err.message ? err.message + '. ' : '') + "It may block outside readers, or the link may be wrong. If the site blocks readers, the free manual audit can still check it — see below.";
       manualChecklist();
       failCard.classList.remove("hidden");
       setStatus("Could not load that page — no score shown.");
