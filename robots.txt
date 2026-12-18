@@ -1,3 +1,13 @@
+# robots.txt — swarnnim.github.io/freelancing-samples/ (project subpath)
+# Serves at https://swarnnim.github.io/freelancing-samples/robots.txt
+# NOTE: this does NOT fix the host-root robots.txt — Google reads only
+# swarnnim.github.io/robots.txt (404), which lives in the separate user-site
+# repo and cannot be set from this project repo. Workaround: submit the
+# sitemap in Google Search Console as a URL-prefix property for the subpath
+# (see APPLIED-P0.md). No AI-training crawler block is set here — that is
+# Sam's call; add a Google-Extended Disallow only if he decides to block it.
+
 User-agent: *
 Allow: /
+
 Sitemap: https://swarnnim.github.io/freelancing-samples/sitemap.xml

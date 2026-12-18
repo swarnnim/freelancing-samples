@@ -22,6 +22,17 @@
   <url><loc>https://swarnnim.github.io/freelancing-samples/all-smiles/</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://swarnnim.github.io/freelancing-samples/alka-beauty/</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://swarnnim.github.io/freelancing-samples/sip-station/</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
+  <!-- Live pages restored (P0): these 7 URLs are in the live 31-URL
+       sitemap and return 200, but the rebuild had dropped them from both
+       the homepage index and this sitemap. Now linked from the homepage
+       index (clinics / salons & fitness / coaching groups) — none delisted. -->
+  <url><loc>https://swarnnim.github.io/freelancing-samples/dr-aum-soni-skin/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
+  <url><loc>https://swarnnim.github.io/freelancing-samples/poria-skin-clinic/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
+  <url><loc>https://swarnnim.github.io/freelancing-samples/gopis-fitness-studio/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
+  <url><loc>https://swarnnim.github.io/freelancing-samples/maf-fitness-chandkheda/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
+  <url><loc>https://swarnnim.github.io/freelancing-samples/msd-gym-bopal/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
+  <url><loc>https://swarnnim.github.io/freelancing-samples/ritus-dulhan/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
+  <url><loc>https://swarnnim.github.io/freelancing-samples/hb-commerce-classes/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
   <!-- Former orphans (F5) — now linked from the homepage index -->
   <url><loc>https://swarnnim.github.io/freelancing-samples/assetzpro-koregaon-park-demo/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
   <url><loc>https://swarnnim.github.io/freelancing-samples/astha-physiotherapy-udhna-demo/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
