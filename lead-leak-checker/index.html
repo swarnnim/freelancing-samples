@@ -40,6 +40,21 @@
   .fine ul { margin-left:18px; }
   .err { color:#fca5a5; }
   .demo-link { color:var(--accent); cursor:pointer; text-decoration:underline; background:none; border:0; padding:0; font-size:.85rem; }
+  .bar { height:8px; background:#0f172a; border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar i { display:block; height:100%; background:var(--green); }
+  .bar i.mid { background:var(--amber); }
+  .bar i.low { background:var(--red); }
+  .ba { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .ba .cell { background:#0f172a; border-radius:10px; padding:14px; text-align:center; }
+  .ba .cell b { font-size:2rem; display:block; line-height:1.1; }
+  .ba .cell span { font-size:.85rem; color:var(--muted); }
+  .ba .cell.proj b { color:var(--accent); }
+  .btnrow { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .btnrow button { padding:10px 16px; font-size:.92rem; }
+  .btnrow button.ghost { background:transparent; border:1px solid #475569; color:var(--ink); }
+  .delta { font-weight:700; margin-top:8px; }
+  .delta.up { color:var(--green); } .delta.down { color:var(--red); } .delta.same { color:var(--muted); }
+  @media print { body { background:#fff; color:#111; } .card { background:#fff; border:1px solid #ccc; } .sub,.hint,#inputCard,.cta,footer,.btnrow { display:none !important; } .score,.verdict,.checks li,.fixes li { color:#111 !important; } }
   .hidden { display:none; }
   footer { margin-top:28px; color:var(--muted); font-size:.85rem; text-align:center; }
 </style>
@@ -49,7 +64,7 @@
   <h1>WhatsApp <span>Lead Leak Checker</span></h1>
   <p class="sub">Paste your business website link. In under a minute you get a lead-leak score out of 100 and your top 3 fixes — checked live from your own page. No signup, no email, nothing stored.</p>
 
-  <div class="card">
+  <div class="card" id="inputCard">
     <label for="url">Your website link</label>
     <div class="row">
       <input type="url" id="url" placeholder="https://yourbusiness.com" autocomplete="off">
@@ -69,6 +84,32 @@
   <div class="card fixes hidden" id="fixesCard">
     <h2>Your top 3 fixes</h2>
     <ol id="fixes"></ol>
+  </div>
+
+  <div class="card hidden" id="baCard">
+    <h2>Before / after — what fixing the top 3 would do</h2>
+    <div class="ba">
+      <div class="cell"><b id="baBefore">–</b><span>Your score now (measured just now)</span></div>
+      <div class="cell proj"><b id="baAfter">–</b><span>Projected score if the top 3 fixes are done</span></div>
+    </div>
+    <div class="bar"><i id="baBar" style="width:0%"></i></div>
+    <p class="fine" style="margin-top:8px">Projection, not a measurement: it adds back the points of the failed checks the top 3 fixes address. Your real score can only be measured by re-running the check after the fixes are live — use “Retest after fixes” below.</p>
+    <div class="btnrow">
+      <button type="button" id="retest">↻ Retest after fixes</button>
+      <button type="button" class="ghost" id="shareLink">Copy shareable link</button>
+    </div>
+    <p class="delta hidden" id="retestDelta"></p>
+    <p class="fine hidden" id="shareNote">Link copied. It opens this checker with your site pre-filled and re-runs the live check — the score is always measured fresh, never stored in the link.</p>
+  </div>
+
+  <div class="card hidden" id="exportCard">
+    <h2>Take the report with you</h2>
+    <p class="fine">A plain-text scored report: your score, every check with its points, the top 3 fixes and the before/after projection. Nothing is uploaded or stored — the file is generated in your browser from the result on this page.</p>
+    <div class="btnrow">
+      <button type="button" id="dlReport">⬇ Download report (.md)</button>
+      <button type="button" class="ghost" id="copyReport">Copy report</button>
+      <button type="button" class="ghost" id="printReport">Print / save as PDF</button>
+    </div>
   </div>
 
   <div class="card hidden" id="failCard">
@@ -190,6 +231,42 @@
     return results;
   }
 
+  var lastResult = null; // {target, score, earned, possible, failed, rows, ms, via, date}
+  var prevScore = null;    // previous score in this session, for retest comparison
+
+  function barClass(score){ return score >= 80 ? '' : (score >= 50 ? 'mid' : 'low'); }
+
+  function buildReport(r){
+    var L = [];
+    L.push('# Lead Leak Report — ' + r.target);
+    L.push('');
+    L.push('Checked: ' + r.date + ' · Score: ' + r.score + ' / 100 (' + r.earned + ' of ' + r.possible + ' points)');
+    L.push('Read ' + (r.via === 'direct' ? 'directly' : 'via the ' + r.via + ' reader') + ' · page load about ' + (r.ms/1000).toFixed(1) + 's (approximate, not a lab measurement).');
+    L.push('');
+    L.push('## Checks');
+    r.rows.forEach(function (row){ L.push('- [' + (row.ok ? 'PASS' : 'GAP') + '] ' + row.label + ' — ' + row.weight + ' pts — ' + (row.ok ? row.pass : row.fail)); });
+    L.push('');
+    L.push('## Top fixes');
+    if (!r.failed.length) L.push('- No leaks found in these 6 checks.');
+    else r.failed.slice(0,3).forEach(function (c,i){ L.push((i+1) + '. ' + c.fix[0] + ' — ' + c.fix[1]); });
+    L.push('');
+    L.push('## Before / after (projection)');
+    L.push('Score now: ' + r.score + ' / 100. Projected score if the top 3 fixes are done: ' + r.projected + ' / 100.');
+    L.push('Projection only — re-run the check after the fixes are live to measure the real score.');
+    L.push('');
+    L.push('## What this tool cannot check');
+    L.push('Reply speed on WhatsApp, Google ranking, visitor numbers, or what enquirers actually do. Those need the manual audit.');
+    L.push('');
+    L.push('Built by Swarnnim Agnihotri — WhatsApp lead-capture systems. Report generated in your browser; nothing was uploaded or stored.');
+    return L.join('\n');
+  }
+  function download(name, text, type){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type: type || 'text/plain'}));
+    a.download = name; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }
+
   function verdictFor(score) {
     if (score >= 80) return "Looking strong — a few small leaks left.";
     if (score >= 50) return "Leaking leads — the fixes below are worth doing this week.";
@@ -248,10 +325,28 @@
         var ok = found[c.id];
         if (ok) earned += c.weight; else failed.push(c);
         var li = document.createElement("li");
-        li.innerHTML = '<span class="' + (ok ? "pass" : "fail") + '">' + (ok ? "✓ PASS" : "✕ GAP") + '</span> — <b>' + c.label + "</b> (" + c.weight + " pts)<p>" + (ok ? c.pass : c.fail) + "</p>";
+        li.innerHTML = '<span class="' + (ok ? "pass" : "fail") + '">' + (ok ? "✓ PASS" : "✕ GAP") + '</span> — <b>' + c.label + "</b> (" + c.weight + " pts)<p>" + (ok ? c.pass : c.fail) + '</p><div class="bar"><i class="' + (ok ? "" : "low") + '" style="width:' + (ok ? 100 : 0) + '%"></i></div>';
         list.appendChild(li);
       });
       var score = Math.round((earned / possible) * 100);
+      var projEarned = earned + failed.slice(0,3).reduce(function (a,c){ return a + c.weight; }, 0);
+      var projected = Math.min(100, Math.round((projEarned / possible) * 100));
+      var rows = CHECKS.map(function (c){ return { label: c.label, weight: c.weight, ok: !!found[c.id], pass: c.pass, fail: c.fail }; });
+      if (lastResult) prevScore = lastResult.score;
+      lastResult = { target: target, score: score, earned: earned, possible: possible, failed: failed, rows: rows, ms: res.ms, via: res.via, projected: projected, date: new Date().toLocaleString('en-IN') };
+      document.getElementById("baBefore").textContent = score + " / 100";
+      document.getElementById("baAfter").textContent = projected + " / 100";
+      var baBar = document.getElementById("baBar");
+      baBar.style.width = projected + "%"; baBar.className = barClass(projected);
+      document.getElementById("baCard").classList.remove("hidden");
+      document.getElementById("exportCard").classList.remove("hidden");
+      var dEl = document.getElementById("retestDelta");
+      if (prevScore !== null) {
+        var d = score - prevScore;
+        dEl.textContent = "Retest vs your previous check this session: " + prevScore + " → " + score + " (" + (d > 0 ? "+" + d : d) + " points).";
+        dEl.className = "delta " + (d > 0 ? "up" : (d < 0 ? "down" : "same"));
+        dEl.classList.remove("hidden");
+      }
       document.getElementById("scoreNum").textContent = score;
       document.getElementById("verdict").textContent = verdictFor(score);
       document.getElementById("scoreNote").textContent =
@@ -284,7 +379,35 @@
     });
   });
 
+  document.getElementById("dlReport").addEventListener("click", function () {
+    if (!lastResult) return;
+    var host = lastResult.target.replace(/^https?:\/\//, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "");
+    download("lead-leak-report-" + host + ".md", buildReport(lastResult), "text/markdown");
+  });
+  document.getElementById("copyReport").addEventListener("click", function () {
+    if (!lastResult) return;
+    var btn = document.getElementById("copyReport");
+    (navigator.clipboard ? navigator.clipboard.writeText(buildReport(lastResult)) : Promise.reject())
+      .then(function(){ btn.textContent = "Copied ✓"; setTimeout(function(){ btn.textContent = "Copy report"; }, 2000); })
+      .catch(function(){ btn.textContent = "Copy blocked — use Download"; });
+  });
+  document.getElementById("printReport").addEventListener("click", function () { window.print(); });
+  document.getElementById("retest").addEventListener("click", function () { goBtn.click(); });
+  document.getElementById("shareLink").addEventListener("click", function () {
+    if (!lastResult) return;
+    var link = location.origin + location.pathname + "?site=" + encodeURIComponent(lastResult.target);
+    var done = function(){ document.getElementById("shareNote").classList.remove("hidden"); };
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function(){ prompt("Copy this link:", link); done(); });
+    else { prompt("Copy this link:", link); done(); }
+  });
+
   urlInput.addEventListener("keydown", function (e) { if (e.key === "Enter") goBtn.click(); });
+
+  // Shared link (?site=...) pre-fills the URL and re-runs the live check.
+  (function () {
+    var q = new URLSearchParams(location.search).get("site");
+    if (q) { urlInput.value = q; goBtn.click(); }
+  })();
 })();
 </script>
 </body>

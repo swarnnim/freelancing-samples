@@ -13,7 +13,35 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-    background:#111b21;display:flex;justify-content:center;min-height:100vh;color:var(--ink)}
+    background:#111b21;display:flex;flex-direction:column;align-items:center;min-height:100vh;color:var(--ink)}
+  /* ---------- round-3 demo shell (proof + pricing around the phone) ---------- */
+  .demo-bar{width:100%;max-width:960px;padding:20px 16px 4px;color:#e7f8f3}
+  .demo-bar .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#25d366;font-weight:700}
+  .demo-bar h1{font-size:clamp(1.4rem,3.4vw,2rem);line-height:1.2;margin:6px 0}
+  .demo-bar p{color:#a7b8b1;font-size:14.5px;max-width:640px}
+  .proof-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .proof-chip{background:#1f2c34;border:1px solid #2f4049;border-radius:999px;padding:7px 13px;font-size:12.5px;color:#d7e5de}
+  .proof-chip b{color:#25d366}
+  .demo-foot{width:100%;max-width:960px;padding:8px 16px 48px;color:#e7f8f3}
+  .demo-foot .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+  .demo-foot .panel{background:#1f2c34;border:1px solid #2f4049;border-radius:16px;padding:18px}
+  .demo-foot h2{font-size:17px;margin-bottom:8px}
+  .demo-foot p,.demo-foot li{font-size:14px;color:#b8c7c0;line-height:1.55}
+  .demo-foot ul{padding-left:18px}
+  .demo-foot li{margin:5px 0}
+  .demo-foot a{color:#25d366;font-weight:700}
+  .demo-foot .fine{font-size:12.5px;color:#8aa096;margin-top:10px}
+  .fee-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  .fee-table td{padding:7px 0;border-top:1px solid #2f4049}
+  .fee-table td:last-child{text-align:right;font-weight:700;color:#fff}
+  /* booking progress steps */
+  .steps{display:flex;gap:4px;padding:10px 12px 2px;background:var(--wa-bg)}
+  .steps .st{flex:1;text-align:center;font-size:10.5px;color:#8696a0;padding-top:14px;position:relative}
+  .steps .st::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#d1d7db}
+  .steps .st.done{color:#075e54}.steps .st.done::before{background:var(--accent)}
+  .steps .st.now{color:#075e54;font-weight:700}.steps .st.now::before{background:var(--accent-dark);box-shadow:0 0 0 3px #bfe9dc}
+  .hold{display:none;margin:6px 12px 0;background:#fff7e6;border:1px solid #f59e0b;color:#7c4a03;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;text-align:center}
+  .hold.show{display:block}
   /* ---------- phone shell ---------- */
   .phone{width:390px;max-width:100vw;height:100vh;background:var(--wa-bg);
     display:flex;flex-direction:column;position:relative;overflow:hidden}
@@ -117,6 +145,18 @@
 </style>
 </head>
 <body>
+<header class="demo-bar">
+  <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample)</p>
+  <h1>Book an appointment in under a minute — inside WhatsApp.</h1>
+  <p>Try it: pick a service, a doctor and a slot, then confirm. The bot holds your slot for 5 minutes, sends a calendar file, and reminds you 24&nbsp;hrs and 2&nbsp;hrs before the visit. Anything sensitive goes to a human — the bot never gives medical advice.</p>
+  <div class="proof-strip" aria-label="Measured results">
+    <span class="proof-chip">Intent detection <b>0.967</b> · fresh holdout</span>
+    <span class="proof-chip">Human handoff recall <b>1.0</b></span>
+    <span class="proof-chip">Out-of-scope abstain <b>1.0</b></span>
+    <span class="proof-chip">Action correctness <b>0.867</b> — contact-info gap, being fixed</span>
+    <span class="proof-chip">Sample data only — no real booking is made</span>
+  </div>
+</header>
 <div class="phone" role="main" aria-label="Sunrise Clinic WhatsApp booking bot demo">
   <header class="chat-head">
     <button class="icon-btn" aria-label="Back">‹</button>
@@ -126,6 +166,15 @@
     <button class="icon-btn" aria-label="Voice call">📞</button>
     <button class="icon-btn" aria-label="Video call">🎥</button>
   </header>
+
+  <div class="steps" id="steps" aria-label="Booking progress">
+    <div class="st" data-step="service">1 · Service</div>
+    <div class="st" data-step="doctor">2 · Doctor</div>
+    <div class="st" data-step="slot">3 · Slot</div>
+    <div class="st" data-step="details">4 · Details</div>
+    <div class="st" data-step="done">5 · Done</div>
+  </div>
+  <div class="hold" id="hold" role="status"></div>
 
   <div class="msgs" id="msgs" aria-live="polite" aria-label="Chat messages">
     <div class="day-chip">Today</div>
@@ -141,6 +190,40 @@
     <button class="round" id="sendBtn" title="Send" aria-label="Send">➤</button>
   </div>
 </div>
+
+<section class="demo-foot">
+  <div class="grid2">
+    <div class="panel">
+      <h2>What this demo proves</h2>
+      <ul>
+        <li><b>Booking end-to-end:</b> service → doctor → day → slot → name → phone → confirmation card with calendar file (.ics) — no call, no form, no waiting till morning.</li>
+        <li><b>Slot hold:</b> your slot is held for 5 minutes while you type your details; if the hold expires, the slot is released and the bot offers fresh slots.</li>
+        <li><b>Reminders (production behaviour):</b> confirmation at booking, reminder 24&nbsp;hrs before and 2&nbsp;hrs before, each with Confirm / Reschedule / Cancel in the same chat — so a cancelled slot can be offered to the next patient instead of sitting empty.</li>
+        <li><b>Human handoff:</b> “Talk to human” passes service, doctor and name to the front desk — the patient never repeats themselves. Measured handoff recall 1.0 on the fresh holdout.</li>
+        <li><b>No invented prices:</b> every fee below comes from the clinic’s own list. In production the bot reads your real calendar and your real price list.</li>
+      </ul>
+      <p class="fine">Measured figures are from the bot’s own fresh-holdout evaluation (HOLDOUT8, Dec 2026). They describe this demo build, not client results — there are no client results yet.</p>
+    </div>
+    <div class="panel">
+      <h2>Consultation fees in this demo</h2>
+      <table class="fee-table">
+        <tr><td>General Consultation — Dr Meera Shah</td><td>₹500</td></tr>
+        <tr><td>Dental — Dr Arjun Patel</td><td>₹700</td></tr>
+        <tr><td>Dermatology — Dr Kavya Nair</td><td>₹800</td></tr>
+        <tr><td>Eye Checkup</td><td>₹600</td></tr>
+      </table>
+      <p class="fine">Sample fees, shown exactly as the bot answers them. Pay at the clinic — no advance is taken in chat. Your version uses your real fees.</p>
+      <h2 style="margin-top:16px">What a build like this costs</h2>
+      <ul>
+        <li><b>Lead System — Rs 14,999</b> fixed price: WhatsApp replies for your top enquiries, after-hours capture, human handoff, test log shared before handover.</li>
+        <li><b>Agent Care — Rs 4,999/month</b> after the first 30 days: monitoring, fixes, monthly 1-page report. 90-day pilot.</li>
+        <li><b>Not sure yet? AI audit Rs 1,999–4,999</b>, 7 days, credited in full toward any build started within 14 days.</li>
+      </ul>
+      <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">WhatsApp Swarnnim about your clinic →</a></p>
+      <p class="fine">50% advance, balance on go-live. Written scope before work starts. Live and tested on your phone in 7 days, or week 2 is free until it is.</p>
+    </div>
+  </div>
+</section>
 
 <script>
 /* ================= demo data (stand-in for calendar API — bot only offers real slots) ================= */
@@ -198,6 +281,37 @@ function setChips(list){
   });
 }
 function setDebug(intent, conf){ debugEl.textContent = `intent: ${intent} · confidence: ${conf}`; }
+/* ---- round-3: booking progress steps ---- */
+const STEP_ORDER = ['service','doctor','slot','details','done'];
+function setStep(key){
+  const idx = STEP_ORDER.indexOf(key);
+  document.querySelectorAll('#steps .st').forEach((el,i)=>{
+    el.classList.toggle('done', i < idx);
+    el.classList.toggle('now', i === idx);
+  });
+}
+/* ---- round-3: 5-minute slot hold countdown ---- */
+let holdTimer = null, holdLeft = 0;
+const holdEl = document.getElementById('hold');
+function startHold(){
+  clearInterval(holdTimer);
+  holdLeft = 300; // 5:00
+  const tick = ()=>{
+    const m = Math.floor(holdLeft/60), s = String(holdLeft%60).padStart(2,'0');
+    holdEl.textContent = `⏳ Slot held for you — ${m}:${s} left. Finish your details or the slot is released.`;
+    holdEl.classList.add('show');
+    if (holdLeft <= 0){
+      clearInterval(holdTimer); holdEl.classList.remove('show');
+      state.time = null; state.step = 'day';
+      botSay('Your 5-minute hold ran out, so that slot was released. Here are the free slots again — pick a fresh one.', 900);
+      renderDayStrip(); setStep('slot');
+      return;
+    }
+    holdLeft--;
+  };
+  tick(); holdTimer = setInterval(tick, 1000);
+}
+function clearHold(){ clearInterval(holdTimer); holdEl.classList.remove('show'); }
 
 /* ================= tiny intent router (v3 layer plugs in here) ================= */
 function detectIntent(text){
@@ -213,7 +327,7 @@ function detectIntent(text){
 
 /* ================= booking state machine ================= */
 async function startBooking(){
-  state.step='service';
+  state.step='service'; setStep('service');
   await botSay('Sure! Which service do you need? 👇', 900);
   setChips([
     {label:'🩺 General', act:()=>pickService('General Consultation')},
@@ -223,7 +337,7 @@ async function startBooking(){
   ]);
 }
 async function pickService(s){
-  state.service=s; state.step='doctor';
+  state.service=s; state.step='doctor'; setStep('doctor');
   await botSay(`Great — ${s}. Pick a doctor:`, 900);
   const cards = DOCTORS.map(d=>`
     <div class="doc-card"><div class="pic">${d.emoji}</div><b>${d.name}</b>
@@ -234,6 +348,7 @@ async function pickService(s){
 }
 window.pickDoctor = async function(id){
   state.doctor = DOCTORS.find(d=>d.id===id); state.step='day';
+  setStep('slot');
   addMsg(`Dr ${state.doctor.name.split(' ').slice(1).join(' ')}`,'user');
   await botSay(`Excellent choice — ${state.doctor.name} (${state.doctor.spec}, ₹${state.doctor.fee}). Pick a day:`, 900);
   renderDayStrip();
@@ -250,7 +365,7 @@ function renderDayStrip(){
 }
 window.pickDay = function(i){ state.dayIdx=i; state.time=null; renderDayStrip(); };
 window.pickSlot = async function(t){
-  state.time=t; state.step='name';
+  state.time=t; state.step='name'; setStep('details'); startHold();
   addMsg(`Slot: ${slotLabel()} at ${t}`,'user');
   await botSay(`✅ ${slotLabel()} at ${t} is held for you for 5 minutes. What is your full name?`, 900);
   setChips([]); input.focus();
@@ -258,7 +373,7 @@ window.pickSlot = async function(t){
 function slotLabel(){ const d=new Date(); d.setDate(d.getDate()+state.dayIdx);
   return d.toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long'}); }
 async function confirmCard(){
-  state.step='confirm';
+  state.step='confirm'; setStep('done'); clearHold();
   state.bookingId = 'SC-2026-1219-' + String(Math.floor(100+Math.random()*900));
   await botSay('Here is your booking summary — please confirm:', 900);
   addHtml(`<div class="card" role="group" aria-label="Appointment confirmation">
@@ -269,8 +384,9 @@ async function confirmCard(){
       <b>Doctor:</b> ${state.doctor.name} (${state.doctor.spec})<br>
       <b>Service:</b> ${state.service}<br>
       <b>When:</b> ${slotLabel()} at ${state.time}<br>
-      <b>Fee:</b> ₹${state.doctor.fee} (pay at clinic)<br>
-      <b>Where:</b> Sunrise Clinic, CG Road, Ahmedabad
+      <b>Fee:</b> ₹${state.doctor.fee} (pay at clinic — no advance in chat)<br>
+      <b>Where:</b> Sunrise Clinic, CG Road, Ahmedabad<br>
+      <b>Reminders:</b> 24 hrs + 2 hrs before, with Confirm / Reschedule / Cancel in this chat (production behaviour)
     </div>
     <div class="card-actions">
       <button class="btn primary" onclick="downloadICS()">📅 Add to Calendar</button>
@@ -297,6 +413,7 @@ window.downloadICS = function(){
   a.download=`appointment-${state.bookingId}.ics`; a.click();
 };
 window.cancelBooking = async function(){
+  clearHold();
   await botSay(`Your appointment ${state.bookingId} is cancelled. The slot is free again. Need anything else?`, 900);
   setChips([{label:'Book again', act:startBooking},{label:'Timings', act:()=>botSay('We are open Mon–Sat, 9 AM–1 PM and 4 PM–8 PM. Sundays 10 AM–12 PM.', 800)}]);
   Object.assign(state,{step:'greet',service:null,doctor:null,time:null,name:null,phone:null,bookingId:null});
@@ -382,6 +499,7 @@ function send(){
 $('#sendBtn').onclick=send;
 input.addEventListener('keydown',e=>{ if(e.key==='Enter') send(); });
 (async function boot(){
+  setStep('service');
   await botSay('Hello! 👋 Welcome to Sunrise Clinic. I can book your appointment in under a minute.', 1200);
   setChips([
     {label:'📅 Book appointment', act:startBooking},
