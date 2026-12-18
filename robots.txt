@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://swarnnim.github.io/freelancing-samples/sitemap.xml

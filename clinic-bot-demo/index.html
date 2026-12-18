@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunrise Clinic — WhatsApp Booking Bot (Demo)</title>
+<style>
+  :root{
+    --wa-header:#008069; --wa-bg:#efeae2; --wa-bg-dark:#0b141a;
+    --bubble-bot:#fff; --bubble-user:#dcf8c6; --bubble-user-dark:#005c4b;
+    --ink:#111b21; --muted:#667781; --accent:#00a884; --accent-dark:#008069;
+    --chip-bg:#fff; --danger:#d92d20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:#111b21;display:flex;justify-content:center;min-height:100vh;color:var(--ink)}
+  /* ---------- phone shell ---------- */
+  .phone{width:390px;max-width:100vw;height:100vh;background:var(--wa-bg);
+    display:flex;flex-direction:column;position:relative;overflow:hidden}
+  @media(min-width:520px){
+    body{align-items:center;padding:24px}
+    .phone{height:760px;border-radius:44px;border:11px solid #1f2c34;
+      box-shadow:0 30px 80px rgba(0,0,0,.55)}
+    .phone::before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);
+      width:120px;height:26px;background:#1f2c34;border-radius:0 0 16px 16px;z-index:5}
+  }
+  /* ---------- header ---------- */
+  .chat-head{background:var(--wa-header);color:#fff;display:flex;align-items:center;
+    gap:10px;padding:46px 12px 10px}
+  @media(min-width:520px){.chat-head{padding-top:12px}}
+  .avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-size:22px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,#00a884,#008069 55%,#075e54)}
+  .chat-head .who{flex:1;min-width:0}
+  .chat-head .who b{font-size:16px;display:flex;align-items:center;gap:4px}
+  .tick{color:#53bdeb;font-size:13px}
+  .chat-head .who span{font-size:12.5px;opacity:.85}
+  .icon-btn{background:none;border:none;color:#fff;font-size:19px;cursor:pointer;
+    padding:8px;border-radius:50%}
+  .icon-btn:hover{background:rgba(255,255,255,.14)}
+  /* ---------- messages ---------- */
+  .msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;
+    scroll-behavior:smooth}
+  .day-chip{align-self:center;background:#fff;color:var(--muted);font-size:12px;
+    padding:5px 12px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.12);margin:4px 0}
+  .row{display:flex;gap:7px;align-items:flex-end;max-width:88%}
+  .row.user{align-self:flex-end;flex-direction:row-reverse}
+  .row .mini-av{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-size:13px;color:#fff;background:linear-gradient(135deg,#00a884,#075e54)}
+  .bubble{padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.45;
+    box-shadow:0 1px 1px rgba(0,0,0,.14);position:relative;white-space:pre-wrap}
+  .bubble.bot{background:var(--bubble-bot);border-top-left-radius:4px}
+  .bubble.user{background:var(--bubble-user);border-top-right-radius:4px}
+  .bubble .time{font-size:10.5px;color:var(--muted);float:right;margin:8px 0 0 8px}
+  .bubble .ticks{color:#53bdeb;font-size:11px}
+  @keyframes slideInL{from{opacity:0;transform:translateY(8px) translateX(-8px)}to{opacity:1;transform:none}}
+  @keyframes slideInR{from{opacity:0;transform:translateY(8px) translateX(8px)}to{opacity:1;transform:none}}
+  .row.bot{animation:slideInL .22s ease-out}
+  .row.user{animation:slideInR .22s ease-out}
+  /* typing indicator */
+  .typing{display:inline-flex;gap:4px;padding:12px 14px;background:#fff;border-radius:12px;
+    border-top-left-radius:4px;box-shadow:0 1px 1px rgba(0,0,0,.14)}
+  .typing i{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+  /* ---------- rich card / confirmation ---------- */
+  .card{background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);
+    overflow:hidden;max-width:88%}
+  .card .card-head{background:linear-gradient(135deg,#00a884,#075e54);color:#fff;
+    padding:12px 14px;font-weight:700}
+  .card .card-body{padding:12px 14px;font-size:14px;line-height:1.6}
+  .card .card-body b{color:#075e54}
+  .card .card-actions{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
+  .btn{border:1px solid var(--accent-dark);background:#fff;color:var(--accent-dark);
+    border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn:hover{filter:brightness(.96)}
+  /* doctor carousel */
+  .carousel{display:flex;gap:10px;overflow-x:auto;padding:4px 2px;scroll-snap-type:x mandatory}
+  .doc-card{flex:0 0 190px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);
+    padding:14px;scroll-snap-align:start;text-align:center}
+  .doc-card .pic{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:grid;
+    place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#25d366,#128c7e)}
+  .doc-card b{display:block;font-size:15px}
+  .doc-card span{font-size:12.5px;color:var(--muted);display:block;margin:2px 0 8px}
+  /* slot grid */
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 0}
+  .slot{border:1.5px solid var(--accent);background:#e7f8f3;color:#075e54;border-radius:10px;
+    padding:10px 4px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px}
+  .slot:hover{background:#c9f0e6}
+  .slot.sel{background:var(--accent-dark);color:#fff}
+  .slot.booked{background:#f0f2f5;border-color:#e0e0e0;color:#8696a0;cursor:not-allowed;
+    text-decoration:line-through}
+  .day-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+  .day{flex:0 0 auto;border:1.5px solid #d1d7db;background:#fff;border-radius:12px;
+    padding:8px 12px;text-align:center;cursor:pointer;min-width:56px}
+  .day.sel{border-color:var(--accent-dark);background:var(--accent-dark);color:#fff}
+  .day b{display:block;font-size:14px}.day span{font-size:11.5px;opacity:.8}
+  /* ---------- quick replies + composer ---------- */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
+  .chip{flex:0 0 auto;border:1.5px solid var(--accent);color:var(--accent-dark);background:#fff;
+    border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;
+    min-height:40px}
+  .chip:hover{background:#e7f8f3}
+  .composer{display:flex;gap:8px;align-items:center;padding:8px 10px 12px;background:var(--wa-bg)}
+  .composer input{flex:1;border:none;outline:none;border-radius:24px;padding:12px 16px;
+    font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .round{width:46px;height:46px;flex:none;border:none;border-radius:50%;cursor:pointer;
+    font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent)}
+  .round.mic{background:#fff;color:#54656f;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .round.mic.listening{background:#d92d20;color:#fff;animation:pulse 1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,45,32,.25)}}
+  .debug{font-size:11px;color:var(--muted);padding:2px 12px 6px;background:var(--wa-bg)}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div class="phone" role="main" aria-label="Sunrise Clinic WhatsApp booking bot demo">
+  <header class="chat-head">
+    <button class="icon-btn" aria-label="Back">‹</button>
+    <div class="avatar" aria-hidden="true">✚</div>
+    <div class="who"><b>Sunrise Clinic <span class="tick" title="Verified">✔</span></b>
+      <span id="presence">online · replies instantly</span></div>
+    <button class="icon-btn" aria-label="Voice call">📞</button>
+    <button class="icon-btn" aria-label="Video call">🎥</button>
+  </header>
+
+  <div class="msgs" id="msgs" aria-live="polite" aria-label="Chat messages">
+    <div class="day-chip">Today</div>
+  </div>
+
+  <div class="chips" id="chips" role="group" aria-label="Quick replies"></div>
+  <div class="debug" id="debug">intent: — · confidence: —</div>
+
+  <div class="composer">
+    <button class="round mic" id="micBtn" title="Voice input" aria-label="Voice input">🎙️</button>
+    <input id="input" type="text" placeholder="Type a message…" autocomplete="off"
+      aria-label="Type a message">
+    <button class="round" id="sendBtn" title="Send" aria-label="Send">➤</button>
+  </div>
+</div>
+
+<script>
+/* ================= demo data (stand-in for calendar API — bot only offers real slots) ================= */
+const DOCTORS = [
+  {id:'dr-meera', name:'Dr Meera Shah', spec:'General Physician', fee:500, rating:4.9, emoji:'👩‍⚕️'},
+  {id:'dr-arjun', name:'Dr Arjun Patel', spec:'Dentist', fee:700, rating:4.8, emoji:'👨‍⚕️'},
+  {id:'dr-kavya', name:'Dr Kavya Nair', spec:'Dermatologist', fee:800, rating:4.9, emoji:'👩‍⚕️'},
+];
+const SLOT_TIMES = ['09:00','09:30','10:00','10:30','11:00','11:30','16:00','16:30','17:00','17:30','18:00','18:30'];
+const BOOKED = {'0':['09:00','11:00'], '1':['10:30'], '2':[]}; // dayIndex -> booked times
+const state = { step:'greet', service:null, doctor:null, dayIdx:0, time:null, name:null, phone:null,
+  strikes:0, bookingId:null };
+const $ = s => document.querySelector(s);
+const msgs = $('#msgs'), chipsEl = $('#chips'), input = $('#input'), debugEl = $('#debug');
+const now = () => new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
+
+/* ================= rendering ================= */
+function addMsg(text, who='bot', opts={}){
+  const row = document.createElement('div');
+  row.className = 'row ' + who;
+  const av = who==='bot' ? '<div class="mini-av" aria-hidden="true">✚</div>' : '';
+  const ticks = who==='user' ? ' <span class="ticks" aria-label="Read">✓✓</span>' : '';
+  const speak = who==='bot'
+    ? ` <button class="icon-btn" style="color:#8696a0;font-size:13px;padding:2px" onclick="speak(this)" aria-label="Read aloud">🔊</button>` : '';
+  row.innerHTML = `${av}<div class="bubble ${who}">${escapeHtml(text)}${speak}<span class="time">${now()}${ticks}</span></div>`;
+  msgs.appendChild(row); msgs.scrollTop = msgs.scrollHeight;
+  return row;
+}
+function addHtml(html, who='bot'){
+  const row = document.createElement('div');
+  row.className = 'row ' + who;
+  row.innerHTML = (who==='bot' ? '<div class="mini-av" aria-hidden="true">✚</div>' : '') + html;
+  msgs.appendChild(row); msgs.scrollTop = msgs.scrollHeight;
+  return row;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTyping(ms=1100){
+  return new Promise(res=>{
+    const t = document.createElement('div');
+    t.className='row bot'; t.innerHTML='<div class="mini-av" aria-hidden="true">✚</div><div class="typing" aria-label="Assistant is typing"><i></i><i></i><i></i></div>';
+    msgs.appendChild(t); msgs.scrollTop = msgs.scrollHeight;
+    setTimeout(()=>{ t.remove(); res(); }, ms);
+  });
+}
+async function botSay(text, delay=1100){
+  await showTyping(delay); addMsg(text,'bot');
+}
+function setChips(list){
+  chipsEl.innerHTML='';
+  list.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='chip'; b.textContent=c.label;
+    b.onclick=()=>{ addMsg(c.label,'user'); handleChip(c); };
+    chipsEl.appendChild(b);
+  });
+}
+function setDebug(intent, conf){ debugEl.textContent = `intent: ${intent} · confidence: ${conf}`; }
+
+/* ================= tiny intent router (v3 layer plugs in here) ================= */
+function detectIntent(text){
+  const t = text.toLowerCase();
+  if (/\b(human|agent|person|call me|real person)\b/.test(t)) return ['handoff', .97];
+  if (/\b(book|appointment|slot|doctor|consult)\b/.test(t)) return ['book_appointment', .94];
+  if (/\b(timing|hours|open|close|when.*open)\b/.test(t)) return ['ask_timings', .92];
+  if (/\b(price|fee|cost|charges?)\b/.test(t)) return ['ask_fees', .90];
+  if (/\b(cancel|reschedule)\b/.test(t)) return ['manage_booking', .91];
+  if (/\b(hi|hello|hey|namaste)\b/.test(t)) return ['greet', .95];
+  return ['fallback', .38];
+}
+
+/* ================= booking state machine ================= */
+async function startBooking(){
+  state.step='service';
+  await botSay('Sure! Which service do you need? 👇', 900);
+  setChips([
+    {label:'🩺 General', act:()=>pickService('General Consultation')},
+    {label:'🦷 Dental', act:()=>pickService('Dental')},
+    {label:'✨ Skin', act:()=>pickService('Dermatology')},
+    {label:'👁️ Eye', act:()=>pickService('Eye Checkup')},
+  ]);
+}
+async function pickService(s){
+  state.service=s; state.step='doctor';
+  await botSay(`Great — ${s}. Pick a doctor:`, 900);
+  const cards = DOCTORS.map(d=>`
+    <div class="doc-card"><div class="pic">${d.emoji}</div><b>${d.name}</b>
+    <span>${d.spec} · ⭐ ${d.rating}<br>Consultation ₹${d.fee}</span>
+    <button class="btn primary" onclick="pickDoctor('${d.id}')">Book ${d.name.split(' ')[1]}</button></div>`).join('');
+  addHtml(`<div class="carousel" role="list">${cards}</div>`);
+  setChips([{label:'← Back', act:startBooking},{label:'Talk to human', act:()=>handoff()}]);
+}
+window.pickDoctor = async function(id){
+  state.doctor = DOCTORS.find(d=>d.id===id); state.step='day';
+  addMsg(`Dr ${state.doctor.name.split(' ').slice(1).join(' ')}`,'user');
+  await botSay(`Excellent choice — ${state.doctor.name} (${state.doctor.spec}, ₹${state.doctor.fee}). Pick a day:`, 900);
+  renderDayStrip();
+};
+function renderDayStrip(){
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(); d.setDate(d.getDate()+i);
+    return {i, wd:d.toLocaleDateString('en-IN',{weekday:'short'}), md:d.getDate()+' '+d.toLocaleDateString('en-IN',{month:'short'})};});
+  const strip = days.map(d=>`<button class="day ${d.i===state.dayIdx?'sel':''}" onclick="pickDay(${d.i})"><b>${d.wd}</b><span>${d.md}</span></button>`).join('');
+  const grid = SLOT_TIMES.map(t=>{const booked=(BOOKED[state.dayIdx]||[]).includes(t);
+    return `<button class="slot ${state.time===t?'sel':''} ${booked?'booked':''}" ${booked?'disabled':''} onclick="pickSlot('${t}')">${t}${booked?' · Full':''}</button>`;}).join('');
+  addHtml(`<div class="card"><div class="card-body"><div class="day-strip">${strip}</div>
+    <div class="slots">${grid}</div><small style="color:#667781">Tap a green slot — greyed slots are already booked.</small></div></div>`);
+  setChips([{label:'← Change doctor', act:()=>pickService(state.service)},{label:'Talk to human', act:()=>handoff()}]);
+}
+window.pickDay = function(i){ state.dayIdx=i; state.time=null; renderDayStrip(); };
+window.pickSlot = async function(t){
+  state.time=t; state.step='name';
+  addMsg(`Slot: ${slotLabel()} at ${t}`,'user');
+  await botSay(`✅ ${slotLabel()} at ${t} is held for you for 5 minutes. What is your full name?`, 900);
+  setChips([]); input.focus();
+};
+function slotLabel(){ const d=new Date(); d.setDate(d.getDate()+state.dayIdx);
+  return d.toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long'}); }
+async function confirmCard(){
+  state.step='confirm';
+  state.bookingId = 'SC-2026-1219-' + String(Math.floor(100+Math.random()*900));
+  await botSay('Here is your booking summary — please confirm:', 900);
+  addHtml(`<div class="card" role="group" aria-label="Appointment confirmation">
+    <div class="card-head">✅ Appointment Confirmed</div>
+    <div class="card-body">
+      <b>Booking ID:</b> ${state.bookingId}<br>
+      <b>Patient:</b> ${escapeHtml(state.name)} · ${escapeHtml(state.phone)}<br>
+      <b>Doctor:</b> ${state.doctor.name} (${state.doctor.spec})<br>
+      <b>Service:</b> ${state.service}<br>
+      <b>When:</b> ${slotLabel()} at ${state.time}<br>
+      <b>Fee:</b> ₹${state.doctor.fee} (pay at clinic)<br>
+      <b>Where:</b> Sunrise Clinic, CG Road, Ahmedabad
+    </div>
+    <div class="card-actions">
+      <button class="btn primary" onclick="downloadICS()">📅 Add to Calendar</button>
+      <button class="btn" onclick="window.open('https://maps.google.com/?q=Sunrise+Clinic+CG+Road+Ahmedabad','_blank')">📍 Directions</button>
+      <button class="btn" onclick="startBooking()">↻ Reschedule</button>
+      <button class="btn" style="color:var(--danger);border-color:var(--danger)" onclick="cancelBooking()">✕ Cancel</button>
+    </div></div>`);
+  setChips([
+    {label:'👍 All good', act:()=>botSay('Done! We will remind you 24 hrs and 2 hrs before your visit. See you soon! 🙏', 800)},
+    {label:'↻ Reschedule', act:startBooking},
+    {label:'Talk to human', act:()=>handoff()},
+  ]);
+}
+window.downloadICS = function(){
+  const d=new Date(); d.setDate(d.getDate()+state.dayIdx);
+  const [h,m]=state.time.split(':');
+  const pad=n=>String(n).padStart(2,'0');
+  const dt=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${h}${m}00`;
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT',`UID:${state.bookingId}@sunriseclinic`,
+    `DTSTART:${dt}`,`SUMMARY:Appointment — ${state.doctor.name} (${state.service})`,
+    'LOCATION:Sunrise Clinic\\, CG Road\\, Ahmedabad','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download=`appointment-${state.bookingId}.ics`; a.click();
+};
+window.cancelBooking = async function(){
+  await botSay(`Your appointment ${state.bookingId} is cancelled. The slot is free again. Need anything else?`, 900);
+  setChips([{label:'Book again', act:startBooking},{label:'Timings', act:()=>botSay('We are open Mon–Sat, 9 AM–1 PM and 4 PM–8 PM. Sundays 10 AM–12 PM.', 800)}]);
+  Object.assign(state,{step:'greet',service:null,doctor:null,time:null,name:null,phone:null,bookingId:null});
+};
+async function handoff(){
+  $('#presence').textContent = 'connecting you to the front desk…';
+  await botSay('Connecting you to our front desk — no need to repeat anything, I have passed on your details. 🙏', 1100);
+  addHtml(`<div class="card"><div class="card-head">👩‍💼 Human handoff</div>
+    <div class="card-body"><b>Passed to agent:</b> ${state.service||'—'} · ${state.doctor?state.doctor.name:'—'} · ${state.name||'—'}<br>
+    Expected wait: <b>under 5 minutes</b> · Team hours: 9 AM – 9 PM<br>
+    <small style="color:#667781">Demo — in production this opens a live-agent queue.</small></div></div>`);
+  setChips([{label:'← Back to bot', act:()=>botSay('Back with me! How can I help?', 700)}]);
+  $('#presence').textContent = 'online · replies instantly';
+}
+
+/* ================= chip + free-text handling ================= */
+async function handleChip(c){ if(c.act) c.act(); }
+async function handleText(text){
+  const [intent, conf] = detectIntent(text);
+  setDebug(intent, conf.toFixed(2));
+  if (state.step==='name'){
+    if (text.trim().length < 2){ await botSay('Could you share your full name so we can register the appointment?', 800); return; }
+    state.name = text.trim(); state.step='phone';
+    await botSay(`Thanks, ${state.name.split(' ')[0]}! And your 10-digit mobile number for reminders?`, 900);
+    return;
+  }
+  if (state.step==='phone'){
+    const digits = text.replace(/\D/g,'').replace(/^91/,'');
+    if (!/^[6-9]\d{9}$/.test(digits)){
+      await botSay('That number doesn\'t look right — please share a 10-digit Indian mobile number.', 800); return;
+    }
+    state.phone = digits;
+    await botSay('Perfect, verifying the slot one last time…', 900);
+    confirmCard(); return;
+  }
+  if (intent==='book_appointment') return startBooking();
+  if (intent==='ask_timings') return botSay('🕘 We are open Mon–Sat: 9 AM–1 PM and 4 PM–8 PM. Sundays: 10 AM–12 PM.', 900);
+  if (intent==='ask_fees') return botSay('Consultation fees: General ₹500 · Dental ₹700 · Skin ₹800 · Eye ₹600. Pay at the clinic.', 900);
+  if (intent==='handoff') return handoff();
+  if (intent==='greet') return botSay('Hello! 👋 I\'m the Sunrise Clinic assistant. I can book appointments, share timings and fees, or connect you to our front desk.', 900);
+  state.strikes++;
+  if (state.strikes===1){
+    await botSay('I didn\'t quite catch that. Here\'s what I can do:', 800);
+    setChips([{label:'📅 Book appointment', act:startBooking},
+      {label:'🕘 Timings', act:()=>botSay('Mon–Sat 9 AM–1 PM, 4–8 PM; Sun 10 AM–12 PM.', 800)},
+      {label:'Talk to human', act:()=>handoff()}]);
+  } else {
+    state.strikes=0;
+    await botSay('Let me connect you to a person — they\'ll sort this out in a moment.', 800);
+    handoff();
+  }
+}
+
+/* ================= voice (Web Speech API — free, no key) ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) $('#micBtn').style.display='none';
+let rec=null;
+$('#micBtn').onclick = ()=>{
+  if (rec){ rec.stop(); return; }
+  rec = new SR(); rec.lang='en-IN'; rec.interimResults=true;
+  rec.onresult = e=>{
+    const t=[...e.results].map(r=>r[0].transcript).join('');
+    input.value=t;
+    if (e.results[e.results.length-1].isFinal){ rec.stop(); send(); }
+  };
+  rec.onend = ()=>{ rec=null; $('#micBtn').classList.remove('listening'); };
+  rec.onerror = ()=>{ rec=null; $('#micBtn').classList.remove('listening'); };
+  rec.start(); $('#micBtn').classList.add('listening');
+};
+window.speak = function(btn){
+  const text = btn.closest('.bubble').textContent.replace(/🔊|✓✓|\d{2}:\d{2}/g,'').trim();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='en-IN'; u.rate=1;
+  speechSynthesis.speak(u);
+};
+
+/* ================= send + boot ================= */
+function send(){
+  const v=input.value.trim(); if(!v) return;
+  input.value=''; addMsg(v,'user'); handleText(v);
+}
+$('#sendBtn').onclick=send;
+input.addEventListener('keydown',e=>{ if(e.key==='Enter') send(); });
+(async function boot(){
+  await botSay('Hello! 👋 Welcome to Sunrise Clinic. I can book your appointment in under a minute.', 1200);
+  setChips([
+    {label:'📅 Book appointment', act:startBooking},
+    {label:'🕘 Timings', act:()=>botSay('Mon–Sat 9 AM–1 PM, 4–8 PM; Sun 10 AM–12 PM.', 800)},
+    {label:'💰 Fees', act:()=>botSay('General ₹500 · Dental ₹700 · Skin ₹800 · Eye ₹600.', 800)},
+    {label:'Talk to human', act:()=>handoff()},
+  ]);
+})();
+</script>
+</body>
+</html>
