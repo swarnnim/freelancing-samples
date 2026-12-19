@@ -127,6 +127,8 @@ html.no-webgl .css-scene{opacity:1}
 /* WebGL mode: overlay is projected onto the 3D phone screen each frame */
 html.webgl-on #phoneOverlay{position:absolute;left:0;top:0;z-index:3;width:300px;height:626px;max-width:none;margin:0;padding:12px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform-origin:0 0;transform:none}
 html.webgl-on #phoneOverlay .chat{min-height:0;border-radius:12px}
+html.webgl-on #phoneOverlay{pointer-events:none} /* FIX 19 Dec: the matrix3d-projected overlay floats over hero content on mobile (single column) and eats clicks on the CTA beneath it — the chat box itself has no handlers, so make the overlay click-through except its input row. */
+html.webgl-on #phoneOverlay .chat-row{pointer-events:auto}
 html.webgl-on .phone-wrap{display:flex;flex-direction:column}
 html.webgl-on .phone-wrap .demo-link{margin-top:auto}
 html.webgl-on .phone-label{position:absolute;left:0;top:552px;max-width:360px;margin:0}
@@ -153,11 +155,13 @@ html.webgl-on .phone-wrap .demo-link{top:576px;max-width:240px}
 @keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-14px)}}
 /* ---- ACT 02: Interactive Proof Stage — 260vh scrub, sticky 100vh viewport ---- */
 .act-proof{min-height:260vh;min-height:260svh;padding:0}
+#proof{justify-content:flex-start} /* FIX 19 Dec: .act centers the 100vh sticky child 864px down the 260vh section, so it only starts sticking after alcove 0 already deactivated — the Counter Flip link was reachable only in a ~180px scroll window. Top-align it so the sticky viewport covers the whole scrub. */
 .proof-sticky{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:76px 0}
 .alcoves{position:relative;min-height:340px;margin-top:28px}
 .alcove{position:absolute;inset:0;opacity:0;transform:translateX(48px) scale(.97);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
 .alcove.active{opacity:1;transform:none;pointer-events:auto}
 .alcove .card{max-width:640px}
+@media(max-width:820px){.proof-sticky{padding:12px 0}#proof .alcove h3{margin-top:4px}#proof .act-num{margin-bottom:4px}#proof .eyebrow{margin-bottom:6px}#proof h2{margin-bottom:8px}#proof .wrap>p:not([class]){margin-bottom:8px}.alcoves{margin-top:8px;min-height:640px}} /* FIX 19 Dec: on short phones the proof content (1266px) exceeds the viewport, leaving the Counter Flip link ~78px below the fold for the whole alcove-0 window. Tighten only the spacing above the link on mobile. */
 .proof-progress{display:flex;gap:10px;margin-top:26px}
 .proof-progress button{flex:1;height:4px;border:0;border-radius:999px;background:rgba(255,255,255,.14);cursor:pointer;padding:0}
 .proof-progress button.on{background:var(--accent)}
@@ -303,7 +307,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       <p style="font-size:1.15rem">Every enquiry answered in seconds — evenings, weekends, 11pm — captured, qualified, and waiting in your sheet by morning. Live in 7 days, at one fixed price agreed in writing before any work starts.</p>
       <p><strong>What you walk away with:</strong> a website that answers · a WhatsApp number customers can message today · a sheet where every lead lands, with the time, the service, and what they asked for.</p>
       <div class="ctas">
-        <a class="btn" href="#top" id="cta-try-bot">See it work — try the live demo ↓</a>
+        <a class="btn" href="#phoneOverlay" id="cta-try-bot">See it work — try the live demo ↓</a>
         <a class="btn ghost" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20want%20my%207-day%20launch%20date.">Get my 7-day launch date →</a>
       </div>
       <p class="trust"><b>Replies in seconds</b> · <b>0.967</b> intent accuracy · <b>7-day</b> fixed launch</p>
