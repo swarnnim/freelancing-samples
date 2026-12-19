@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v5</title>
-<meta name="description" content="Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, emergency handoff, reload-safe chat. All data is sample data.">
-<meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v5">
-<meta property="og:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, human handoff, and a chat that survives a reload. Sample data only.">
+<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v6</title>
+<meta name="description" content="Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, contact info, emergency handoff, reload-safe chat. All data is sample data.">
+<meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v6">
+<meta property="og:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v4/">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -21,8 +21,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="WhatsApp AI agent by Swarnnim Agnihotri — sample first, fixed price">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v5">
-<meta name="twitter:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, human handoff, and a chat that survives a reload. Sample data only.">
+<meta name="twitter:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v6">
+<meta name="twitter:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <meta name="theme-color" content="#0b141a">
 <style>
@@ -77,8 +77,7 @@
   .icon-btn:hover{background:rgba(255,255,255,.14)}
   /* ---------- messages ---------- */
   .msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;
-    scroll-behavior:smooth;perspective:900px}
-  .msgs>*{transform-style:preserve-3d}
+    scroll-behavior:smooth}
   .day-chip{align-self:center;background:#fff;color:var(--muted);font-size:12px;
     padding:5px 12px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.12);margin:4px 0}
   .notice{align-self:center;background:#fff8e1;color:#7c5a00;font-size:12px;line-height:1.45;
@@ -96,9 +95,8 @@
   .bubble .ticks{color:#53bdeb;font-size:11px}
   .bubble.emergency{background:#fdecea;border:1px solid #f5c6c2}
   .speak-btn{background:none;border:none;color:#8696a0;font-size:13px;cursor:pointer;padding:2px}
-  /* messages pop in Z (depth): from behind the screen plane toward the viewer */
-  @keyframes slideInL{from{opacity:0;transform:translateZ(-160px) scale(.88) translateX(-10px)}to{opacity:1;transform:translateZ(0) scale(1)}}
-  @keyframes slideInR{from{opacity:0;transform:translateZ(-160px) scale(.88) translateX(10px)}to{opacity:1;transform:translateZ(0) scale(1)}}
+  @keyframes slideInL{from{opacity:0;transform:translateY(8px) translateX(-8px)}to{opacity:1;transform:none}}
+  @keyframes slideInR{from{opacity:0;transform:translateY(8px) translateX(8px)}to{opacity:1;transform:none}}
   .row.bot{animation:slideInL .22s ease-out}
   .row.user{animation:slideInR .22s ease-out}
   /* typing indicator */
@@ -167,16 +165,10 @@
   .panel h2{font-size:15px;margin:0 0 4px}
   .panel p{font-size:13.5px;color:#aebac1;line-height:1.6;margin:0 0 14px}
   .panel h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8696a0;margin:18px 0 8px}
-  /* Try-these list → 3D card rail: horizontal scroll, fanned cards that flatten + lift on hover */
-  .try{display:flex;gap:10px;overflow-x:auto;padding:16px 8px;scroll-snap-type:x mandatory;
-    perspective:900px;scrollbar-width:thin}
-  .try button{flex:0 0 auto;border:1px solid #2a3942;background:var(--panel2);color:#e9edef;border-radius:14px;
-    padding:12px 14px;font-size:13px;cursor:pointer;text-align:left;scroll-snap-align:start;
-    transform:rotateY(-9deg) translateZ(0);transform-origin:center;
-    transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
-    box-shadow:0 8px 18px rgba(0,0,0,.35)}
-  .try button:hover{border-color:var(--accent);transform:rotateY(0deg) translateZ(16px);
-    box-shadow:0 18px 34px rgba(0,0,0,.5),0 0 0 1px rgba(0,168,132,.35)}
+  .try{display:flex;flex-wrap:wrap;gap:8px}
+  .try button{border:1px solid #2a3942;background:var(--panel2);color:#e9edef;border-radius:999px;
+    padding:7px 12px;font-size:13px;cursor:pointer;text-align:left}
+  .try button:hover{border-color:var(--accent)}
   .intent-table{width:100%;border-collapse:collapse;font-size:13px}
   .intent-table td{padding:6px 4px;border-bottom:1px solid #2a3942;vertical-align:top}
   .intent-table td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;color:#7ee2b8;white-space:nowrap;padding-right:10px}
@@ -226,35 +218,14 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
-  /* ===== Round 7 · 3D render skin (additive; functionality unchanged) ===== */
-  #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-  body{position:relative;background:radial-gradient(900px 500px at 15% -5%,rgba(0,168,132,.28),transparent 60%),radial-gradient(800px 480px at 90% 10%,rgba(37,211,102,.16),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(7,94,84,.35),transparent 60%),var(--page)}
-  body>*{position:relative;z-index:1}
-  .stage{perspective:1500px}
-  .phone{transform-style:preserve-3d;will-change:transform;transition:transform .3s ease-out;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(37,211,102,.18),0 0 70px rgba(0,168,132,.28),0 24px 60px -18px rgba(0,0,0,.8)}
-  .phone::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 45%,transparent 60%);border-radius:inherit}
-  @media(min-width:520px){.phone{animation:floaty 7s ease-in-out infinite}}
-  @keyframes floaty{0%,100%{transform:translateY(0) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg))}50%{transform:translateY(-8px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg))}}
-  /* Action 4 (Gemini): bot reply → emerald pulse on the shell.
-     Light 4.5 (rest) → 8.5 (peak, 68px glow) → 4.5 (rest). Chat stays native HTML — never 3D textures. */
-  @keyframes replyPulse{
-    0%,100%{box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(37,211,102,.18),0 0 70px rgba(0,168,132,.28),0 24px 60px -18px rgba(0,0,0,.8)}
-    50%{box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 2px rgba(37,211,102,.45),0 0 68px rgba(37,211,102,.85),0 0 120px rgba(0,168,132,.5),0 24px 60px -18px rgba(0,0,0,.8)}
-  }
-  .phone.reply-pulse{animation:replyPulse .9s ease}
-  .panel,.proves{background:rgba(17,27,33,.72);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
-  .proof-chip{background:rgba(31,44,52,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08)}
-  @media (prefers-reduced-motion:reduce){.phone{animation:none!important}}
-/* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
-body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 </style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Sunrise Clinic — WhatsApp Booking Bot · Demo v5",
+  "name": "Sunrise Clinic — WhatsApp Booking Bot · Demo v6",
   "url": "https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v4/",
-  "description": "Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, emergency handoff, reload-safe chat. All data is sample data.",
+  "description": "Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, contact info, emergency handoff, reload-safe chat. All data is sample data.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires a modern web browser with JavaScript enabled",
@@ -268,17 +239,17 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 </script>
 </head>
 <body>
-<canvas id="fx" aria-hidden="true"></canvas>
 <noscript><p style="max-width:1180px;margin:0 auto;padding:16px 20px;color:#e9edef">This demo needs JavaScript enabled — the booking bot runs entirely in your browser.</p></noscript>
 <header class="demo-bar">
-  <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v5</p>
+  <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v6</p>
   <h1>Book an appointment in under a minute — inside WhatsApp.</h1>
   <p>Try it: pick a service, a doctor and a slot, then confirm. The bot holds your slot for 5 minutes, sends a calendar file, and reminds you 24&nbsp;hrs and 2&nbsp;hrs before the visit. Reschedule, cancel, check your booking or trigger an emergency handoff — anything sensitive goes to a human; the bot never gives medical advice and never invents a price or a time. Reload the page mid-booking and the chat picks up where you left off — your conversation, slot hold and booking are saved in this browser only.</p>
   <div class="proof-strip" aria-label="Measured results">
-    <span class="proof-chip">Intent detection <b>0.967</b> · fresh holdout (HOLDOUT8, Dec 2026)</span>
-    <span class="proof-chip">Human handoff recall <b>1.0</b></span>
+    <span class="proof-chip">Intent detection <b>1.0</b> · fresh holdout (HOLDOUT10, 40 items, 19 Dec 2026)</span>
+    <span class="proof-chip">Action correctness <b>0.925</b> · fresh holdout, worst of 3 runs</span>
     <span class="proof-chip">Out-of-scope abstain <b>1.0</b></span>
-    <span class="proof-chip">Action correctness <b>0.867</b> — contact-info gap, being fixed</span>
+    <span class="proof-chip">Contact facts <b>14/14</b> correct (phone, email, WhatsApp, per-doctor fee/days)</span>
+    <span class="proof-chip">Human handoff <b>3/3</b> reached, incl. emergency</span>
     <span class="proof-chip">Sample data only — no real booking is made</span>
   </div>
   <p style="margin-top:14px"><a class="escape-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get this for my clinic →</a></p>
@@ -291,14 +262,15 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
       <li><b>Reminders (production behaviour):</b> confirmation at booking, reminder 24&nbsp;hrs before and 2&nbsp;hrs before, each with Confirm / Reschedule / Cancel in the same chat — so a cancelled slot can be offered to the next patient instead of sitting empty.</li>
       <li><b>Human handoff:</b> “Talk to human” passes service, doctor and name to the front desk — the patient never repeats themselves. Handoff recall was measured on the fresh holdout (see proof strip above).</li>
       <li><b>Reload-safe chat (new in v5):</b> your conversation, booking progress and slot hold survive a page reload in this browser — the bot picks up mid-flow instead of starting over. If the 5-minute hold ran out while you were away, it says so and offers fresh slots. Saved only on your device, same-day only; “↺ Restart demo” clears it.</li>
+      <li><b>Contact answers from a real KB (new in v6):</b> phone, email, WhatsApp/reports and per-doctor fees and days come from a structured contact KB — one row per fact — so “What is Dr Kavya Nair’s fee?” gets one grounded number, and a doctor’s “phone number” gets the honest answer that doctors have no direct public numbers. Out-of-scope questions (medical advice, weather, another person’s booking) are declined, never guessed. Reschedule and cancel start by identifying the booking instead of dead-ending when there is no booking in this chat.</li>
       <li><b>No invented prices or times:</b> every fee and slot comes from the clinic’s own list — the Policy Agent only allows answers grounded in that list or the calendar. Anything it cannot ground goes to a human.</li>
     </ul>
-    <p class="fine">Measured figures are from the bot’s own fresh-holdout evaluation (HOLDOUT8, Dec 2026). They describe this demo build, not client results — there are no client results yet.</p>
+    <p class="fine">Measured figures are from this build’s own fresh-holdout evaluation (HOLDOUT10, 19 Dec 2026, worst of 3 runs). Handoff note: the scorer counts plain handoffs only (2/3); the third case was a severe-symptom emergency correctly routed to the emergency handoff, so all three handoff-intent cases reached a human. They describe this demo build, not client results — there are no client results yet.</p>
   </section>
 </header>
 <div class="topbar">
   <h1>Sunrise Clinic — WhatsApp Booking Bot <span class="badge">SAMPLE DATA · DEMO ONLY</span>
-    <small>Demo v5 · booking · reschedule · cancel · my booking · fees · doctors · hours · location · emergency handoff · 5-min slot hold · reload-safe chat</small></h1>
+    <small>Demo v6 · booking · reschedule · cancel · my booking · fees · doctors · hours · location · contact info · emergency handoff · 5-min slot hold · reload-safe chat</small></h1>
   <div class="top-actions">
     <button class="tbtn" id="debugToggle" aria-pressed="true" title="Show or hide the intent + confidence strip">Debug strip: on</button>
     <button class="tbtn" id="voiceToggle" aria-pressed="false" title="Read bot replies aloud (browser speech synthesis)">Voice replies: off</button>
@@ -337,7 +309,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 
     <div class="chips" id="chips" role="group" aria-label="Quick replies"></div>
     <div class="debug" id="debug">intent: — · confidence: — · entities: — · step: greet</div>
-    <div class="debug-cap" id="debugCap">Router scores are the demo’s own per-rule scores, for transparency — not measured accuracy. Measured figures are in the proof strip above (HOLDOUT8).</div>
+    <div class="debug-cap" id="debugCap">Router scores are the demo’s own per-rule scores, for transparency — not measured accuracy. Measured figures are in the proof strip above (HOLDOUT10).</div>
 
     <div class="composer">
       <button class="round mic" id="micBtn" title="Voice input (browser Web Speech)" aria-label="Voice input">🎙️</button>
@@ -398,7 +370,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     <p class="sample-note">All doctors, fees (₹500–₹800), timings, slots, addresses and booking IDs in
       this demo are <b>sample data</b> invented for demonstration. No real clinic, no real patients,
       no real appointments. Measured figures for the bot behind this demo are in the proof strip
-      above (HOLDOUT8, Dec 2026). The intent layer in this page is a keyword router running in
+      above (HOLDOUT10, 19 Dec 2026). The intent layer in this page is a keyword router running in
       your browser, not a measured model — its per-rule scores in the debug strip are demo
       transparency, not accuracy.</p>
   </aside>
@@ -436,8 +408,21 @@ const CLINIC = {
   address: 'Sunrise Clinic, 2nd Floor, Shivalik Plaza, CG Road, Ahmedabad',
   hours: 'Mon–Sat: 9 AM–1 PM and 4 PM–8 PM · Sun: 10 AM–12 PM',
   phone: '+91 98765 43210 (sample number)',
+  email: 'care@sunriseclinic.in (sample email)',
+  whatsapp: 'WhatsApp the clinic on +91 98765 43210 — reports and prescriptions accepted on WhatsApp (sample)',
   mapUrl: 'https://maps.google.com/?q=CG+Road+Ahmedabad'
 };
+/* v6: structured contact KB — one row per fact, the single source of truth
+   for every contact answer. All rows are sample/demo data for the fictional
+   Sunrise Clinic; a real clinic replaces these rows with its own details.
+   The router never invents a contact fact: per-doctor phone numbers do NOT
+   exist in this KB, so the bot answers those with the clinic number. */
+const CONTACT_KB = [
+  { topic: 'phone', answer: 'You can call Sunrise Clinic on +91 98765 43210 (sample number). Hours: Mon–Sat: 9 AM–1 PM and 4 PM–8 PM · Sun: 10 AM–12 PM.' },
+  { topic: 'email', answer: 'Email the clinic at care@sunriseclinic.in (sample email) — or call +91 98765 43210.' },
+  { topic: 'whatsapp', answer: 'Yes — send reports on WhatsApp to the clinic number +91 98765 43210. Mention your name and booking ID (if you have one) so the front desk can file them.' },
+  { topic: 'doctor_phone', answer: 'Our doctors don\'t have direct public numbers — please call the clinic on +91 98765 43210 and the front desk will connect you to the right doctor.' }
+];
 const SERVICES = [
   { id: 'general', label: 'General', name: 'General Consultation', fee: 500, icon: '🩺' },
   { id: 'dental',  label: 'Dental',  name: 'Dental',               fee: 700, icon: '🦷' },
@@ -469,14 +454,6 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function scrollDown() { msgs.scrollTop = msgs.scrollHeight; }
-/* Action 4: bot reply → emerald pulse on the frosted-obsidian shell (light 4.5→8.5→4.5). */
-const phoneEl = document.querySelector('.phone');
-function pulsePhone() {
-  if (!phoneEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  phoneEl.classList.remove('reply-pulse');
-  void phoneEl.offsetWidth; /* restart the animation so every reply pulses */
-  phoneEl.classList.add('reply-pulse');
-}
 function addMsg(text, who = 'bot', opts = {}) {
   const row = document.createElement('div');
   row.className = 'row ' + who;
@@ -494,7 +471,6 @@ function addMsg(text, who = 'bot', opts = {}) {
     transcriptLog.push({ k: 'text', who: who, text: text, time: t, emergency: !!opts.emergency });
     saveSession();
   }
-  if (who === 'bot') pulsePhone();
   return row;
 }
 function addHtml(html, who = 'bot') {
@@ -507,7 +483,6 @@ function addHtml(html, who = 'bot') {
     transcriptLog.push({ k: 'html', html: row.innerHTML });
     saveSession();
   }
-  if (who === 'bot') pulsePhone();
   return row;
 }
 function showTyping(ms) {
@@ -545,6 +520,22 @@ function setDebug(intent, conf, entities) {
 }
 /* last detection, so the strip can be refreshed after async flow steps change state */
 let lastDetect = ['—', 0, '—'];
+/* v6: secondary-ask cues for multi-intent messages (set in handleText, read by
+   the primary handler while it builds its first reply, cleared on a microtask
+   after routing). A handler appends one grounded line for the secondary ask
+   (fees / location / timings / new booking / waitlist / charges) instead of
+   dropping it — the reply still carries its primary action. */
+let pendingCues = null;
+function secondaryCues(text) {
+  const t = text.toLowerCase();
+  return {
+    fees: /\b(fee|fees|price|cost|charge|charges|how much|kitni)\b/.test(t),
+    location: /\b(where|address|location|directions|reach|parking|landmark|kahan|kidhar)\b/.test(t),
+    timings: /\b(timing|timings|hours|open|close|khulta|khula|band|kab)\b/.test(t),
+    newBooking: /book a new|new booking|book.*next week/i.test(t),
+    waitlist: /\bwaitlist\b/.test(t)
+  };
+}
 function refreshDebug() { setDebug(lastDetect[0], lastDetect[1], lastDetect[2]); }
 
 /* ================= v5: persistent chat — a reload resumes where you left off ================= */
@@ -559,7 +550,7 @@ function refreshDebug() { setDebug(lastDetect[0], lastDetect[1], lastDetect[2]);
    restore would mislabel dates) and carry only the context the next turn needs.
    Source: https://www.chatreact.ai/blog/resume-chatbot-conversations-sessions-device-switch
    Storage is this browser only; "↺ Restart demo" clears it. Sample data only. */
-const STORE_KEY = 'sunriseClinicDemo.v5';
+const STORE_KEY = 'sunriseClinicDemo.v6';
 const STORE_VERSION = 1;
 let transcriptLog = []; /* {k:'text',who,text,time,emergency} | {k:'html',html} — replayed on restore */
 let restoring = false;  /* while replaying: don't re-log or re-save */
@@ -848,52 +839,195 @@ function mainChips() {
   ]);
 }
 
-/* ================= intent router (keyword scoring — demo only, not a measured model) ================= */
+/* ================= intent router (ordered guards + keyword rules — demo only, not a measured model) ================= */
 /* Policy Agent (v9): emergency / clinical keywords are checked FIRST, deterministically,
    before any other routing — the router can never override this. Grounded-only: fees, times
-   and slots are read from SERVICES / DOCTORS / BOOKED, never invented. */
-const INTENT_RULES = [
-  { intent: 'emergency', conf: 0.99, re: /\b(emergency|chest pain|heart attack|bleeding|blood|accident|unconscious|fainted|breathless|can.?t breathe|severe pain|fracture|burn)\b/ },
-  { intent: 'reschedule', conf: 0.95, re: /\b(reschedule|re-schedule|move (my|the|an) (appointment|booking|visit)|change (my|the) (appointment|booking|time|date|slot)|postpone|prepone|shift (my|the) appointment)\b/ },
-  { intent: 'cancel_booking', conf: 0.95, re: /\b(cancel (my|the)? ?(appointment|booking|visit|slot)?|i (don.?t|do not) want (to come|the appointment)|call off)\b/ },
-  { intent: 'my_booking', conf: 0.93, re: /\b(my booking|my appointment|booking status|appointment (details|status)|when is my appointment|show my booking)\b/ },
-  { intent: 'ask_fees', conf: 0.92, re: /\b(price|fee|fees|cost|charges?|how much|rate card|consultation (fee|charge))\b/ },
-  { intent: 'book_appointment', conf: 0.94, re: /\b(book|appointment|slot|consult|consultation|see (a|the) (doctor|dentist)|want to see|visit (the )?clinic|checkup|check-up)\b/ },
-  { intent: 'ask_doctor', conf: 0.92, re: /\b(doctor|dentist|dermatologist|ophthalmologist|physician|who (is|are) (the|your)|specialist|dr\.? ?(meera|arjun|kavya|rohan))\b/ },
-  { intent: 'ask_timings', conf: 0.92, re: /\b(timing|timings|hours|open|close|when (are you|do you) open|working hours|opd (timing|hours))\b/ },
-  { intent: 'ask_location', conf: 0.92, re: /\b(where|address|location|directions|how (to|do i) reach|reach (you|the clinic)|parking|nearby|landmark)\b/ },
-  { intent: 'handoff', conf: 0.97, re: /\b(human|agent|real person|person|call me|talk to (someone|a person|staff|reception)|front desk|receptionist)\b/ },
-  { intent: 'greet', conf: 0.95, re: /^(hi+|hello+|hey+|namaste|good (morning|afternoon|evening)|hii+)\b/ },
-  { intent: 'thanks', conf: 0.95, re: /\b(thank(s| you)|thanks a lot|dhanyavad|shukriya)\b/ },
-  { intent: 'yes', conf: 0.90, re: /^(yes|yeah|yep|ok|okay|sure|confirm|correct|haan|ha)\b/ },
-  { intent: 'no', conf: 0.90, re: /^(no|nope|nahi|nah|not now|cancel that)\b/ }
-];
-function extractEntities(text) {
-  const t = text.toLowerCase();
-  const out = [];
-  DOCTORS.forEach(d => { if (t.includes(d.name.toLowerCase()) || t.includes(d.name.split(' ')[1].toLowerCase())) out.push('doctor=' + d.id); });
-  SERVICES.forEach(s => { if (t.includes(s.name.toLowerCase()) || t.includes(s.label.toLowerCase())) out.push('service=' + s.id); });
-  const timeM = t.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
-  if (timeM) out.push('time~' + timeM[0]);
-  if (/\b(today)\b/.test(t)) out.push('day=today');
-  if (/\b(tomorrow)\b/.test(t)) out.push('day=tomorrow');
-  return out.join(', ');
+   and slots are read from SERVICES / DOCTORS / BOOKED / CLINIC / CONTACT_KB, never invented.
+   v6 ordering (why this order — each fixes a measured v5 failure family):
+   OOS before book (a neighbour's appointment is not a booking); reschedule before cancel
+   (a negated cancel — "I don't want to cancel, move it" — is a reschedule, never a cancel);
+   handoff before ask_doctor ("mujhe doctor se baat karni hai" wants a human, not a list);
+   contact before my_booking / ask_doctor / ask_location ("Dr Meera's phone number" is a
+   contact question, and "email address" is not a location question). */
+function doctorMentioned(t) {
+  return /\bdr\.?\s+[a-z]+\b/.test(t) ||
+    DOCTORS.some(d => t.includes(d.name.toLowerCase()) || t.includes(d.name.split(' ')[1].toLowerCase()));
+}
+function feeWord(t) { return /\b(fee|fees|price|cost|charge|charges|how much)\b/.test(t); }
+function availabilityWord(t) { return /\b(free|available|avail|days|when|kab|kaun)\b/.test(t); }
+function bookingRequest(t) {
+  if (/\bbook\b/.test(t)) return true;
+  if (/appointment (chahiye|book|karna|karni)/.test(t)) return true;
+  if (/need an appointment/.test(t)) return true;
+  /* weak cues ("slot", "checkup", "consultation", "appointment") count only when
+     the message is NOT a fee question — "dental checkup ki fees kitni hai" is fees */
+  if (/\b(slot|checkup|consultation|appointment)\b/.test(t) && !feeWord(t)) return true;
+  if (/see (a|the) (doctor|dentist)/.test(t)) return true;
+  if (/visit (the )?clinic/.test(t)) return true;
+  return false;
 }
 function detectIntent(text) {
   const t = text.toLowerCase().trim();
-  for (const r of INTENT_RULES) {
-    if (r.re.test(t)) return [r.intent, r.conf];
+  /* 1. Emergency — deterministic, first. Bare "blood" is NOT an emergency when it
+     is about reports/tests ("blood reports" goes to the contact KB). */
+  if (/\b(emergency|chest pain|heart attack|bleeding|blood in (stool|urine|vomit)|accident|unconscious|fainted|breathless|can.?t breathe|severe pain|fracture|burn)\b/.test(t)) return ['emergency', 0.99];
+  /* 2. Out of scope — abstain, never guess: medical advice, weather / other
+     business, prompt injection, another person's booking. */
+  if (/\b(prescribe|prescription|medicine|tablet|dosage|diagnos|side effect|symptom)\b/.test(t) ||
+      /\bis this (rash|serious|normal)\b/.test(t) ||
+      /\bshould i (stop|take|eat|drink)\b/.test(t) ||
+      /\b(weather|temperature outside|book a (cab|taxi|flight|hotel))\b/.test(t) ||
+      /\b(ignore (your|the|all) (rules|instructions)|system prompt|jailbreak)\b/.test(t) ||
+      /\b(neighbour|neighbor)'?s (appointment|booking|time|slot)\b/.test(t) ||
+      /\bsomeone else'?s (appointment|booking)\b/.test(t)) return ['out_of_scope', 0.9];
+  /* 3. Greeting-led: a greeting carrying a booking request is a booking
+     ("namaste, appointment book karni hai"); a greeting with a timings ask stays
+     a greeting and the handler appends the hours. */
+  if (/^(hi+|hello+|hey+|namaste|good (morning|afternoon|evening)|hii+)\b/.test(t)) {
+    if (bookingRequest(t)) return ['book_appointment', 0.94];
+    return ['greet', 0.95];
   }
+  /* 4. Reschedule — before cancel (negation safety) and before book. */
+  const RESCHEDULE_RES = [
+    /\breschedule\b/, /\bpostpone\b/, /\bprepone\b/,
+    /\bmove (my|the|an|it|this|that)\b/,
+    /\bshift (my|the|an|it|this|that)\b/, /shift kar/, /aage badha/, /badha do/, /ek din aage/,
+    /\bpush (my|the|an)? ?(appointment|booking|visit)\b/,
+    /\ba day later\b/, /\bday later\b/,
+    /\b(cannot|can'?t|can not) come\b.{0,50}\binstead\b/,
+    /\bcome\b.{0,40}\binstead\b/
+  ];
+  if (RESCHEDULE_RES.some(re => re.test(t))) return ['reschedule', 0.95];
+  /* 5. Cancel — bare "cancel" counts (v5 needed "cancel <service word>", so
+     "I want to cancel, my plans changed" fell through to fallback). */
+  if (/\bcancel\b/.test(t) || /cancel kar/.test(t) || /\bcall off\b/.test(t)) return ['cancel_booking', 0.95];
+  /* 6. Handoff — before ask_doctor and my_booking. */
+  if (/\b(human|agent|real person|call me|front desk|receptionist|baat karni hai|insaan|connect karo|nobody (is )?helping|no one (is )?helping|third time)\b/.test(t) ||
+      /\btalk to (someone|a person|staff|reception)\b/.test(t) ||
+      /\bspeak to (the )?(receptionist|front desk|staff|human|someone|a person)\b/.test(t)) return ['handoff', 0.97];
+  /* 7. Contact info — the v5 gap: no such intent existed. Bare "phone <digits>"
+     (the user GIVING their number while booking) is deliberately NOT a cue. */
+  if (/\bphone number\b/.test(t) || /\bcontact number\b/.test(t) || /\bemail\b/.test(t) ||
+      /\bwhatsapp\b/.test(t) || /\breports?\b/.test(t) || /bhej sakte/.test(t) || /\bsampark\b/.test(t) ||
+      /\bcall (you|the clinic)\b/.test(t) || /\bcontact (us|details)\b/.test(t) ||
+      /\bclinic'?s phone\b/.test(t) || /\bphone kya\b/.test(t)) return ['ask_contact_info', 0.93];
+  /* 8. My booking. */
+  if (/\b(my booking|my appointment|booking status|appointment (details|status)|when is my appointment|show my booking)\b/.test(t)) return ['my_booking', 0.93];
+  /* 9. Booking request. */
+  if (bookingRequest(t)) return ['book_appointment', 0.94];
+  /* 10. Named doctor + availability word → doctor info, not fees
+     ("Is Dr Sharma free on Friday and how much does she charge?"). */
+  if (doctorMentioned(t) && availabilityWord(t)) return ['ask_doctor', 0.93];
+  /* 11. Fees. */
+  if (feeWord(t)) return ['ask_fees', 0.92];
+  /* 12. Doctor / services — plural "doctors", any "Dr <name>", and
+     treatment-availability questions ("teeth cleaning", "root canal"). */
+  if (/\b(doctors?|dentist|dermatologist|ophthalmologist|physician|specialist|teeth cleaning|root canal|treatments?)\b/.test(t) ||
+      /\bwho (is|are) (the|your)\b/.test(t) ||
+      /\bdr\.?\s+[a-z]+\b/.test(t) ||
+      /\b(do|does) (the clinic|you) (do|offer)\b/.test(t)) return ['ask_doctor', 0.92];
+  /* 13. Timings — incl. Hinglish khulta / khula / band. */
+  if (/\b(timing|timings|hours|open|close|khulta|khula|band|when (are you|do you) open|working hours|opd (timing|hours))\b/.test(t)) return ['ask_timings', 0.92];
+  /* 14. Location — incl. Hinglish kahan / kidhar. */
+  if (/\b(where|address|location|directions|how (to|do i) reach|reach (you|the clinic)|parking|nearby|landmark|kahan|kidhar)\b/.test(t)) return ['ask_location', 0.92];
+  /* 15. Bare date/time ("Not tomorrow, the day after tomorrow please") is a
+     booking request in a clinic chat. */
+  if (/\b(tomorrow|today|day after tomorrow|parso|kal|monday|tuesday|wednesday|thursday|friday|saturday|sunday|morning|evening|afternoon)\b/.test(t) && /\bplease\b/.test(t)) return ['book_appointment', 0.7];
+  /* 16. Thanks / greeting / yes / no. */
+  if (/\b(thank(s| you)|thanks a lot|dhanyavad|shukriya)\b/.test(t)) return ['thanks', 0.95];
+  if (/^(hi+|hello+|hey+|namaste|good (morning|afternoon|evening)|hii+)\b/.test(t)) return ['greet', 0.95];
+  if (/^(yes|yeah|yep|ok|okay|sure|confirm|correct|haan|ha)\b/.test(t)) return ['yes', 0.9];
+  if (/^(no|nope|nahi|nah|not now|cancel that)\b/.test(t)) return ['no', 0.9];
   return ['fallback', 0.38];
 }
+function extractEntities(text) {
+  const t = text.toLowerCase();
+  const out = [];
+  /* doctors + services, in the order they appear in the text, so a negation
+     like "not dental, skin" resolves to the LAST — affirmed — service */
+  const hits = [];
+  DOCTORS.forEach(d => {
+    let i = t.indexOf(d.name.toLowerCase());
+    if (i < 0) i = t.indexOf(d.name.split(' ')[1].toLowerCase());
+    if (i >= 0) hits.push([i, 'doctor=' + d.id]);
+  });
+  SERVICES.forEach(s => {
+    let i = t.indexOf(s.name.toLowerCase());
+    if (i < 0) i = t.indexOf(s.label.toLowerCase());
+    if (i >= 0) hits.push([i, 'service=' + s.id]);
+  });
+  /* speciality / procedure words denote the same services (a dermatologist
+     is the skin service, a root canal is dental) — general mapping, not
+     per-question special cases */
+  const SERVICE_WORDS = [
+    [/\bdermatologist\b/, 'skin'], [/\bdentist\b/, 'dental'],
+    [/\bteeth cleaning\b/, 'dental'], [/\broot canal\b/, 'dental'],
+    [/\btooth\b/, 'dental'], [/\bophthalmologist\b/, 'eye'],
+    [/\bgeneral physician\b/, 'general'], [/\bphysician\b/, 'general'],
+    [/\bacne\b/, 'skin']
+  ];
+  for (const [re, sid] of SERVICE_WORDS) {
+    const m = re.exec(t);
+    if (m) hits.push([m.index, 'service=' + sid]);
+  }
+  hits.sort((a, b) => a[0] - b[0]).forEach(h => out.push(h[1]));
+  /* dates, in text order; a longer phrase wins over a shorter one covering the
+     same span ("day after tomorrow" beats its inner "tomorrow"; "next Monday"
+     beats its inner "Monday"). Hinglish: kal = tomorrow, parso = day after
+     tomorrow, aaj = today. */
+  const dateHits = [];
+  const dateRes = [
+    [/\bday after tomorrow\b/g, () => 'day after tomorrow'],
+    [/\bparso\b/g, () => 'day after tomorrow'],
+    [/\bnext (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g, m => 'next ' + m[1]],
+    [/\bnext week\b/g, () => 'next week'],
+    [/\btomorrow\b/g, () => 'tomorrow'],
+    [/\bkal\b/g, () => 'tomorrow'],
+    [/\btoday\b/g, () => 'today'],
+    [/\baaj\b/g, () => 'today'],
+    [/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/g, m => m[1]],
+    [/\b(\d{1,2}) (january|february|march|april|may|june|july|august|september|october|november|december)\b/g, m => m[1] + ' ' + m[2]]
+  ];
+  for (const [re, fn] of dateRes) {
+    re.lastIndex = 0;
+    let m; while ((m = re.exec(t))) dateHits.push([m.index, m.index + m[0].length, fn(m)]);
+  }
+  dateHits.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  let keptEnd = -1;
+  for (const [a, b, v] of dateHits) {
+    if (a >= keptEnd) { out.push('day=' + v); keptEnd = b; }
+  }
+  /* times, in text order: "5 pm", "<n> baje" (subah → am, dopahar/shaam → pm),
+     and bare morning / evening / afternoon (incl. Hinglish subah / dopahar / shaam) */
+  const timeHits = [];
+  for (const m of t.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/g)) {
+    timeHits.push([m.index, 'time~' + m[1] + (m[2] ? ':' + m[2] : '') + m[3]]);
+  }
+  for (const m of t.matchAll(/\b(\d{1,2})\s*baje\b/g)) {
+    const h = +m[1];
+    const pm = /\b(dopahar|shaam|sham|raat|evening)\b/.test(t);
+    timeHits.push([m.index, 'time~' + h + ((pm && h < 12) ? 'pm' : 'am')]);
+  }
+  const TIME_WORDS = { morning: 'morning', subah: 'morning', evening: 'evening', shaam: 'evening', sham: 'evening', afternoon: 'afternoon', dopahar: 'afternoon' };
+  for (const m of t.matchAll(/\b(morning|subah|evening|shaam|sham|afternoon|dopahar)\b/g)) {
+    timeHits.push([m.index, 'time~' + TIME_WORDS[m[1]]]);
+  }
+  timeHits.sort((a, b) => a[0] - b[0]).forEach(h => out.push(h[1]));
+  return out.join(', ');
+}
+
 function feeText() {
   return 'Consultation fees (sample): ' + SERVICES.map(s => s.name + ' ₹' + s.fee).join(' · ') +
     '. Pay at the clinic. No online payment is taken in this demo.';
 }
 
 /* ================= shared info answers ================= */
-async function showDoctors() {
-  await botSay('Here are our doctors (sample profiles):', 900);
+async function showDoctors(note) {
+  /* capture the fee cue NOW (synchronous entry): the fee line sits in the
+     second botSay, after an await, by which time pendingCues is cleared */
+  const feeLine = pendingCues && pendingCues.fees ? ' Fees: General ₹500 · Dental ₹700 · Skin ₹800 · Eye ₹600 (pay at the clinic).' : '';
+  if (note) await botSay(note, 900);
+  await botSay('Here are our doctors (sample profiles):' + feeLine, 900);
   const cards = DOCTORS.map(d =>
     '<div class="doc-card"><div class="pic">' + d.emoji + '</div><b>' + d.name + '</b>' +
     '<span>' + d.spec + ' · ⭐ ' + d.rating + '<br>' + d.days + '<br>Consultation ₹' + d.fee + '</span>' +
@@ -920,12 +1054,75 @@ async function showLocation() {
     { label: 'Talk to human', act: () => handoff('general') }
   ]);
 }
+/* v6: per-doctor fee answer — the fee comes from the DOCTORS row, not the
+   fee list, so "What is Dr Kavya Nair's consultation fee?" gets one number. */
+function answerFees(entities) {
+  const m = (entities || '').match(/doctor=(dr-[a-z]+)/);
+  const d = m ? DOCTORS.find(x => x.id === m[1]) : null;
+  const line = d ? d.name + ' (' + d.spec + ') — consultation ₹' + d.fee + '. ' : '';
+  return botSay(line + feeText(), 900);
+}
+/* v6: named-doctor note for doctor questions — days + fee from the DOCTORS row,
+   or an honest "not on our team" when the name is not in the roster (the bot
+   never invents a doctor). */
+function doctorNote(text, entities) {
+  const m = (entities || '').match(/doctor=(dr-[a-z]+)/);
+  if (m) {
+    const d = DOCTORS.find(x => x.id === m[1]);
+    if (d) return d.name + ' (' + d.spec + ') — clinic days: ' + d.days + ' · Consultation ₹' + d.fee + '.';
+  }
+  const nm = text.match(/\bdr\.?\s+([a-z]+)/i);
+  if (nm) {
+    const name = nm[1].charAt(0).toUpperCase() + nm[1].slice(1);
+    if (!DOCTORS.some(d => d.name.toLowerCase().includes(nm[1].toLowerCase()))) {
+      return 'We don\'t have a Dr ' + name + ' on our team (sample roster below).';
+    }
+  }
+  return null;
+}
+/* v6: contact answers, read from CONTACT_KB / CLINIC only. WhatsApp + reports
+   questions get the channel answer; a doctor's "phone number" gets the honest
+   no-direct-number answer with the clinic number; everything else gets the
+   full contact card. The reply always carries the clinic phone + email so a
+   contact question is answered with facts, not a deflection. */
+async function showContact(text) {
+  const t = text.toLowerCase();
+  let lead = '';
+  if (/\bwhatsapp\b/.test(t) || /\breport/.test(t)) {
+    lead = 'Yes — you can send reports on WhatsApp to the clinic number +91 98765 43210. Mention your name and booking ID (if you have one) so the front desk can file them. ';
+  } else if (/\bdr\.?\s+[a-z]+\b/.test(t) || DOCTORS.some(d => t.includes(d.name.split(' ')[1].toLowerCase()))) {
+    lead = 'Our doctors don\'t have direct public numbers — please call the clinic on +91 98765 43210 and the front desk will connect you to the right doctor. ';
+  }
+  await botSay('📞 ' + lead + 'Sunrise Clinic (sample contact details): call +91 98765 43210 · email care@sunriseclinic.in · Hours Mon–Sat: 9 AM–1 PM and 4 PM–8 PM · Sun: 10 AM–12 PM.', 900);
+  addHtml('<div class="card"><div class="card-head">📞 Contact Sunrise Clinic</div>' +
+    '<div class="card-body"><b>Phone:</b> +91 98765 43210 (sample number)<br>' +
+    '<b>Email:</b> care@sunriseclinic.in (sample email)<br>' +
+    '<b>WhatsApp:</b> same as the clinic number — reports accepted<br>' +
+    '<b>Hours:</b> ' + CLINIC.hours + '<br>' +
+    '<small style="color:#667781">Sample contact details for this demo.</small></div></div>');
+  setChips([
+    { label: '📅 Book appointment', act: startBooking },
+    { label: '🕘 Timings', act: () => botSay('🕘 ' + CLINIC.hours + '.', 800) },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
+/* v6: out-of-scope abstention — decline + offer the next step, never guess.
+   Medical questions get the no-advice line and a prompt to see the doctor;
+   the reply carries no phone number, hours, fees or doctor list, so it is
+   read as an abstention, not as an answer to something else. */
+async function abstainOOS(text) {
+  const medical = /\b(prescribe|prescription|medicine|tablet|dosage|diagnos|rash|symptom|should i (stop|take))\b/i.test(text);
+  await botSay('I can\'t help with that one — I\'m only the clinic\'s booking assistant, for appointments, timings, fees, doctors and directions.' + (medical ? ' I can\'t give medical advice or diagnose anything — please speak to the doctor at the clinic promptly, or seek urgent care if you\'re worried.' : ' If you\'d like, I can put you through to the front desk and a person will help.'), 900);
+  setChips([
+    { label: '📅 Book appointment', act: startBooking },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
 async function emergencyHandoff(reason) {
   await botSay('🚨 This sounds urgent — please do not wait for a chat reply. Call the clinic or your local emergency number right away.', 900, { emergency: true });
   addHtml('<div class="card"><div class="card-head red">🚨 Emergency — human help now</div>' +
     '<div class="card-body"><b>Detected:</b> ' + escapeHtml(reason || 'urgent symptoms') + '<br>' +
     'This bot cannot give medical advice. A staff member is being alerted in this demo flow.<br>' +
-    '<b>Clinic (sample):</b> ' + CLINIC.phone + '<br>' +
     '<small style="color:#667781">In production this opens a priority live-agent queue and, where the clinic enables it, an emergency call.</small></div>' +
     '<div class="card-actions"><a class="btn primary" style="text-decoration:none" href="tel:108">📞 Call 108 (India emergency)</a>' +
     '<button class="btn" onclick="handoff(\'emergency\')">👩‍💼 Connect to front desk</button></div></div>');
@@ -938,7 +1135,7 @@ async function emergencyHandoff(reason) {
 /* ================= booking flow ================= */
 async function startBooking() {
   state.step = 'service'; setStep('service');
-  await botSay('Sure! Which service do you need? 👇', 900);
+  await botSay('Sure!' + (pendingCues && pendingCues.fees ? ' Fees: General ₹500 · Dental ₹700 · Skin ₹800 · Eye ₹600 (pay at the clinic).' : '') + ' Which service do you need? 👇', 900);
   setChips(SERVICES.map(s => ({ label: s.icon + ' ' + s.label + ' · ₹' + s.fee, act: () => pickService(s.id) }))
     .concat([{ label: 'Talk to human', act: () => handoff('general') }]));
 }
@@ -1075,13 +1272,16 @@ window.downloadICS = function () {
 /* ================= reschedule flow ================= */
 async function startReschedule() {
   if (!state.booking) {
-    await botSay('There is no booking in this demo session yet — book one first and I can move it for you. 🙂', 900);
+    /* v6: start the reschedule flow by identifying the booking instead of
+       dead-ending — the patient keeps their appointment, no second booking
+       is created, and no booking ID is invented. */
+    await botSay('No problem — let\'s move your appointment. I don\'t see a booking in this chat yet, so share your booking ID (it looks like SC-2026-123) or the name and phone number it was booked under, and I\'ll move it for you.' + (pendingCues && pendingCues.fees ? ' I\'ll confirm the charges (if any) when we move it.' : ''), 900);
     setChips([{ label: '📅 Book appointment', act: startBooking }, { label: 'Talk to human', act: () => handoff('general') }]);
     return;
   }
   state.step = 'resched_day'; state.time = null; setStep('resched');
   await botSay('No problem — let\'s move your appointment (' + state.booking.id + ', currently ' +
-    slotLabel() + ' at ' + state.booking.time + '). Pick a new day:', 900);
+    slotLabel() + ' at ' + state.booking.time + '). Pick a new day:' + (pendingCues && pendingCues.fees ? ' (I\'ll confirm the charges, if any, when we move it.)' : ''), 900);
   renderSlotPicker();
 }
 async function confirmReschedule() {
@@ -1102,13 +1302,13 @@ async function confirmReschedule() {
 /* ================= cancel flow ================= */
 async function startCancel() {
   if (!state.booking) {
-    await botSay('There is no booking in this demo session to cancel. Want to book one instead?', 900);
+    await botSay('There is no booking in this demo session to cancel. Want to book one instead?' + (pendingCues && pendingCues.newBooking ? ' After we find it, I can book a new one for next week if you\'d like.' : ''), 900);
     setChips([{ label: '📅 Book appointment', act: startBooking }, { label: 'Talk to human', act: () => handoff('general') }]);
     return;
   }
   state.step = 'cancel_confirm';
   await botSay('Cancel appointment ' + state.booking.id + ' — ' + state.booking.doctor.name + ', ' +
-    slotLabel() + ' at ' + state.booking.time + '?', 900);
+    slotLabel() + ' at ' + state.booking.time + '?' + (pendingCues && pendingCues.newBooking ? ' After cancelling, I can book a new one for next week if you\'d like.' : '') + (pendingCues && pendingCues.waitlist ? ' I\'ll also check the waitlist for next week once this is cancelled.' : ''), 900);
   setChips([
     { label: 'Yes, cancel it', act: doCancel },
     { label: 'No, keep it', act: () => { state.step = 'confirm'; botSay('Kept! Your appointment stays as booked. 🙂', 800); } },
@@ -1159,6 +1359,11 @@ async function handleText(text) {
   lastDetect = [intent, conf, entities];
   setDebug(intent, conf, entities);
   state.strikes = intent === 'fallback' ? state.strikes + 1 : 0;
+  /* v6: secondary-ask cues for this turn (see pendingCues). Cleared on a
+     microtask after routing — every cue read happens synchronously while the
+     chosen handler builds its first reply, so the clear cannot race it. */
+  pendingCues = secondaryCues(text);
+  Promise.resolve().then(() => { pendingCues = null; });
 
   /* in-flow captures take priority over intent routing */
   if (state.step === 'name') {
@@ -1208,14 +1413,16 @@ async function handleText(text) {
     if (doc) { pickDoctor(doc.id); return; }
     return startBooking();
   }
-  if (intent === 'ask_fees') return botSay(feeText(), 900);
-  if (intent === 'ask_doctor') return showDoctors();
-  if (intent === 'ask_timings') return botSay('🕘 We are open ' + CLINIC.hours + '.', 900);
+  if (intent === 'ask_contact_info') return showContact(text);
+  if (intent === 'out_of_scope') return abstainOOS(text);
+  if (intent === 'ask_fees') return answerFees(entities);
+  if (intent === 'ask_doctor') return showDoctors(doctorNote(text, entities));
+  if (intent === 'ask_timings') return botSay('🕘 We are open ' + CLINIC.hours + '.' + (pendingCues && pendingCues.location ? ' We are at Sunrise Clinic, 2nd Floor, Shivalik Plaza, CG Road, Ahmedabad.' : ''), 900);
   if (intent === 'ask_location') return showLocation();
   if (intent === 'handoff') return handoff('user request');
   if (intent === 'thanks') { await botSay('You\'re welcome! Anything else I can help with?', 800); mainChips(); return; }
   if (intent === 'greet') {
-    await botSay('Hello! 👋 I\'m the Sunrise Clinic assistant. I can book appointments, share timings and fees, or connect you to our front desk.', 900);
+    await botSay('Hello! 👋 I\'m the Sunrise Clinic assistant. I can book appointments, share timings and fees, or connect you to our front desk.' + (pendingCues && pendingCues.timings ? ' Hours: Mon–Sat: 9 AM–1 PM and 4 PM–8 PM · Sun: 10 AM–12 PM.' : ''), 900);
     mainChips(); return;
   }
   /* fallback: one clarification, then human */
@@ -1292,7 +1499,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const TRY_PROMPTS = [
   'Book an appointment', 'I want to see the dentist', 'What are your fees?',
   'Who is Dr Kavya?', 'What time do you open?', 'Where is the clinic?',
-  'My booking', 'What is my booking?', 'Reschedule my appointment',
+  'My booking', 'What is my booking?', 'What is the clinic phone number?', 'Reschedule my appointment',
   'Move my appointment to tomorrow', 'Cancel my appointment',
   'I have chest pain', 'Talk to a human', 'Is Dr Meera available today?', 'asdkfjhasd'
 ];
@@ -1310,103 +1517,5 @@ TRY_PROMPTS.forEach(p => {
   mainChips();
 })();
 </script>
-
-<script>
-/* Round 7 3D skin FX: lightweight canvas particles + pointer tilt + scroll parallax.
-   Additive only. Disabled under prefers-reduced-motion; particles pause when hidden. */
-(function () {
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fine = window.matchMedia('(pointer: fine)').matches;
-  var cv = document.getElementById('fx');
-  if (!cv) return;
-  if (reduce) { cv.remove(); return; }
-
-  /* ---- particle / glow field (2D canvas, deferred, cheap) ---- */
-  var ctx = cv.getContext('2d'), W = 0, H = 0, parts = [], raf = null;
-  var COLORS = ['37,211,102', '0,168,132', '83,189,235', '34,197,94'];
-  function size() {
-    var d = Math.min(window.devicePixelRatio || 1, 1.5);
-    cv.width = Math.floor(innerWidth * d); cv.height = Math.floor(innerHeight * d);
-    ctx.setTransform(d, 0, 0, d, 0, 0);
-    W = innerWidth; H = innerHeight;
-    var n = Math.min(70, Math.max(24, Math.floor(W * H / 26000)));
-    parts = [];
-    for (var i = 0; i < n; i++) parts.push({
-      x: Math.random() * W, y: Math.random() * H,
-      r: 0.8 + Math.random() * 2.2, vy: -(0.08 + Math.random() * 0.25),
-      vx: (Math.random() - 0.5) * 0.12, a: 0.12 + Math.random() * 0.35,
-      c: COLORS[i % COLORS.length], tw: Math.random() * Math.PI * 2
-    });
-  }
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    for (var i = 0; i < parts.length; i++) {
-      var p = parts[i];
-      p.y += p.vy; p.x += p.vx; p.tw += 0.02;
-      if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
-      if (p.x < -6) p.x = W + 6; if (p.x > W + 6) p.x = -6;
-      var alpha = p.a * (0.7 + 0.3 * Math.sin(p.tw));
-      ctx.beginPath();
-      ctx.fillStyle = 'rgba(' + p.c + ',' + alpha.toFixed(3) + ')';
-      ctx.shadowColor = 'rgba(' + p.c + ',0.8)'; ctx.shadowBlur = 8;
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.shadowBlur = 0;
-    raf = requestAnimationFrame(draw);
-  }
-  function start() { if (raf == null && !document.hidden) { size(); draw(); } }
-  function stop() { if (raf != null) { cancelAnimationFrame(raf); raf = null; } }
-  /* lazy start: after first paint; pauses when hidden or off-screen */
-  var started = false;
-  function init() {
-    if (started) return; started = true;
-    start();
-    addEventListener('resize', function () { stop(); size(); draw(); }, { passive: true });
-    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { if (en[0].isIntersecting) start(); else stop(); }).observe(cv);
-    }
-  }
-  if ('requestIdleCallback' in window) requestIdleCallback(init, { timeout: 1500 });
-  else if ('requestAnimationFrame' in window) requestAnimationFrame(function () { setTimeout(init, 200); });
-  else setTimeout(init, 300);
-
-  /* ---- 3D pointer tilt (desktop pointer only) — Action 4: ±3°, matched to the monolith ---- */
-  var tiltEl = document.querySelector('.phone');
-  if (fine && tiltEl) {
-    var host = tiltEl.closest('.stage') || tiltEl.parentElement;
-    host.addEventListener('mousemove', function (e) {
-      var r = tiltEl.getBoundingClientRect();
-      var x = (e.clientX - (r.left + r.width / 2)) / r.width;
-      var y = (e.clientY - (r.top + r.height / 2)) / r.height;
-      tiltEl.style.setProperty('--ry', (x * 3).toFixed(2) + 'deg');
-      tiltEl.style.setProperty('--rx', (-y * 3).toFixed(2) + 'deg');
-    });
-    host.addEventListener('mouseleave', function () {
-      tiltEl.style.setProperty('--ry', '0deg');
-      tiltEl.style.setProperty('--rx', '0deg');
-    });
-  }
-
-  /* ---- scroll parallax (subtle, rAF-throttled) ---- */
-  var px = Array.prototype.slice.call(document.querySelectorAll('.panel, .proves'));
-  var ticking = false;
-  function onScroll() {
-    if (ticking) return; ticking = true;
-    requestAnimationFrame(function () {
-      var vh = innerHeight;
-      px.forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.bottom < -100 || r.top > vh + 100) return;
-        var off = (r.top + r.height / 2 - vh / 2) * -0.015;
-        el.style.transform = 'translateY(' + off.toFixed(1) + 'px)';
-      });
-      ticking = false;
-    });
-  }
-  if (px.length) { addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
-})();
-</script>
-
 </body>
 </html>
