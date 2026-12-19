@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front-Desk Twin — 24/7 Concierge · Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#07130d;color:#eef2ff;min-height:100vh;padding:18px}
+.wrap{max-width:980px;margin:0 auto}
+.badge{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#34d399;color:#052e16;padding:5px 10px;border-radius:99px;font-weight:800}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:14px 0 8px;background:linear-gradient(90deg,#34d399,#a3e635,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#9aa7c7;max-width:640px;line-height:1.55;font-size:15px}
+.demo-tag{font-size:12px;color:#34d399;border:1px dashed #34d39955;border-radius:8px;padding:6px 10px;display:inline-block;margin-top:10px}
+.grid{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:18px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:#0d1f16;border:1px solid #ffffff14;border-radius:18px;padding:16px}
+.card h2{font-size:15px;margin-bottom:10px}
+.phone{background:#0b1520;border:1px solid #ffffff1e;border-radius:24px;padding:14px;max-width:460px;margin:0 auto}
+.phone-head{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 12px;border-bottom:1px solid #ffffff12;margin-bottom:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#34d399,#38bdf8);display:flex;align-items:center;justify-content:center;font-size:18px}
+.chat{height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px}
+.msg{max-width:82%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.5;animation:pop .3s}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.bot{background:#1a2b22;border-bottom-left-radius:4px;align-self:flex-start}
+.msg.user{background:#059669;color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.msg .time{font-size:10px;opacity:.6;display:block;margin-top:4px}
+.typing{color:#9aa7c7;font-size:12px;padding:2px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{background:#132a1e;border:1px solid #34d39955;color:#a7f3d0;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:600}
+.input-row{display:flex;gap:8px;margin-top:12px}
+.input-row input{flex:1;min-width:0;background:#0d1f16;border:1px solid #ffffff22;color:#fff;border-radius:12px;padding:11px 12px;font-size:14px}
+.input-row button{background:#059669;color:#fff;padding:11px 16px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#0d1f16;border:1px solid #ffffff14;border-radius:14px;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block;color:#34d399}.stat span{font-size:11px;color:#9aa7c7}
+.kbd{font-size:13px;line-height:1.8;color:#c3cee6}
+.kbd b{color:#fff}
+.scenario{padding:10px 12px;border-radius:10px;background:#0b1520;margin-bottom:8px;font-size:13px;cursor:pointer;border:1px solid transparent}
+.scenario:hover{border-color:#34d39966}
+.scenario b{color:#34d399}
+.note{font-size:12px;color:#8b98b8;line-height:1.6;margin-top:14px}
+.booked-card{background:#052e16;border:1px solid #34d39966;border-radius:12px;padding:12px;font-size:13px;line-height:1.7}
+</style></head>
+<body><div class="wrap">
+<span class="badge">Invention 03 · Lane 6</span>
+<h1>Front-Desk Twin — the concierge that never sleeps</h1>
+<p class="sub">Half of all enquiries arrive after hours, while the front desk is closed. The Twin answers instantly, quotes honestly, books the slot, and hands tricky cases to a human — with a full transcript, not a missed call.</p>
+<span class="demo-tag">● DEMO — simulated chat. No real messages are sent, no real business is connected.</span>
+
+<div class="stat-row">
+<div class="stat"><b id="stAnswered">0</b><span>Questions answered</span></div>
+<div class="stat"><b id="stBooked">0</b><span>Bookings made</span></div>
+<div class="stat"><b id="stEsc">0</b><span>Escalated to human</span></div>
+</div>
+
+<div class="grid">
+<div class="card"><h2>💬 Try it — tap a question or type your own</h2>
+<div class="phone">
+<div class="phone-head"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">🦷</div><div><b style="font-size:14px">SmileCare Clinic — Assistant</b><br><span style="font-size:11px;color:#34d399">● Online · replies instantly · demo</span></div></div><span style="font-size:11px;color:#9aa7c7">Demo clinic</span></div>
+<div class="chat" id="chat"></div>
+<div class="typing" id="typing"></div>
+<div class="chips">
+<button onclick="ask('What are your prices?')">What are your prices?</button>
+<button onclick="ask('Are you open on Sunday?')">Open on Sunday?</button>
+<button onclick="ask('I want to book a cleaning')">Book a cleaning</button>
+<button onclick="ask('Do you do braces?')">Do you do braces?</button>
+<button onclick="ask('I have severe tooth pain')">Tooth pain — urgent</button>
+</div>
+<div class="input-row"><input id="inp" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendTyped()"><button onclick="sendTyped()">Send</button></div>
+</div></div>
+
+<div>
+<div class="card" style="margin-bottom:14px"><h2>🎬 Guided scenarios</h2>
+<div class="scenario" onclick="runScenario('price')"><b>1 · Price shopper → booked</b><br>Asks price, compares, books the 11:00 slot.</div>
+<div class="scenario" onclick="runScenario('afterhours')"><b>2 · 11:47 pm enquiry</b><br>Arrives after close — answered, booked for tomorrow.</div>
+<div class="scenario" onclick="runScenario('pain')"><b>3 · Urgent pain → human</b><br>Twin recognises urgency, escalates, doesn't diagnose.</div>
+<div class="scenario" onclick="runScenario('objection')"><b>4 · “Too expensive”</b><br>Handles the objection honestly, offers the smaller first step.</div>
+</div>
+<div class="card"><h2>⚙️ What the Twin knows (demo)</h2><div class="kbd">
+<b>Services &amp; prices:</b> Cleaning ₹800 · Check-up ₹500 · Filling ₹1,500 · Braces consult ₹1,000<br>
+<b>Hours:</b> Mon–Sat 9:00–18:00 · Sun closed<br>
+<b>Rules:</b> never diagnoses · never discounts below list · urgent pain → human immediately · every chat logged
+</div></div>
+</div>
+</div>
+<p class="note"><b>What it proves:</b> a business can answer, quote and book at 11:47 pm without hiring night staff — and the human only touches the cases that truly need a human. <b>Honest limits:</b> keyword-based demo logic, not a real language model; prices/hours are fictional demo data for “SmileCare Clinic”. A live Twin needs the real price list, real calendar, real consent wording, and a human on call for escalations.</p>
+</div>
+<script>
+let answered=0,booked=0,esc=0,bookingStep=0,bookingService='';
+const chat=document.getElementById('chat');
+function timeNow(){const d=new Date();return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}
+function addMsg(who,text){
+ const d=document.createElement('div');d.className='msg '+who;
+ d.innerHTML=text+`<span class="time">${who==='bot'?'Assistant':'You'} · ${timeNow()}</span>`;
+ chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+}
+function botReply(text,delay){
+ document.getElementById('typing').textContent='Assistant is typing…';
+ setTimeout(()=>{document.getElementById('typing').textContent='';addMsg('bot',text);answered++;document.getElementById('stAnswered').textContent=answered;},delay||700);
+}
+function updateStats(){document.getElementById('stBooked').textContent=booked;document.getElementById('stEsc').textContent=esc;}
+function greet(){addMsg('bot',"Hi! Welcome to SmileCare Clinic 👋 I'm the clinic assistant — I can share prices, check timings, or book you in. What would you like? <br><span style='font-size:11px;color:#9aa7c7'>(Demo — no real booking is made.)</span>");}
+function respond(q){
+ const s=q.toLowerCase();
+ if(bookingStep===1){ // awaiting time choice
+   bookingStep=0;
+   booked++;updateStats();
+   addMsg('bot',`<div class="booked-card">✅ <b>Booked (demo)</b><br>Service: ${bookingService}<br>Time: ${q}<br>Clinic: SmileCare — Mon–Sat<br>We'll send a confirmation reminder. Reply CANCEL anytime to free the slot.</div>`);
+   botReply("Anything else I can help with — prices, directions, or another booking?",900); return;
+ }
+ if(/pain|hurt|bleed|swell|emergency|urgent|severe/.test(s)){esc++;updateStats();botReply("I'm sorry you're in pain — that needs a human, fast. I've flagged this as <b>urgent</b> for the clinic team and they'll call you first thing. If the pain is severe or there's swelling/bleeding, please visit urgent care now. Can I take your name and number for the callback?");return;}
+ if(/price|cost|charge|fee|how much/.test(s)){botReply("Here's our demo price list:<br>• Check-up — ₹500<br>• Cleaning — ₹800<br>• Filling — ₹1,500<br>• Braces consultation — ₹1,000<br>Want me to book any of these? Just say e.g. “Book a cleaning”.");return;}
+ if(/sunday|open|timing|hours|close/.test(s)){botReply("We're open <b>Mon–Sat, 9:00–18:00</b> and closed on Sundays. Right now (demo) the next open slots are today 11:00, 14:30 and 16:00. Shall I hold one for you?");return;}
+ if(/book|cleaning|check|appointment|slot/.test(s)){
+   bookingService=/cleaning/.test(s)?'Cleaning':/check/.test(s)?'Check-up':'Check-up';
+   bookingStep=1;
+   botReply(`Great — <b>${bookingService}</b> it is. Which time suits you?<br>• Today 11:00<br>• Today 14:30<br>• Tomorrow 10:00<br>Just reply with a time.`);return;
+ }
+ if(/brace|aligner|orthodont/.test(s)){botReply("Yes — braces consultations are ₹1,000, and the dentist will map out options and a plan in that visit. Would you like me to book a braces consult?");return;}
+ if(/expensive|costly|discount|offer|cheap/.test(s)){botReply("Totally fair to ask. Our listed prices are fixed — no hidden charges — and many patients start with just the ₹500 check-up, then decide on treatment with a clear written plan. Shall I book the check-up?");return;}
+ if(/hi|hello|hey/.test(s)){botReply("Hello! 👋 I can share prices, timings, or book an appointment. What do you need?");return;}
+ if(/thank/.test(s)){botReply("You're welcome! Anything else — or shall I book you in?");return;}
+ botReply("I can help with prices, opening hours, or booking an appointment — try one of the buttons above, or ask e.g. “What are your prices?”");
+}
+function ask(q){addMsg('user',q);respond(q);}
+function sendTyped(){const i=document.getElementById('inp');const v=i.value.trim();if(!v)return;i.value='';ask(v);}
+function runScenario(kind){
+ chat.innerHTML='';bookingStep=0;
+ const seq={
+  price:[['user','What are your prices?'],['bot',"Here's our demo price list:<br>• Check-up ₹500 · Cleaning ₹800 · Filling ₹1,500"],['user','Book a cleaning at 11:00'],['bot',"<div class='booked-card'>✅ <b>Booked (demo)</b><br>Cleaning · Today 11:00 · SmileCare Clinic</div>"]],
+  afterhours:[['bot',"<i>11:47 pm — clinic closed, Twin still online.</i>"],['user','Hi, are you open tomorrow?'],['bot',"Yes — tomorrow 9:00–18:00. Next slots: 10:00, 11:30, 15:00."],['user','Book 10:00 please'],['bot',"<div class='booked-card'>✅ <b>Booked (demo)</b><br>Check-up · Tomorrow 10:00</div>"]],
+  pain:[['user','I have severe tooth pain since last night'],['bot',"I'm sorry — flagged as <b>urgent</b> for the clinic team. They'll call first thing. If there's swelling or bleeding, please seek urgent care now."]],
+  objection:[['user','Cleaning is too expensive'],['bot',"Fair point — prices are fixed with no hidden charges. Many patients start with the ₹500 check-up and decide after a written plan. Shall I book the check-up?"],['user','Okay, book the check-up'],['bot',"<div class='booked-card'>✅ <b>Booked (demo)</b><br>Check-up · Today 14:30</div>"]]
+ }[kind];
+ let t=300;
+ seq.forEach(([who,txt])=>{setTimeout(()=>{addMsg(who,txt);if(who==='bot'){answered++;document.getElementById('stAnswered').textContent=answered;}if(txt.includes('Booked')){booked++;updateStats();}if(txt.includes('urgent')){esc++;updateStats();}},t);t+=900;});
+}
+greet();
+</script></body></html>

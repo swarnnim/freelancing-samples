@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaser Clock — Speed-to-Lead · Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0a0f1e;color:#eef2ff;min-height:100vh;padding:18px}
+.wrap{max-width:980px;margin:0 auto}
+.badge{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#38bdf8;color:#082f49;padding:5px 10px;border-radius:99px;font-weight:800}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:14px 0 8px;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#9aa7c7;max-width:640px;line-height:1.55;font-size:15px}
+.demo-tag{font-size:12px;color:#38bdf8;border:1px dashed #38bdf855;border-radius:8px;padding:6px 10px;display:inline-block;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.stat{background:#111a30;border:1px solid #ffffff14;border-radius:16px;padding:14px}
+.stat b{font-size:26px;display:block}.stat span{font-size:12px;color:#9aa7c7}
+.stat.good b{color:#34d399}.stat.bad b{color:#f87171}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+.card{background:#111a30;border:1px solid #ffffff14;border-radius:18px;padding:18px;margin-bottom:14px}
+.card h2{font-size:15px;margin-bottom:6px}.card p{font-size:13px;color:#9aa7c7;line-height:1.55}
+input[type=range]{width:100%;accent-color:#38bdf8;margin:14px 0 6px}
+.marks{display:flex;justify-content:space-between;font-size:11px;color:#8b98b8;flex-wrap:wrap;gap:4px}
+.big{font-size:44px;font-weight:900;text-align:center;margin:6px 0}
+.big small{font-size:14px;color:#9aa7c7;font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:16px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bar-col i{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#38bdf8,#6366f1);transition:height .5s}
+.bar-col.sel i{background:linear-gradient(180deg,#f472b6,#f59e0b)}
+.bar-col span{font-size:11px;color:#9aa7c7;text-align:center}
+.bar-col b{font-size:12px}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px;background:linear-gradient(90deg,#38bdf8,#818cf8);color:#082f49}
+.ghost{background:#1a2540;color:#eef2ff;border:1px solid #ffffff22}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.lead{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:#0d1526;margin-bottom:8px;font-size:13px;align-items:center;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.pill.hot{background:#065f46;color:#a7f3d0}.pill.cold{background:#7f1d1d;color:#fecaca}.pill.warm{background:#78350f;color:#fde68a}
+.timeline{font-size:13px;line-height:2;color:#c3cee6}
+.timeline b{color:#fff}.timeline .done{color:#34d399}.timeline .miss{color:#f87171}
+.note{font-size:12px;color:#8b98b8;line-height:1.6}
+</style></head>
+<body><div class="wrap">
+<span class="badge">Invention 02 · Lane 6</span>
+<h1>Chaser Clock — speed-to-lead, made visible</h1>
+<p class="sub">An enquiry is hottest in the first 5 minutes — then it cools, shops around, and books with whoever replied first. Chaser Clock shows the decay live, and what an always-on follow-up agent recovers.</p>
+<span class="demo-tag">● DEMO DATA — illustrative decay curve and fictional enquiries. Not measured client results.</span>
+
+<div class="stats">
+<div class="stat"><span>Enquiries this week (demo)</span><b>20</b></div>
+<div class="stat good"><span>Booked with agent</span><b id="sAgent">—</b></div>
+<div class="stat bad"><span>Booked without agent</span><b id="sHuman">—</b></div>
+<div class="stat"><span>Extra bookings</span><b id="sExtra" style="color:#38bdf8">—</b></div>
+</div>
+
+<div class="card">
+<h2>⏱ Drag the reply time — watch the booking chance fall</h2>
+<div class="big"><span id="replyLabel">5 min</span> <small>to first reply</small></div>
+<div class="big" style="font-size:30px;color:#38bdf8"><span id="chance">78%</span> <small style="font-size:13px">chance this enquiry still books</small></div>
+<input type="range" id="slider" min="0" max="6" value="0" step="1" oninput="updateSlider()">
+<div class="marks"><span>5 min</span><span>30 min</span><span>1 hr</span><span>3 hrs</span><span>6 hrs</span><span>Next morning</span><span>24 hrs</span></div>
+<div class="chart" id="chart"></div>
+</div>
+
+<div class="controls">
+<button onclick="simulate()">▶ Simulate 20 enquiries</button>
+<button class="ghost" onclick="resetSim()">Reset</button>
+</div>
+
+<div class="grid">
+<div class="card"><h2>📨 The 20 enquiries — who got chased, who went cold</h2><div id="leads"></div></div>
+<div class="card"><h2>🤖 What the agent does while you work</h2>
+<div class="timeline" id="timeline">
+<div><b>0:00</b> — Enquiry arrives (WhatsApp / form)</div>
+<div><b>0:02</b> — <span class="done">✓ Instant acknowledgement + 2 questions</span></div>
+<div><b>0:05</b> — <span class="done">✓ Price range + 3 open slots offered</span></div>
+<div><b>1 hr</b> — No reply? <span class="done">✓ Gentle nudge + one helpful tip</span></div>
+<div><b>Next morning</b> — <span class="done">✓ Final nudge, then stops — never spammy</span></div>
+<div><b>Human team</b> — <span class="miss">✕ Sees it hours later, if at all</span></div>
+</div>
+<p class="note" style="margin-top:12px"><b>What it proves:</b> reply speed is a revenue lever, not a politeness point — the same 20 enquiries book very differently at 5 minutes vs next morning. <b>Honest limit:</b> the decay curve is illustrative, not a measured benchmark; live results depend on the business's real reply times, price and offer. The demo simulates; it does not message anyone.</p>
+</div>
+</div>
+</div>
+<script>
+const points=[{t:"5 min",c:78},{t:"30 min",c:64},{t:"1 hr",c:52},{t:"3 hrs",c:38},{t:"6 hrs",c:27},{t:"Next morning",c:16},{t:"24 hrs",c:9}];
+const names=["Aarav","Meera","Rohan","Priya","Kabir","Anaya","Vikram","Sana","Ishaan","Diya","Neha","Arjun","Tara","Yash","Riya","Dev","Sara","Om","Ira","Zaid"];
+function updateSlider(){
+ const i=+document.getElementById('slider').value;
+ document.getElementById('replyLabel').textContent=points[i].t;
+ document.getElementById('chance').textContent=points[i].c+'%';
+ renderChart(i);
+}
+function renderChart(sel){
+ document.getElementById('chart').innerHTML=points.map((p,i)=>`<div class="bar-col ${i===sel?'sel':''}"><b>${p.c}%</b><i style="height:${p.c*1.4}px"></i><span>${p.t}</span></div>`).join('');
+}
+function bookedChance(mins){ // illustrative decay
+ if(mins<=5) return .78; if(mins<=30) return .64; if(mins<=60) return .52;
+ if(mins<=180) return .38; if(mins<=360) return .27; if(mins<=720) return .16; return .09;
+}
+// Deterministic pseudo-random so the demo is repeatable
+function rand(seed){ let x=Math.sin(seed*127.1)*10000; return x-Math.floor(x); }
+function simulate(){
+ let agent=0,human=0; const rows=[];
+ for(let i=0;i<20;i++){
+   const aBooked=rand(i+1)<bookedChance(5);
+   const humanMins=[240,480,900,1440][i%4];
+   const hBooked=rand(i+101)<bookedChance(humanMins);
+   if(aBooked)agent++; if(hBooked)human++;
+   const cls=aBooked?'hot':(hBooked?'warm':'cold');
+   const label=aBooked?'✓ BOOKED — agent replied in 5 min':(hBooked?'✓ Booked — but only after a long wait':'✕ Went cold — replied next day');
+   rows.push(`<div class="lead"><span><b>${names[i]}</b> · asked about pricing</span><span class="pill ${cls}">${label}</span></div>`);
+ }
+ document.getElementById('leads').innerHTML=rows.join('');
+ document.getElementById('sAgent').textContent=agent+' / 20';
+ document.getElementById('sHuman').textContent=human+' / 20';
+ document.getElementById('sExtra').textContent='+'+(agent-human)+' bookings';
+}
+function resetSim(){
+ document.getElementById('leads').innerHTML='<div style="color:#9aa7c7;font-size:13px">Press “Simulate 20 enquiries” to run the comparison.</div>';
+ document.getElementById('sAgent').textContent='—';document.getElementById('sHuman').textContent='—';document.getElementById('sExtra').textContent='—';
+}
+updateSlider(); resetSim();
+</script></body></html>

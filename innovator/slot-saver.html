@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlotSaver — No-Show Shield · Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b16;color:#eef2ff;min-height:100vh;padding:18px}
+.wrap{max-width:980px;margin:0 auto}
+.badge{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#f59e0b;color:#111;padding:5px 10px;border-radius:99px;font-weight:800}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:14px 0 8px;background:linear-gradient(90deg,#fbbf24,#34d399,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#9aa7c7;max-width:640px;line-height:1.55;font-size:15px}
+.demo-tag{font-size:12px;color:#fbbf24;border:1px dashed #f59e0b55;border-radius:8px;padding:6px 10px;display:inline-block;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.stat{background:#0e1628;border:1px solid #ffffff14;border-radius:16px;padding:14px}
+.stat b{font-size:26px;display:block}.stat span{font-size:12px;color:#9aa7c7}
+.stat.good b{color:#34d399}.stat.bad b{color:#f87171}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 18px}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:14px}
+.primary{background:linear-gradient(90deg,#f59e0b,#f97316);color:#111}
+.ghost{background:#1a2540;color:#eef2ff;border:1px solid #ffffff22}
+.toggle{display:flex;align-items:center;gap:8px;background:#0e1628;border:1px solid #ffffff14;border-radius:12px;padding:10px 14px;font-size:13px}
+.toggle input{accent-color:#34d399;width:18px;height:18px}
+.grid{display:grid;grid-template-columns:1.4fr .8fr;gap:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+.card{background:#0e1628;border:1px solid #ffffff14;border-radius:18px;padding:16px}
+.card h2{font-size:15px;margin-bottom:12px}
+.slot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;margin-bottom:8px;background:#131e36;border:1px solid transparent;transition:.3s;font-size:14px}
+.slot.booked{border-color:#34d39944}.slot.empty{border-color:#f8717166;background:#1a1220}
+.slot.filled{border-color:#f59e0b88;background:#221a08;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:#065f46;color:#a7f3d0}.pill.risk{background:#7c2d12;color:#fed7aa}.pill.lost{background:#7f1d1d;color:#fecaca}.pill.saved{background:#78350f;color:#fde68a}
+.slot button{padding:7px 10px;font-size:12px;border-radius:8px;background:#f87171;color:#fff}
+.wait{padding:10px 12px;border-radius:10px;background:#131e36;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between}
+.wait b{color:#fbbf24}
+.log{font-size:13px;line-height:1.7;color:#c3cee6;max-height:220px;overflow:auto}
+.log div{border-bottom:1px dashed #ffffff12;padding:6px 0}
+.bar{height:10px;background:#1a2540;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#38bdf8);width:0%;transition:width .6s}
+.note{font-size:12px;color:#8b98b8;line-height:1.6;margin-top:14px}
+</style></head>
+<body><div class="wrap">
+<span class="badge">Invention 01 · Lane 6</span>
+<h1>SlotSaver — the No-Show Shield</h1>
+<p class="sub">Every cancelled appointment is an empty chair that still costs rent, staff and time. SlotSaver watches the diary, confirms patients the smart way, and the second a slot opens it offers it to the waitlist — before the hour is lost.</p>
+<span class="demo-tag">● DEMO DATA — fictional clinic, fictional patients, illustrative prices. No real patients, no real bookings.</span>
+
+<div class="stats">
+<div class="stat"><span>Slots today</span><b id="sTotal">12</b></div>
+<div class="stat good"><span>Revenue protected</span><b id="sSaved">₹0</b></div>
+<div class="stat bad"><span>Revenue lost</span><b id="sLost">₹0</b></div>
+<div class="stat"><span>Waitlist cleared</span><b id="sWait">0 / 5</b></div>
+</div>
+<div class="bar"><i id="fillBar"></i></div>
+<div style="font-size:12px;color:#9aa7c7">Diary fill: <b id="fillPct" style="color:#fff">0%</b> · Shield: <b id="shieldState" style="color:#34d399">ON</b></div>
+
+<div class="controls">
+<button class="primary" onclick="runDay()">▶ Run the day</button>
+<button class="ghost" onclick="resetDay()">Reset day</button>
+<label class="toggle"><input type="checkbox" id="shield" checked onchange="toggleShield()"> No-Show Shield ON</label>
+</div>
+
+<div class="grid">
+<div class="card"><h2>📅 Today's diary — click ✕ on any booked slot to cancel it</h2><div id="slots"></div></div>
+<div>
+<div class="card" style="margin-bottom:14px"><h2>⏳ Waitlist (wants a slot today)</h2><div id="waitlist"></div></div>
+<div class="card"><h2>🧾 Shield log</h2><div class="log" id="log"><div>Shield armed. Waiting for cancellations…</div></div></div>
+</div>
+</div>
+<p class="note"><b>What it proves:</b> empty slots are recoverable revenue, not bad luck — if someone is watching the diary every minute. A clinic that fills 2 cancelled slots a day at ₹800 protects ~₹38,000 a month. <b>Honest limit:</b> this demo simulates cancellations on a fixed script; a live version needs the clinic's real booking system, real confirmation replies, and consent to message patients.</p>
+</div>
+<script>
+const PRICE=800;
+const initialSlots=[
+ {t:"09:00",name:"Aarav M.",st:"booked"},{t:"09:30",name:"Meera S.",st:"booked"},
+ {t:"10:00",name:"Rohan K.",st:"booked",risk:true},{t:"10:30",name:"— empty —",st:"empty"},
+ {t:"11:00",name:"Priya N.",st:"booked"},{t:"11:30",name:"Kabir D.",st:"booked",risk:true},
+ {t:"12:00",name:"Anaya P.",st:"booked"},{t:"14:00",name:"Vikram T.",st:"booked"},
+ {t:"14:30",name:"— empty —",st:"empty"},{t:"15:00",name:"Sana F.",st:"booked",risk:true},
+ {t:"15:30",name:"Ishaan R.",st:"booked"},{t:"16:00",name:"Diya L.",st:"booked"}];
+const initialWait=["Neha G. — any time","Arjun B. — morning","Tara W. — afternoon","Yash C. — any time","Riya H. — after 2pm"];
+let slots,wait,saved,lost,filledCount,running=false;
+function resetDay(){
+ slots=JSON.parse(JSON.stringify(initialSlots)); wait=[...initialWait];
+ saved=0;lost=0;filledCount=0;running=false;
+ document.getElementById('log').innerHTML='<div>Shield armed. Waiting for cancellations…</div>';
+ render();
+}
+function render(){
+ const el=document.getElementById('slots'); el.innerHTML='';
+ slots.forEach((s,i)=>{
+  const d=document.createElement('div'); d.className='slot '+s.st;
+  const tag=s.st==='booked'? (s.risk?'<span class="pill risk">⚠ NO-SHOW RISK</span>':'<span class="pill ok">CONFIRMED</span>')
+   : s.st==='filled'?'<span class="pill saved">★ FILLED BY SHIELD</span>':'<span class="pill lost">EMPTY</span>';
+  d.innerHTML=`<span><b>${s.t}</b> · ${s.name}</span><span style="display:flex;gap:6px;align-items:center">${tag}${s.st==='booked'?`<button onclick="cancelSlot(${i})">✕ Cancel</button>`:''}</span>`;
+  el.appendChild(d);
+ });
+ document.getElementById('waitlist').innerHTML = wait.length? wait.map(w=>`<div class="wait"><span>${w}</span><b>waiting</b></div>`).join('') : '<div style="color:#34d399">✓ Waitlist fully cleared — nobody left waiting.</div>';
+ document.getElementById('sSaved').textContent='₹'+saved.toLocaleString('en-IN');
+ document.getElementById('sLost').textContent='₹'+lost.toLocaleString('en-IN');
+ document.getElementById('sWait').textContent=filledCount+' / 5';
+ const filled=slots.filter(s=>s.st==='booked'||s.st==='filled').length;
+ const pct=Math.round(filled/slots.length*100);
+ document.getElementById('fillBar').style.width=pct+'%';
+ document.getElementById('fillPct').textContent=pct+'%';
+}
+function logMsg(m){const l=document.getElementById('log');const d=document.createElement('div');d.textContent=m;l.prepend(d);}
+function toggleShield(){const on=document.getElementById('shield').checked;document.getElementById('shieldState').textContent=on?'ON':'OFF';document.getElementById('shieldState').style.color=on?'#34d399':'#f87171';logMsg(on?'🛡 Shield switched ON — waitlist auto-fill active.':'⚠ Shield OFF — cancellations will stay empty.');}
+function fillSlot(i,who){
+ if(!wait.length) return false;
+ const w=wait.shift(); slots[i]={t:slots[i].t,name:w.split(' — ')[0]+' (waitlist)',st:'filled'};
+ saved+=PRICE; filledCount++; logMsg(`★ ${slots[i].t} refilled in seconds by ${w.split(' — ')[0]} — ₹${PRICE} protected.`); return true;
+}
+function cancelSlot(i){
+ if(slots[i].st!=='booked')return;
+ const name=slots[i].name, t=slots[i].t;
+ if(document.getElementById('shield').checked){
+   slots[i]={t,name:'— empty —',st:'empty'};
+   if(fillSlot(i)) render(); else {lost+=PRICE;logMsg(`✕ ${t} ${name} cancelled — waitlist empty, slot lost (₹${PRICE}).`);render();}
+ } else {
+   slots[i]={t,name:'— empty —',st:'empty'}; lost+=PRICE;
+   logMsg(`✕ ${t} ${name} cancelled — shield OFF, slot stays empty (₹${PRICE} lost).`); render();
+ }
+}
+function runDay(){
+ if(running) return; running=true;
+ logMsg('▶ Day running — 3 patients will no-show / cancel…');
+ const targets=[2,5,9]; let k=0;
+ const step=()=>{ if(k>=targets.length){running=false;logMsg(`■ Day done. Protected ₹${saved.toLocaleString('en-IN')} · Lost ₹${lost.toLocaleString('en-IN')}.`);return;}
+  const i=targets[k++]; if(slots[i].st==='booked') cancelSlot(i); setTimeout(step,1100); };
+ setTimeout(step,700);
+}
+resetDay();
+</script></body></html>
