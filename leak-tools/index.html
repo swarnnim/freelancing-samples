@@ -34,7 +34,73 @@
   .note{font-size:13px;color:#8fa1b3;margin-top:20px}
   .foot{margin-top:28px;font-size:14px;color:#9fb0c0;border-top:1px solid #243040;padding-top:16px}
   .foot a{color:#4ade80}
+/* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
+body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 </style>
+
+<!-- ROUND7-3D-SKIN-START -->
+<style>
+/* Round 7 3D render skin — additive only. Pure CSS fallback: depth,
+   glass and lighting render with no JS at all; JS only adds pointer
+   parallax / tilt (fine pointers, no reduced-motion, mobile-safe). */
+:root{--r7-accent:#22c55e;--r7-accent-soft:rgba(34,197,94,.14)}
+body{position:relative}
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(34,197,94,.28), transparent 62%),
+    radial-gradient(760px 480px at 92% 4%, rgba(34,197,94,.18), transparent 60%),
+    radial-gradient(1000px 700px at 50% 115%, rgba(34,197,94,.28), transparent 65%)}
+.scene .orb{position:absolute;border-radius:50%;filter:blur(2px);
+  background:radial-gradient(circle at 32% 30%, #ffffffcc, #22c55e 42%, transparent 72%);
+  opacity:.5;box-shadow:0 0 60px 10px rgba(34,197,94,.28);will-change:transform}
+.scene .o1{width:150px;height:150px;top:9%;left:6%}
+.scene .o2{width:90px;height:90px;top:22%;right:9%;opacity:.38}
+.scene .o3{width:56px;height:56px;top:64%;left:82%;opacity:.32}
+.scene .beam{position:absolute;left:50%;top:-12%;width:120vw;height:42vh;
+  transform:translateX(-50%) rotate(-4deg);
+  background:linear-gradient(180deg,#ffffff14,transparent 80%);filter:blur(6px)}
+.wrap,main,header,footer,.banner,nav{position:relative;z-index:1}
+/* depth stage: gentle perspective so children can lift in 3D */
+.wrap,main{perspective:1200px}
+/* glass + layered depth on every card-like surface */
+.tool,.card,.result,.stat,.mini,.detail,.filters,form,.tray,table,details,
+.grid .card,article.card{
+  transform-style:preserve-3d;
+  background-image:linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset,
+    0 2px 6px rgba(0,0,0,.18),
+    0 18px 38px -18px rgba(0,0,0,.55),
+    0 34px 70px -34px rgba(34,197,94,.28);
+  transition:transform .35s cubic-bezier(.2,.7,.3,1.2),box-shadow .35s ease,border-color .25s ease}
+.tool:hover,.card:hover,.mini:hover,.stat:hover,article.card:hover{
+  transform:translateY(-6px) translateZ(14px) rotateX(1.5deg);
+  box-shadow:0 1px 0 rgba(255,255,255,.2) inset,
+    0 6px 14px rgba(0,0,0,.2),
+    0 26px 48px -16px rgba(0,0,0,.6),
+    0 44px 90px -30px rgba(34,197,94,.28)}
+h1,h2,h3{text-shadow:0 2px 0 rgba(0,0,0,.18),0 14px 34px rgba(0,0,0,.35)}
+.big{filter:drop-shadow(0 8px 22px rgba(34,197,94,.28))}
+button,.btn,.cta-mini,a.btn{transform:translateZ(0);
+  box-shadow:0 10px 24px -10px rgba(34,197,94,.28),0 2px 0 rgba(255,255,255,.25) inset;
+  transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+button:hover,.btn:hover,.cta-mini:hover,a.btn:hover{transform:translateY(-2px) translateZ(8px);filter:brightness(1.08)}
+button:active,.btn:active{transform:translateY(0) translateZ(2px)}
+/* scroll reveal (JS adds .r7-in; without JS everything stays visible) */
+.r7-reveal{opacity:0;transform:translateY(18px) translateZ(0);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r7-reveal.r7-in{opacity:1;transform:none}
+.r7-tilt{will-change:transform}
+@media (max-width:640px){
+  .scene .o1{width:96px;height:96px}.scene .o2{width:60px;height:60px}.scene .o3{display:none}
+  .tool:hover,.card:hover,.mini:hover,.stat:hover,article.card:hover{transform:translateY(-3px)}
+  h1{font-size:clamp(26px,7vw,34px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .r7-reveal{opacity:1;transform:none}
+}
+</style>
+<!-- ROUND7-3D-SKIN-END -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -56,6 +122,7 @@
 </script>
 </head>
 <body>
+<!-- ROUND7-3D-SCENE-START --><div class="scene" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><span class="beam"></span></div><!-- ROUND7-3D-SCENE-END -->
 <div class="wrap">
   <h1>How much is your business leaking every month?</h1>
   <p class="sub">Three free tools. Type in your own numbers, see your own lost revenue. No sign-up, no email required to see your result — the maths runs entirely in your browser.</p>
@@ -84,5 +151,57 @@
     See the work behind the tools: <a href="https://swarnnim.github.io/freelancing-samples">freelancing samples &amp; live demos</a>
   </div>
 </div>
+
+<!-- ROUND7-3D-JS-START -->
+<script>
+/* Round 7 deferred 3D effects — runs after paint, never blocks content.
+   No-JS / reduced-motion / touch: the CSS skin above still gives depth. */
+(function(){
+  function init(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fine = window.matchMedia('(pointer: fine)').matches;
+    /* scroll reveal */
+    var els = document.querySelectorAll('.tool,.card,.mini,.stat,.detail,.filters,form,.tray,h2');
+    if ('IntersectionObserver' in window && !reduce) {
+      var io = new IntersectionObserver(function(es){
+        es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('r7-in'); io.unobserve(e.target); } });
+      }, {threshold:.12});
+      els.forEach(function(el){ el.classList.add('r7-reveal'); io.observe(el); });
+    }
+    if (reduce || !fine) return; /* mobile / touch: static depth only */
+    /* pointer parallax on the light orbs */
+    var orbs = document.querySelectorAll('.scene .orb');
+    var raf = null, mx = 0, my = 0;
+    document.addEventListener('pointermove', function(e){
+      mx = (e.clientX / window.innerWidth - .5);
+      my = (e.clientY / window.innerHeight - .5);
+      if (raf) return;
+      raf = requestAnimationFrame(function(){
+        raf = null;
+        orbs.forEach(function(o, i){
+          var d = (i + 1) * 10;
+          o.style.transform = 'translate3d(' + (mx*d) + 'px,' + (my*d) + 'px,0)';
+        });
+      });
+    }, {passive:true});
+    /* subtle 3D tilt on cards (delegated, cheap, capped) */
+    document.addEventListener('pointerover', function(e){
+      var t = e.target.closest && e.target.closest('.tool,.card,.mini,.stat,article.card');
+      if (!t || t._r7) return; t._r7 = true; t.classList.add('r7-tilt');
+      t.addEventListener('pointermove', function(ev){
+        var r = t.getBoundingClientRect();
+        var rx = ((ev.clientY - r.top) / r.height - .5) * -5;
+        var ry = ((ev.clientX - r.left) / r.width - .5) * 5;
+        t.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateZ(10px)';
+      }, {passive:true});
+      t.addEventListener('pointerleave', function(){ t.style.transform = ''; }, {passive:true});
+    }, {passive:true});
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(init, {timeout: 1200});
+  else setTimeout(init, 300);
+})();
+</script>
+<!-- ROUND7-3D-JS-END -->
+
 </body>
 </html>

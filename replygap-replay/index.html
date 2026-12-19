@@ -8,21 +8,25 @@
 <style>
   :root{--bg:#0b1220;--card:#141d33;--card2:#0f172a;--ink:#eef2ff;--muted:#9aa7c2;--line:#24314f;--green:#25d366;--green-d:#128c7e;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;--violet:#a78bfa}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:24px 16px 80px}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 480px at 50% -10%,#1b2a52 0%,var(--bg) 55%);color:var(--ink);line-height:1.55;padding:24px 16px 80px;overflow-x:hidden}
+  #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  body>*{position:relative;z-index:1}
   .wrap{max-width:980px;margin:0 auto}
   .pill{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#052e16;background:var(--green);border-radius:999px;padding:4px 12px;margin-bottom:12px}
+  .badge3d{display:inline-block;margin-left:8px;font-size:.75rem;font-weight:700;color:#c4b5fd;border:1px solid #3b2d6b;border-radius:99px;padding:4px 10px;background:linear-gradient(180deg,rgba(167,139,250,.18),rgba(167,139,250,.05))}
   h1{font-size:2rem;line-height:1.2;margin-bottom:10px}
   h1 span{color:var(--green)}
   .sub{color:var(--muted);font-size:1.05rem;max-width:720px}
   .sub b{color:var(--ink)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01)),var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
   h2{font-size:1.25rem;margin-bottom:6px}
   h3{font-size:1rem;margin-bottom:8px}
   .fine{font-size:.88rem;color:var(--muted)}
   .fine a{color:var(--blue)}
   .seg{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-  .seg button{flex:1;min-width:140px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;font-size:1rem;cursor:pointer}
-  .seg button.on{border-color:var(--green);background:#052e16;color:#bbf7d0}
+  .seg button{flex:1;min-width:140px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;font-size:1rem;cursor:pointer;transition:transform .18s ease}
+  .seg button:hover{transform:translateY(-2px)}
+  .seg button.on{border-color:var(--green);background:#052e16;color:#bbf7d0;box-shadow:0 10px 22px rgba(0,0,0,.35)}
   .seg button small{display:block;font-weight:400;color:var(--muted);font-size:.82rem;margin-top:2px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:640px){.grid{grid-template-columns:1fr}}
@@ -34,20 +38,30 @@
   .val{color:var(--green);font-weight:700}
   .scen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:640px){.scen{grid-template-columns:1fr}}
-  .scen button{text-align:left;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font-size:.95rem}
-  .scen button.on{border-color:var(--violet);background:#1e1b3a}
+  .scen button{text-align:left;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font-size:.95rem;transition:transform .18s ease}
+  .scen button:hover{transform:translateY(-2px)}
+  .scen button.on{border-color:var(--violet);background:#1e1b3a;box-shadow:0 10px 22px rgba(0,0,0,.35)}
   .scen button b{display:block;margin-bottom:2px}
   .scen button span{color:var(--muted);font-size:.85rem}
-  .bigbtn{display:block;width:100%;padding:16px;border:0;border-radius:12px;background:var(--green);color:#052e16;font-weight:800;font-size:1.1rem;cursor:pointer}
+  .bigbtn{display:block;width:100%;padding:16px;border:0;border-radius:12px;background:var(--green);color:#052e16;font-weight:800;font-size:1.1rem;cursor:pointer;box-shadow:0 12px 26px rgba(37,211,102,.28)}
   .bigbtn:disabled{opacity:.55;cursor:wait}
   .ghostbtn{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
   .micro{font-size:.88rem;color:var(--muted);margin-top:10px}
-  /* phones */
-  .phones{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  /* --- Round 7 3D split-screen phone stage --- */
+  .stage3d{perspective:1400px;perspective-origin:50% 30%}
+  .stage3d .phones{margin-top:14px}
+  .phones{display:grid;grid-template-columns:1fr 1fr;gap:18px;transform-style:preserve-3d}
   @media(max-width:700px){.phones{grid-template-columns:1fr}}
-  .phone{background:#0b1410;border:1px solid var(--line);border-radius:18px;overflow:hidden}
-  .phone.today{border-color:#7f1d1d}
-  .phone.agent{border-color:#14532d}
+  .phone{background:#0b1410;border:1px solid var(--line);border-radius:20px;overflow:hidden;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .6s ease,box-shadow .6s ease,opacity .6s ease;box-shadow:0 28px 55px rgba(0,0,0,.55)}
+  .phone.today{border-color:#7f1d1d;transform:rotateY(9deg) rotateX(2deg) translateZ(-10px)}
+  .phone.agent{border-color:#14532d;transform:rotateY(-9deg) rotateX(2deg) translateZ(10px)}
+  .phone:hover{transform:rotateY(0) rotateX(0) translateZ(18px)}
+  /* replay verdict states: LOST tilts away + desaturates, SAVED glows green */
+  .phone.today.lost{transform:rotateY(24deg) rotateX(6deg) translateZ(-70px);filter:grayscale(.92) saturate(.35) brightness(.75);opacity:.72}
+  .phone.agent.saved{transform:rotateY(-4deg) rotateX(1deg) translateZ(30px);border-color:#22c55e;box-shadow:0 0 0 2px rgba(37,211,102,.55),0 0 48px rgba(37,211,102,.45),0 28px 55px rgba(0,0,0,.55)}
+  /* Round 7 (Gemini Action 4): guided camera focus (Nike By You pattern) — the camera pans to
+     whichever element the story just changed, and holds it with a violet ring. */
+  .cam-focus{outline:2px solid var(--violet)!important;outline-offset:3px;box-shadow:0 0 0 4px rgba(167,139,250,.35),0 0 44px rgba(167,139,250,.45)!important}
   .phead{padding:12px 14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
   .phone.today .phead{background:#450a0a}
   .phone.agent .phead{background:#052e16}
@@ -63,13 +77,13 @@
   .outcome{padding:12px 14px;font-weight:700;font-size:.95rem}
   .phone.today .outcome{background:#450a0a;color:#fca5a5}
   .phone.agent .outcome{background:#052e16;color:#86efac}
-  .ticker{text-align:center;padding:16px}
+  .ticker{text-align:center;padding:16px;background:linear-gradient(180deg,rgba(255,255,255,.05),transparent);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 34px rgba(0,0,0,.35);transform:translateZ(20px)}
   .ticker .num{font-size:2.6rem;font-weight:800;line-height:1}
   .ticker .num small{font-size:1rem;color:var(--muted)}
   .loss{color:var(--red)} .save{color:var(--green)}
   .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
   @media(max-width:640px){.nums{grid-template-columns:1fr}}
-  .nums .n{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .nums .n{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 10px 22px rgba(0,0,0,.28)}
   .nums .n b{display:block;font-size:1.35rem}
   .nums .n span{font-size:.85rem;color:var(--muted)}
   .formula{font-size:.88rem;color:var(--muted);background:var(--card2);border-radius:10px;padding:12px;margin-top:12px}
@@ -90,6 +104,11 @@
   .hidden{display:none}
   footer{margin-top:32px;color:var(--muted);font-size:.85rem;text-align:center}
   .est{border-left:3px solid var(--amber);padding:10px 12px;background:#221a05;border-radius:0 10px 10px 0;font-size:.88rem;color:#fde68a;margin-top:12px}
+  /* --- Round 7+8 merge: 360px overflow guard --- */
+  @media(max-width:520px){body{padding:20px 12px 64px}.card{padding:16px}.seg button{min-width:0}}
+  @media(prefers-reduced-motion:reduce){.phone,.seg button,.scen button{transition:none}.msg{animation:none}.phone.today.lost,.phone.agent.saved{transform:none}}
+  /* Round 7 (Gemini Action 5): 3% film grain over the obsidian — kills the flat void. */
+body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 </style>
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/replygap-replay/">
 <meta property="og:type" content="website">
@@ -130,9 +149,10 @@
 </script>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div class="wrap">
 
-<span class="pill">Free tool · 2 minutes · No signup</span>
+<span class="pill">Free tool · 2 minutes · No signup</span><span class="badge3d">3D RENDER · split-screen 3D phone stage</span>
 <h1>ReplyGap Replay<span> — watch one customer slip away, then watch an agent save the same one.</span></h1>
 <p class="sub">Your website can look perfect and still leak customers on WhatsApp — because the <b>first reply comes hours late, or never</b>. Pick your business, enter <b>your own numbers</b>, pick a real scenario, and press play. You will see the same customer, the same message, two different endings — and what each ending is worth in your money.</p>
 
@@ -202,6 +222,7 @@
     <button class="ghostbtn" id="resetBtn" type="button">Reset</button>
   </div>
   <p class="micro">About 2 minutes, no signup — your numbers stay in this browser, nothing is sent anywhere.</p>
+  <div class="stage3d">
   <div class="ticker">
     <div class="fine">Value at stake in this one conversation</div>
     <div class="num"><span id="ticker">₹0</span></div>
@@ -218,6 +239,7 @@
       <div class="chat" id="chatAgent"></div>
       <div class="outcome hidden" id="outAgent"></div>
     </div>
+  </div>
   </div>
 </div>
 
@@ -428,7 +450,7 @@ function clearTimers(){state.timers.forEach(clearTimeout);state.timers=[];state.
 function resetReplay(){
  clearTimers();
  $("chatToday").innerHTML="";$("chatAgent").innerHTML="";
- $("outToday").classList.add("hidden");$("outAgent").classList.add("hidden");
+ $("outToday").classList.add("hidden");$("outAgent").classList.add("hidden");document.querySelector(".phone.today").classList.remove("lost");document.querySelector(".phone.agent").classList.remove("saved");document.querySelectorAll('.cam-focus').forEach(function(el){el.classList.remove('cam-focus')});
  $("ticker").textContent=sym()+"0";$("tickerNote").textContent="Press play. The number ticks up as the customer waits.";
  $("resultCard").classList.add("hidden");
 }
@@ -439,9 +461,18 @@ function bubble(chat,who,text,time,late){
  var s=document.createElement("small");s.textContent=time;d.appendChild(s);
  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
 }
+/* Round 7 3D: guided camera focus (Nike By You pattern) — the camera pans to
+   whichever element the story just changed, and holds it with a violet ring. */
+var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function focusCam(el){
+ if(!el) return;
+ try { el.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'center'}); } catch (e) { el.scrollIntoView(); }
+ el.classList.add('cam-focus');
+ setTimeout(function(){ el.classList.remove('cam-focus'); }, 1500);
+}
 function play(){
  if(state.playing)return;
- resetReplay();state.playing=true;$("playBtn").disabled=true;$("playBtn").textContent="Playing…";
+ resetReplay();state.playing=true;$("playBtn").disabled=true;$("playBtn").textContent="Playing…";focusCam(document.querySelector('.ticker'));
  var s=SCEN[state.scen];var value=num("val");var step=0;var tick=0;
  var tickTimer=setInterval(function(){tick+=value/24;$("ticker").textContent=fmt(tick);$("tickerNote").textContent="Value at stake while the customer waits — one booking/order worth "+fmt(value)+"."},400);
  state.timers.push(tickTimer);
@@ -451,11 +482,13 @@ function play(){
   if(s.agent[i])all.push({chat:"agent",m:s.agent[i],at:900+i*1400+500});
  }
  all.sort(function(a,b){return a.at-b.at});
+ var agentFocused=false;
  all.forEach(function(item){
   state.timers.push(setTimeout(function(){
    var m=item.m;var chat=item.chat==="today"?$("chatToday"):$("chatAgent");
    var who=m[0]==="cust"?"cust":(m[0]==="sys"?"sys":"biz");
    bubble(chat,who,m[1],m[2],m[0]==="biz late");
+   if(item.chat==="agent"&&!agentFocused){agentFocused=true;focusCam(document.querySelector('.phone.agent'));}
   },item.at));
  });
  var end=900+max*1400+1200;
@@ -464,6 +497,12 @@ function play(){
   $("tickerNote").textContent="This one conversation was worth "+fmt(value)+". One a day is "+fmt(value*26)+" a month.";
   $("outToday").textContent=s.outToday;$("outToday").classList.remove("hidden");
   $("outAgent").textContent=s.outAgent;$("outAgent").classList.remove("hidden");
+  /* Round 7 3D verdict: LOST phone tilts away + desaturates, SAVED phone glows green */
+  document.querySelector(".phone.today").classList.add("lost");
+  document.querySelector(".phone.agent").classList.add("saved");
+  /* Guided camera: land on the SAVED phone at the verdict, then pan to your numbers. */
+  focusCam(document.querySelector('.phone.agent'));
+  state.timers.push(setTimeout(function(){ focusCam($("resultCard")); }, 1700));
   state.playing=false;$("playBtn").disabled=false;$("playBtn").textContent="↻ Replay it";
   compute();$("resultCard").classList.remove("hidden");
   if($("resultCard").scrollIntoView)$("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
@@ -507,6 +546,75 @@ function copyResult(){
 }
 
 renderScen();renderTpl();bind();compute();
+})();
+</script>
+<script>
+/* Round 7 3D FX: lightweight 2D particle field + stage pointer tilt. Additive only.
+   No bloom/DoF. DPR capped at 1.5. Particles ≤70. Lazy: starts after first
+   paint via requestIdleCallback. Pauses when the tab is hidden or the canvas
+   leaves the viewport. Static under prefers-reduced-motion. */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(pointer: fine)').matches;
+  var cv = document.getElementById('fx');
+  if (!cv) return;
+  if (reduce) { cv.remove(); return; }
+  var ctx = cv.getContext('2d'), W = 0, H = 0, parts = [], raf = null, started = false;
+  var COLORS = ['37,211,102', '167,139,250', '96,165,250', '251,191,36'];
+  function size() {
+    var d = Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.floor(innerWidth * d); cv.height = Math.floor(innerHeight * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    W = innerWidth; H = innerHeight;
+    var n = Math.min(70, Math.max(24, Math.floor(W * H / 26000)));
+    parts = [];
+    for (var i = 0; i < n; i++) parts.push({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 0.8 + Math.random() * 2.2, vy: -(0.08 + Math.random() * 0.25),
+      vx: (Math.random() - 0.5) * 0.12, a: 0.12 + Math.random() * 0.35,
+      c: COLORS[i % COLORS.length], tw: Math.random() * Math.PI * 2
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.y += p.vy; p.x += p.vx; p.tw += 0.02;
+      if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
+      if (p.x < -6) p.x = W + 6; if (p.x > W + 6) p.x = -6;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(' + p.c + ',' + (p.a * (0.7 + 0.3 * Math.sin(p.tw))).toFixed(3) + ')';
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    raf = requestAnimationFrame(draw);
+  }
+  function start() { if (raf == null && !document.hidden) { size(); draw(); } }
+  function stop() { if (raf != null) { cancelAnimationFrame(raf); raf = null; } }
+  function init() {
+    if (started) return; started = true;
+    start();
+    addEventListener('resize', function () { stop(); size(); draw(); }, { passive: true });
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { if (en[0].isIntersecting) start(); else stop(); }).observe(cv);
+    }
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(init, { timeout: 1500 });
+  else if ('requestAnimationFrame' in window) requestAnimationFrame(function () { setTimeout(init, 200); });
+  else setTimeout(init, 300);
+
+  /* stage pointer tilt — the LOST/SAVED phone states are applied by the replay */
+  var stage = document.querySelector('.stage3d');
+  if (fine && stage) {
+    stage.style.transition = 'transform .3s ease-out';
+    stage.addEventListener('mousemove', function (e) {
+      var r = stage.getBoundingClientRect();
+      var x = (e.clientX - (r.left + r.width / 2)) / r.width;
+      var y = (e.clientY - (r.top + r.height / 2)) / r.height;
+      stage.style.transform = 'rotateY(' + (x * 3).toFixed(2) + 'deg) rotateX(' + (-y * 2).toFixed(2) + 'deg)';
+    });
+    stage.addEventListener('mouseleave', function () { stage.style.transform = ''; });
+  }
 })();
 </script>
 </body>

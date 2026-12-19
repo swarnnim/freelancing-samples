@@ -35,7 +35,7 @@ header{background:#0b1826;padding:14px 16px;position:sticky;top:0;z-index:5;bord
 .brand{font-weight:800;font-size:20px;letter-spacing:.02em;color:#eaf2f8;text-decoration:none}
 .brand span{color:#c9a45c}
 .nav nav a{text-decoration:none;color:#dbe7f5;font-size:14px;margin-left:16px}
-.nav nav a.cta-mini{background:#25d366;color:#062b16;font-weight:800;border-radius:999px;padding:8px 14px}
+.nav nav a.cta-mini{background:linear-gradient(180deg,#2ee87a 0%,#25d366 45%,#1eb856 100%);color:#062b16;font-weight:800;border-radius:999px;padding:8px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 18px rgba(37,211,102,.25)}
 .banner{background:#c9a45c;color:#10233a;font-weight:700;text-align:center;padding:10px 14px;font-size:14px}
 .hero{padding:44px 0 30px}
 .hero h1{font-size:clamp(30px,6vw,52px);line-height:1.12;margin:0 0 12px}
@@ -71,13 +71,13 @@ h2{font-size:26px;margin:38px 0 6px}
 .detail h3{margin:0 0 4px;font-size:24px}
 .detail .close{float:right;background:none;border:1px solid #2b4a6b;color:#dbe7f5;border-radius:8px;padding:6px 10px;cursor:pointer}
 .detail .actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
-.btn{background:#25d366;color:#062b16;font-weight:800;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;font-size:15px;text-decoration:none;display:inline-block}
+.btn{background:linear-gradient(180deg,#2ee87a 0%,#25d366 45%,#1eb856 100%);color:#062b16;font-weight:800;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;font-size:15px;text-decoration:none;display:inline-block;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 24px rgba(37,211,102,.35),0 0 24px rgba(37,211,102,.18)}
 .btn.ghost{background:none;border:1px solid #2b4a6b;color:#dbe7f5}
 form{background:#14304f;border:1px solid #2b4a6b;border-radius:14px;padding:20px;margin-top:8px}
 form label{display:block;font-size:14px;margin:12px 0 4px}
 form input,form select,form textarea{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #2b4a6b;background:#0b1826;color:#eaf2f8;font-size:15px}
 .err{color:#ffb4b4;font-size:13px;margin-top:4px}
-button.cta{background:#25d366;color:#062b16;font-weight:800;border:0;border-radius:999px;padding:13px 24px;margin-top:16px;cursor:pointer;font-size:15px}
+button.cta{background:linear-gradient(180deg,#2ee87a 0%,#25d366 45%,#1eb856 100%);color:#062b16;font-weight:800;border:0;border-radius:999px;padding:13px 24px;margin-top:16px;cursor:pointer;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 24px rgba(37,211,102,.35),0 0 24px rgba(37,211,102,.18)}
 .cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
 .mini{background:#14304f;border:1px solid #2b4a6b;border-radius:14px;padding:16px}
 .mini h3{margin:0 0 6px;font-size:17px;color:#ffd98a}
@@ -93,7 +93,9 @@ footer{border-top:1px solid #24405c;margin-top:44px;padding:22px 0 40px;color:#a
 .cmp-table{width:100%;border-collapse:collapse;margin-top:12px}
 .cmp-table th,.cmp-table td{text-align:left;padding:10px 12px;border-bottom:1px solid #24405c;font-size:14px;vertical-align:top}
 .cmp-table th{color:#c9a45c}
-</style>
+/* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
+body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}@media (max-width:520px){.brand{font-size:18px}.nav nav a{margin-left:10px;font-size:13px}.nav nav a.cta-mini{padding:8px 12px}}</style>
 <script type="application/json" id="listings-data">
 [
  {"slug":"maple-villa","name":"Maple Villa","area":"Green Acres","price":18500000,"beds":4,"baths":3,"size_sqft":2450,"status":"available","hue":152,"blurb":"Corner plot, double-height living room, kitchen garden and a study that fits a real desk."},
@@ -104,8 +106,73 @@ footer{border-top:1px solid #24405c;margin-top:44px;padding:22px 0 40px;color:#a
  {"slug":"meridian-penthouse","name":"Meridian Penthouse","area":"Lakeview Enclave","price":32000000,"beds":4,"baths":4,"size_sqft":3900,"status":"available","hue":345,"blurb":"Top-floor penthouse with a wraparound terrace, private lift lobby and a kitchen for serious cooking."}
 ]
 </script>
+
+<!-- ROUND7-3D-SKIN-START -->
+<style>
+/* Round 7 3D render skin — additive only. Pure CSS fallback: depth,
+   glass and lighting render with no JS at all; JS only adds pointer
+   parallax / tilt (fine pointers, no reduced-motion, mobile-safe). */
+:root{--r7-accent:#c9a45c;--r7-accent-soft:rgba(201,164,92,.14)}
+body{position:relative}
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(201,164,92,.28), transparent 62%),
+    radial-gradient(760px 480px at 92% 4%, rgba(201,164,92,.18), transparent 60%),
+    radial-gradient(1000px 700px at 50% 115%, rgba(201,164,92,.28), transparent 65%)}
+.scene .orb{position:absolute;border-radius:50%;filter:blur(2px);
+  background:radial-gradient(circle at 32% 30%, #ffffffcc, #c9a45c 42%, transparent 72%);
+  opacity:.5;box-shadow:0 0 60px 10px rgba(201,164,92,.28);will-change:transform}
+.scene .o1{width:150px;height:150px;top:9%;left:6%}
+.scene .o2{width:90px;height:90px;top:22%;right:9%;opacity:.38}
+.scene .o3{width:56px;height:56px;top:64%;left:82%;opacity:.32}
+.scene .beam{position:absolute;left:50%;top:-12%;width:120vw;height:42vh;
+  transform:translateX(-50%) rotate(-4deg);
+  background:linear-gradient(180deg,#ffffff14,transparent 80%);filter:blur(6px)}
+.wrap,main,header,footer,.banner,nav{position:relative;z-index:1}
+/* depth stage: gentle perspective so children can lift in 3D */
+.wrap,main{perspective:1200px}
+/* glass + layered depth on every card-like surface */
+.tool,.card,.result,.stat,.mini,.detail,.filters,form,.tray,table,details,
+.grid .card,article.card{
+  transform-style:preserve-3d;
+  background-image:linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 1px 0 rgba(255,255,255,.14) inset,
+    0 2px 6px rgba(0,0,0,.18),
+    0 18px 38px -18px rgba(0,0,0,.55),
+    0 34px 70px -34px rgba(201,164,92,.28);
+  transition:transform .35s cubic-bezier(.2,.7,.3,1.2),box-shadow .35s ease,border-color .25s ease}
+.tool:hover,.card:hover,.mini:hover,.stat:hover,article.card:hover{
+  transform:translateY(-6px) translateZ(14px) rotateX(1.5deg);
+  box-shadow:0 1px 0 rgba(255,255,255,.2) inset,
+    0 6px 14px rgba(0,0,0,.2),
+    0 26px 48px -16px rgba(0,0,0,.6),
+    0 44px 90px -30px rgba(201,164,92,.28)}
+h1,h2,h3{text-shadow:0 2px 0 rgba(0,0,0,.18),0 14px 34px rgba(0,0,0,.35)}
+.big{filter:drop-shadow(0 8px 22px rgba(201,164,92,.28))}
+button,.btn,.cta-mini,a.btn{transform:translateZ(0);
+  box-shadow:0 10px 24px -10px rgba(201,164,92,.28),0 2px 0 rgba(255,255,255,.25) inset;
+  transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+button:hover,.btn:hover,.cta-mini:hover,a.btn:hover{transform:translateY(-2px) translateZ(8px);filter:brightness(1.08)}
+button:active,.btn:active{transform:translateY(0) translateZ(2px)}
+/* scroll reveal (JS adds .r7-in; without JS everything stays visible) */
+.r7-reveal{opacity:0;transform:translateY(18px) translateZ(0);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+.r7-reveal.r7-in{opacity:1;transform:none}
+.r7-tilt{will-change:transform}
+@media (max-width:640px){
+  .scene .o1{width:96px;height:96px}.scene .o2{width:60px;height:60px}.scene .o3{display:none}
+  .tool:hover,.card:hover,.mini:hover,.stat:hover,article.card:hover{transform:translateY(-3px)}
+  h1{font-size:clamp(26px,7vw,34px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .r7-reveal{opacity:1;transform:none}
+}
+</style>
+<!-- ROUND7-3D-SKIN-END -->
 </head>
 <body>
+<!-- ROUND7-3D-SCENE-START --><div class="scene" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><span class="beam"></span></div><!-- ROUND7-3D-SCENE-END -->
 <header>
   <div class="wrap nav">
     <a class="brand" href="#">Havenbrook <span>Homes</span></a>
@@ -213,17 +280,17 @@ footer{border-top:1px solid #24405c;margin-top:44px;padding:22px 0 40px;color:#a
   </div>
 
   <h2>What the client edits — and what stays yours</h2>
-  <table class="map">
+  <div class="tscroll"><table class="map">
     <tr><th>Client edits in Canopy</th><th>Stays with the developer</th></tr>
     <tr><td>Home prices, status, blurbs, photos</td><td>Layout, filters, sort, compare logic</td></tr>
     <tr><td>Hero headline and section text</td><td>Design system, colours, type scale</td></tr>
     <tr><td>New / removed listings (Collection entries)</td><td>Route patterns, form fields, integrations</td></tr>
     <tr><td>Seasonal offer copy (Cassette)</td><td>Code, hosting, domains, SSL</td></tr>
-  </table>
+  </table></div>
 
   <h2 id="blutui-map">How this maps to Blutui</h2>
   <p class="sub">Built by Swarnnim Agnihotri as a code-first demo for Graeme Blake, CEO of Blutui — to show platform fluency before the native Blutui account exists. Full porting notes: <a href="https://github.com/swarnnim/freelancing-samples/blob/main/blutui-demo/PORTING_MAP.md">PORTING_MAP.md</a>.</p>
-  <table class="map">
+  <div class="tscroll"><table class="map">
     <tr><th>What you see here</th><th>Blutui feature</th><th>Port step</th></tr>
     <tr><td>6 homes in one data file, rendered by a loop</td><td>Collections + route patterns</td><td>Each record becomes a “Homes” Collection entry; #/homes/{slug} becomes /homes/{slug}</td></tr>
     <tr><td>Filters, sort and compare on the same data</td><td>Collections (query / filter)</td><td>Filters become Collection queries; compare is a front-end view on the same records</td></tr>
@@ -231,7 +298,7 @@ footer{border-top:1px solid #24405c;margin-top:44px;padding:22px 0 40px;color:#a
     <tr><td>Enquiry form + confirmation</td><td>Forms + submissions manager</td><td>Same fields as a Blutui Form; submissions land in the dashboard, not email</td></tr>
     <tr><td>One codebase, one live site</td><td>Cassettes</td><td>Festive-offer or campaign variant runs as a second Cassette on the same data</td></tr>
     <tr><td>Plain HTML / CSS / JS, no framework</td><td>Canvas + Courier</td><td>Markup lifts into Canvas templates almost unchanged; sync with Courier, review, publish</td></tr>
-  </table>
+  </table></div>
   <p class="small muted" style="margin-top:12px">Port effort from PORTING_MAP (re-verify against the repo before relying on it): Collections ~20 min · Canopy ~20 min · Forms ~10 min · Cassettes ~10 min · Canvas + Courier ~10 min — total about 1.5–2 hours. Blutui published pricing: $29/month per published project; development projects are free until published (prices checked 8 Dec 2026).</p>
   <p><strong>What this demo does not claim:</strong> it is not hosted on Blutui, and no Canopy edit, Collection entry or Cassette has been created yet — those need the Blutui account. What it does prove: the front end is already built the way Blutui expects it — content as data, sections as blocks, pages as routes — so the native rebuild is mechanical, not a redesign.</p>
   <p><a class="btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20saw%20the%20Havenbrook%20demo%20%E2%80%94%20please%20send%20me%20a%20sample%20for%20my%20business">Get a demo like this for my business →</a></p>
@@ -297,7 +364,7 @@ function showCompare(){
   if(compare.length<2){box.innerHTML='<p class="muted">Pick two homes to compare — tick “Compare” on any two cards.</p>';return;}
   var hs=compare.map(function(s){return DATA.find(function(x){return x.slug===s;});});
   function row(label,fn){return '<tr><th>'+label+'</th>'+hs.map(function(h){return '<td>'+fn(h)+'</td>';}).join('')+'</tr>';}
-  box.innerHTML='<h3>Side by side</h3><table class="cmp-table"><tr><th></th>'+hs.map(function(h){return '<th>'+h.name+'</th>';}).join('')+'</tr>'
+  box.innerHTML='<h3>Side by side</h3><div class="tscroll"><table class="cmp-table"><tr><th></th>'+hs.map(function(h){return '<th>'+h.name+'</th>';}).join('')+'</tr>'
     +row('Price',function(h){return inr(h.price);})
     +row('Bedrooms',function(h){return h.beds+' BHK';})
     +row('Bathrooms',function(h){return h.baths;})
@@ -305,7 +372,7 @@ function showCompare(){
     +row('Neighbourhood',function(h){return h.area;})
     +row('Status',function(h){return h.status==='reserved'?'Reserved':'Available';})
     +row('About',function(h){return h.blurb;})
-    +'</table><p><a class="btn ghost" href="#/homes/'+hs[0].slug+'">View '+hs[0].name+' →</a> <a class="btn ghost" href="#/homes/'+hs[1].slug+'">View '+hs[1].name+' →</a></p>';
+    +'</table></div><p><a class="btn ghost" href="#/homes/'+hs[0].slug+'">View '+hs[0].name+' →</a> <a class="btn ghost" href="#/homes/'+hs[1].slug+'">View '+hs[1].name+' →</a></p>';
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 var sel=document.getElementById('f-home');
@@ -387,5 +454,57 @@ document.getElementById('enquiry').addEventListener('submit',function(e){
 });
 render();route();
 </script>
+
+<!-- ROUND7-3D-JS-START -->
+<script>
+/* Round 7 deferred 3D effects — runs after paint, never blocks content.
+   No-JS / reduced-motion / touch: the CSS skin above still gives depth. */
+(function(){
+  function init(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fine = window.matchMedia('(pointer: fine)').matches;
+    /* scroll reveal */
+    var els = document.querySelectorAll('.tool,.card,.mini,.stat,.detail,.filters,form,.tray,h2');
+    if ('IntersectionObserver' in window && !reduce) {
+      var io = new IntersectionObserver(function(es){
+        es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('r7-in'); io.unobserve(e.target); } });
+      }, {threshold:.12});
+      els.forEach(function(el){ el.classList.add('r7-reveal'); io.observe(el); });
+    }
+    if (reduce || !fine) return; /* mobile / touch: static depth only */
+    /* pointer parallax on the light orbs */
+    var orbs = document.querySelectorAll('.scene .orb');
+    var raf = null, mx = 0, my = 0;
+    document.addEventListener('pointermove', function(e){
+      mx = (e.clientX / window.innerWidth - .5);
+      my = (e.clientY / window.innerHeight - .5);
+      if (raf) return;
+      raf = requestAnimationFrame(function(){
+        raf = null;
+        orbs.forEach(function(o, i){
+          var d = (i + 1) * 10;
+          o.style.transform = 'translate3d(' + (mx*d) + 'px,' + (my*d) + 'px,0)';
+        });
+      });
+    }, {passive:true});
+    /* subtle 3D tilt on cards (delegated, cheap, capped) */
+    document.addEventListener('pointerover', function(e){
+      var t = e.target.closest && e.target.closest('.tool,.card,.mini,.stat,article.card');
+      if (!t || t._r7) return; t._r7 = true; t.classList.add('r7-tilt');
+      t.addEventListener('pointermove', function(ev){
+        var r = t.getBoundingClientRect();
+        var rx = ((ev.clientY - r.top) / r.height - .5) * -5;
+        var ry = ((ev.clientX - r.left) / r.width - .5) * 5;
+        t.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateZ(10px)';
+      }, {passive:true});
+      t.addEventListener('pointerleave', function(){ t.style.transform = ''; }, {passive:true});
+    }, {passive:true});
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(init, {timeout: 1200});
+  else setTimeout(init, 300);
+})();
+</script>
+<!-- ROUND7-3D-JS-END -->
+
 </body>
 </html>

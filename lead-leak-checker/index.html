@@ -9,7 +9,6 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <title>WhatsApp Lead Leak Checker — free, no signup</title>
 <meta name="description" content="Paste your business website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your page, no signup, nothing stored.">
-<link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/lead-leak-checker/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Swarnnim Agnihotri — WhatsApp Lead Systems">
 <meta property="og:title" content="WhatsApp Lead Leak Checker — free, no signup">
@@ -23,6 +22,7 @@
 <meta name="twitter:title" content="WhatsApp Lead Leak Checker — free, no signup">
 <meta name="twitter:description" content="Paste your business website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your page, no signup, nothing stored.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
+<link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/lead-leak-checker/">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0f172a">
@@ -38,7 +38,7 @@
   label { display:block; font-weight:600; margin-bottom:6px; }
   .row { display:flex; gap:8px; flex-wrap:wrap; }
   input[type=url], input[type=text] { flex:1; min-width:220px; padding:12px 14px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:var(--ink); font-size:1rem; }
-  button { padding:12px 20px; border-radius:10px; border:0; background:var(--accent); color:#052e16; font-weight:700; font-size:1rem; cursor:pointer; }
+  button { padding:12px 20px; border-radius:10px; border:0; background:linear-gradient(180deg,#2ee87a 0%,#25d366 45%,#1eb856 100%); color:#052e16; font-weight:700; font-size:1rem; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(37,211,102,.35),0 0 24px rgba(37,211,102,.18); }
   button:disabled { opacity:.6; cursor:wait; }
   .hint { font-size:.85rem; color:var(--muted); margin-top:8px; }
   .score { font-size:3.2rem; font-weight:800; line-height:1; }
@@ -55,7 +55,7 @@
   .fixes li b { display:block; }
   .fixes li span { color:var(--muted); font-size:.92rem; }
   .cta { text-align:center; }
-  .cta a { display:inline-block; margin-top:10px; padding:12px 22px; border-radius:10px; background:var(--accent); color:#052e16; font-weight:700; text-decoration:none; }
+  .cta a { display:inline-block; margin-top:10px; padding:12px 22px; border-radius:10px; background:linear-gradient(180deg,#2ee87a 0%,#25d366 45%,#1eb856 100%); color:#052e16; font-weight:700; text-decoration:none; box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(37,211,102,.35),0 0 24px rgba(37,211,102,.18); }
   .fine { font-size:.85rem; color:var(--muted); }
   .fine h2 { font-size:1rem; color:var(--ink); margin-bottom:6px; }
   .fine ul { margin-left:18px; }
@@ -81,6 +81,54 @@
   .evidence { font-size:.85rem; color:#94a3b8; margin-top:4px; word-break:break-word; }
   .also { margin-top:8px; }
   button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid #8fd3ff; outline-offset:2px; }
+
+  /* ===== Round 7 · 3D render skin (additive; functionality unchanged) ===== */
+  #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  body{background:radial-gradient(900px 500px at 10% -5%,rgba(37,211,102,.20),transparent 60%),radial-gradient(800px 500px at 95% 0%,rgba(56,189,248,.14),transparent 60%),radial-gradient(700px 500px at 50% 115%,rgba(34,197,94,.16),transparent 60%),var(--bg)}
+  .wrap{position:relative;z-index:1}
+  .card{background:rgba(30,41,59,.78);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);transform-style:preserve-3d}
+  #result{transition:transform .3s ease-out;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  #result .score{transform:translateZ(28px)}
+  /* 3D gauge/dial: semi-circular dial, needle sweeps 0–100 left→right */
+  .gauge3d{perspective:700px;margin:2px auto 4px;width:220px;max-width:100%}
+  .gauge{transform:rotateX(9deg);transform-style:preserve-3d;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
+  .gauge svg{display:block;width:100%;height:auto}
+  .gauge .needle{will-change:transform}
+  .gauge-ticks{font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;padding:0 14px;margin-top:-6px}
+  #result .verdict,#result .score{will-change:transform}
+  /* Action 4 (Gemini): 3D Diagnostic Score Prism — right 38%, colour by score.
+     CSS 3D triangular prism (equilateral cross-section, side 140px, apothem 40.4px):
+     3 faces + top/bottom triangle caps. Green ≥80, amber 50–79, red <50.
+     Scoring (CHECKS weights, verdicts, fetch chain, projection) untouched. */
+  .res-grid{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:640px){.res-grid{grid-template-columns:62% 38%;gap:16px;align-items:center}}
+  .res-prism{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
+  .prism-scene{perspective:820px;width:170px;height:232px;display:grid;place-items:center}
+  .prism{position:relative;width:140px;height:200px;transform-style:preserve-3d;animation:prismSpin 16s linear infinite}
+  .prism-scene:hover .prism{animation-play-state:paused}
+  @keyframes prismSpin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+  .p-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:10px;border:1px solid rgba(255,255,255,.22);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(160deg,#334155,#1e293b)}
+  .p-face:nth-child(1){transform:rotateY(0deg) translateZ(40.4px)}
+  .p-face:nth-child(2){transform:rotateY(120deg) translateZ(40.4px)}
+  .p-face:nth-child(3){transform:rotateY(240deg) translateZ(40.4px)}
+  .p-cap{position:absolute;left:0;top:39px;width:140px;height:121px;clip-path:polygon(50% 0,100% 100%,0 100%);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#1e293b}
+  .p-top{transform:rotateX(90deg) translateZ(100px)}
+  .p-bot{transform:rotateX(90deg) translateZ(-100px)}
+  .p-score{font-size:2.6rem;font-weight:800;line-height:1}
+  .p-word{font-size:1.15rem;font-weight:800;line-height:1.2}
+  .p-label{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+  .prism-high .p-face{background:linear-gradient(160deg,#22c55e,#15803d)}
+  .prism-mid .p-face{background:linear-gradient(160deg,#f59e0b,#b45309)}
+  .prism-low .p-face{background:linear-gradient(160deg,#ef4444,#991b1b)}
+  .prism-high .p-cap{background:#15803d}.prism-mid .p-cap{background:#b45309}.prism-low .p-cap{background:#991b1b}
+  .prism-glow{width:170px;height:36px;margin-top:-46px;border-radius:50%;background:rgba(148,163,184,.25);filter:blur(16px)}
+  .res-prism.glow-high .prism-glow{background:rgba(34,197,94,.45)}
+  .res-prism.glow-mid .prism-glow{background:rgba(245,158,11,.45)}
+  .res-prism.glow-low .prism-glow{background:rgba(239,68,68,.45)}
+  @media (prefers-reduced-motion:reduce){#result{transition:none}.prism{animation:none}}
+  @media print{#fx{display:none}.card{background:#fff;border:1px solid #ccc;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
+body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 </style>
 <script type="application/ld+json">
 {
@@ -107,6 +155,7 @@
 </script>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div class="wrap">
   <h1>WhatsApp <span>Lead Leak Checker</span></h1>
   <p class="sub">Paste your business website link. In under a minute you get a lead-leak score out of 100 and your top 3 fixes — checked live from your own page. No signup, no email, nothing stored.</p>
@@ -124,10 +173,36 @@
   </div>
 
   <div class="card hidden" id="result" aria-live="polite">
+    <div class="res-grid">
+    <div class="res-main">
+    <div class="gauge3d"><div class="gauge" role="img" aria-label="Lead-leak score gauge, 0 to 100">
+      <svg viewBox="0 0 220 122" aria-hidden="true">
+        <path d="M20 110 A90 90 0 0 1 110 20" fill="none" stroke="#ef4444" stroke-width="16" stroke-linecap="round"/>
+        <path d="M110 20 A90 90 0 0 1 182.8 57.1" fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round"/>
+        <path d="M182.8 57.1 A90 90 0 0 1 200 110" fill="none" stroke="#22c55e" stroke-width="16" stroke-linecap="round"/>
+        <g class="needle" id="needle"><line x1="110" y1="110" x2="110" y2="36" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/><circle cx="110" cy="110" r="9" fill="#f1f5f9"/><circle cx="110" cy="110" r="4" fill="#0f172a"/></g>
+      </svg>
+      <div class="gauge-ticks"><span>0 · leaking</span><span>50</span><span>100 · strong</span></div>
+    </div></div>
     <div class="score"><span id="scoreNum">–</span><small> / 100</small></div>
     <p class="verdict" id="verdict"></p>
     <p class="fine" id="scoreNote"></p>
     <p class="fine also" id="alsoNoticed"></p>
+    </div>
+    <div class="res-prism" id="resPrism">
+      <div class="prism-scene" role="img" aria-label="3D diagnostic score prism — its colour follows your score">
+        <div class="prism" id="scorePrism">
+          <div class="p-face"><span class="p-score" id="prismScore">–</span><span class="p-label">lead-leak score</span></div>
+          <div class="p-face"><span class="p-word" id="prismWord">—</span><span class="p-label">diagnosis</span></div>
+          <div class="p-face"><span class="p-word" id="prismFix">—</span><span class="p-label">top fix</span></div>
+          <div class="p-cap p-top"></div>
+          <div class="p-cap p-bot"></div>
+        </div>
+      </div>
+      <div class="prism-glow" aria-hidden="true"></div>
+      <p class="fine" style="text-align:center">Diagnostic Score Prism — green 80+, amber 50–79, red under 50. Hover to hold it still.</p>
+    </div>
+    </div>
     <ul class="checks" id="checks"></ul>
     <p class="fine" style="margin-top:12px">Want a human to check the rest? <a href="mailto:samrock9589@gmail.com?subject=Manual%20lead-leak%20audit%20request">Request my free audit &rarr;</a> 5 free a week — a 5-minute video of 3 leaks.</p>
   </div>
@@ -323,6 +398,30 @@
 
   function barClass(score){ return score >= 80 ? '' : (score >= 50 ? 'mid' : 'low'); }
 
+  /* Action 4: 3D Diagnostic Score Prism — colour follows the measured score.
+     Same bands as the bar: green ≥80, amber 50–79, red <50. Scoring untouched. */
+  var prism = document.getElementById("scorePrism");
+  var resPrism = document.getElementById("resPrism");
+  function setPrism(score, failed) {
+    if (!prism) return;
+    var cls = score >= 80 ? "prism-high" : (score >= 50 ? "prism-mid" : "prism-low");
+    prism.classList.remove("prism-low", "prism-mid", "prism-high");
+    prism.classList.add(cls);
+    resPrism.classList.remove("glow-low", "glow-mid", "glow-high");
+    resPrism.classList.add("glow-" + cls.split("-")[1]);
+    document.getElementById("prismScore").textContent = score;
+    document.getElementById("prismWord").textContent = score >= 80 ? "STRONG" : (score >= 50 ? "LEAKING" : "CRITICAL");
+    document.getElementById("prismFix").textContent = failed.length ? failed[0].fix[0] : "No leaks";
+  }
+  function resetPrism() {
+    if (!prism) return;
+    prism.classList.remove("prism-low", "prism-mid", "prism-high");
+    resPrism.classList.remove("glow-low", "glow-mid", "glow-high");
+    document.getElementById("prismScore").textContent = "–";
+    document.getElementById("prismWord").textContent = "—";
+    document.getElementById("prismFix").textContent = "—";
+  }
+
   function buildReport(r){
     var L = [];
     L.push('# Lead Leak Report — ' + r.target);
@@ -359,6 +458,29 @@
     if (score >= 80) return "Looking strong — a few small leaks left.";
     if (score >= 50) return "Leaking leads — the fixes below are worth doing this week.";
     return "Most enquiries are slipping away — start with fix 1.";
+  }
+
+  /* 3D gauge needle: score 0–100 maps to -90°…+90° (left→right). rAF tween,
+     SVG attribute transform (works everywhere); static under reduced motion. */
+  var gaugeAngle = -90;
+  function setGauge(score) {
+    var needle = document.getElementById("needle");
+    if (!needle) return;
+    var target = (Math.max(0, Math.min(100, score)) / 100) * 180 - 90;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gaugeAngle = target;
+      needle.setAttribute('transform', 'rotate(' + target.toFixed(1) + ' 110 110)');
+      return;
+    }
+    var from = gaugeAngle, t0 = performance.now(), dur = 900;
+    function frame(now) {
+      var k = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      gaugeAngle = from + (target - from) * e;
+      needle.setAttribute('transform', 'rotate(' + gaugeAngle.toFixed(1) + ' 110 110)');
+      if (k < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
   }
 
   var goBtn = document.getElementById("go");
@@ -401,6 +523,7 @@
     resultEl.classList.add("hidden");
     failCard.classList.add("hidden");
     fixesCard.classList.add("hidden");
+    resetPrism();
     setStatus("Loading your page…");
     document.getElementById("auditLink").href =
       "mailto:samrock9589@gmail.com?subject=" + encodeURIComponent("Manual lead-leak audit — " + target) +
@@ -445,6 +568,8 @@
         dEl.classList.remove("hidden");
       }
       document.getElementById("scoreNum").textContent = score;
+      setGauge(score);
+      setPrism(score, failed);
       document.getElementById("verdict").textContent = verdictFor(score);
       document.getElementById("scoreNote").textContent =
         "Checked just now from your live page (" + target + "), read " + (res.via === "direct" ? "directly" : "via the " + res.via + " reader") + ". Page loaded in about " + (res.ms / 1000).toFixed(1) +
@@ -507,5 +632,103 @@
   })();
 })();
 </script>
+
+<script>
+/* Round 7 3D skin FX: lightweight canvas particles + pointer tilt + scroll parallax.
+   Additive only. Disabled under prefers-reduced-motion; particles pause when hidden. */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(pointer: fine)').matches;
+  var cv = document.getElementById('fx');
+  if (!cv) return;
+  if (reduce) { cv.remove(); return; }
+
+  /* ---- particle / glow field (2D canvas, deferred, cheap) ---- */
+  var ctx = cv.getContext('2d'), W = 0, H = 0, parts = [], raf = null;
+  var COLORS = ['37,211,102', '0,168,132', '83,189,235', '34,197,94'];
+  function size() {
+    var d = Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.floor(innerWidth * d); cv.height = Math.floor(innerHeight * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    W = innerWidth; H = innerHeight;
+    var n = Math.min(70, Math.max(24, Math.floor(W * H / 26000)));
+    parts = [];
+    for (var i = 0; i < n; i++) parts.push({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 0.8 + Math.random() * 2.2, vy: -(0.08 + Math.random() * 0.25),
+      vx: (Math.random() - 0.5) * 0.12, a: 0.12 + Math.random() * 0.35,
+      c: COLORS[i % COLORS.length], tw: Math.random() * Math.PI * 2
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.y += p.vy; p.x += p.vx; p.tw += 0.02;
+      if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
+      if (p.x < -6) p.x = W + 6; if (p.x > W + 6) p.x = -6;
+      var alpha = p.a * (0.7 + 0.3 * Math.sin(p.tw));
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(' + p.c + ',' + alpha.toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(' + p.c + ',0.8)'; ctx.shadowBlur = 8;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    raf = requestAnimationFrame(draw);
+  }
+  function start() { if (raf == null && !document.hidden) { size(); draw(); } }
+  function stop() { if (raf != null) { cancelAnimationFrame(raf); raf = null; } }
+  /* lazy start: after first paint; pauses when hidden or off-screen */
+  var started = false;
+  function init() {
+    if (started) return; started = true;
+    start();
+    addEventListener('resize', function () { stop(); size(); draw(); }, { passive: true });
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { if (en[0].isIntersecting) start(); else stop(); }).observe(cv);
+    }
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(init, { timeout: 1500 });
+  else if ('requestAnimationFrame' in window) requestAnimationFrame(function () { setTimeout(init, 200); });
+  else setTimeout(init, 300);
+
+  /* ---- 3D pointer tilt (desktop pointer only) ---- */
+  var tiltEl = document.querySelector('#result');
+  if (fine && tiltEl) {
+    var host = tiltEl.closest('.stage') || tiltEl.parentElement;
+    host.addEventListener('mousemove', function (e) {
+      var r = tiltEl.getBoundingClientRect();
+      var x = (e.clientX - (r.left + r.width / 2)) / r.width;
+      var y = (e.clientY - (r.top + r.height / 2)) / r.height;
+      tiltEl.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg');
+      tiltEl.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
+    });
+    host.addEventListener('mouseleave', function () {
+      tiltEl.style.setProperty('--ry', '0deg');
+      tiltEl.style.setProperty('--rx', '0deg');
+    });
+  }
+
+  /* ---- scroll parallax (subtle, rAF-throttled) ---- */
+  var px = Array.prototype.slice.call(document.querySelectorAll('.card:not(#result)'));
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      var vh = innerHeight;
+      px.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        var off = (r.top + r.height / 2 - vh / 2) * -0.015;
+        el.style.transform = 'translateY(' + off.toFixed(1) + 'px)';
+      });
+      ticking = false;
+    });
+  }
+  if (px.length) { addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
+})();
+</script>
+
 </body>
 </html>
