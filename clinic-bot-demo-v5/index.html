@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v5</title>
+<meta name="description" content="Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, emergency handoff, reload-safe chat. All data is sample data.">
+<meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v5">
+<meta property="og:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, human handoff, and a chat that survives a reload. Sample data only.">
+<link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/">
+<meta name="robots" content="index, follow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swarnnim Agnihotri — WhatsApp Lead Systems">
+<meta property="og:url" content="https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/">
+<meta property="og:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WhatsApp AI agent by Swarnnim Agnihotri — sample first, fixed price">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v5">
+<meta name="twitter:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, human handoff, and a chat that survives a reload. Sample data only.">
+<meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
+<meta name="theme-color" content="#0b141a">
+<style>
+  :root{
+    --wa-header:#008069; --wa-bg:#efeae2;
+    --bubble-bot:#fff; --bubble-user:#dcf8c6;
+    --ink:#111b21; --muted:#667781; --accent:#00a884; --accent-dark:#008069;
+    --danger:#d92d20; --amber:#b45309; --page:#0b141a; --panel:#111b21; --panel2:#1f2c34;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--page);color:#e9edef;min-height:100vh}
+  a{color:#53bdeb}
+  /* ---------- top bar ---------- */
+  .topbar{max-width:1180px;margin:0 auto;padding:18px 20px 4px;display:flex;flex-wrap:wrap;
+    gap:10px;align-items:center;justify-content:space-between}
+  .topbar h1{font-size:20px;letter-spacing:-.02em}
+  .topbar h1 small{display:block;font-size:13px;color:#8696a0;font-weight:400;margin-top:2px}
+  .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;
+    background:#fde68a;color:#78350f;border-radius:999px;padding:5px 12px}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .tbtn{border:1px solid #2a3942;background:var(--panel2);color:#e9edef;border-radius:999px;
+    padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .tbtn:hover{border-color:var(--accent)}
+  .tbtn[aria-pressed="true"]{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
+  /* ---------- layout ---------- */
+  .stage{max-width:1180px;margin:0 auto;padding:16px 20px 32px;display:flex;gap:28px;
+    align-items:flex-start;justify-content:center;flex-wrap:wrap}
+  /* ---------- phone shell ---------- */
+  .phone{width:390px;max-width:100vw;height:780px;max-height:calc(100vh - 140px);
+    background:var(--wa-bg);display:flex;flex-direction:column;position:relative;
+    overflow:hidden;color:var(--ink);flex:none}
+  @media(min-width:520px){
+    .phone{border-radius:44px;border:11px solid #1f2c34;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+    .phone::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+      width:120px;height:22px;background:#1f2c34;border-radius:0 0 14px 14px;z-index:5}
+  }
+  @media(max-width:519px){.phone{height:calc(100vh - 130px)}}
+  /* ---------- chat header ---------- */
+  .chat-head{background:var(--wa-header);color:#fff;display:flex;align-items:center;
+    gap:10px;padding:30px 12px 10px}
+  @media(min-width:520px){.chat-head{padding-top:12px}}
+  .avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-size:22px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,#00a884,#008069 55%,#075e54)}
+  .chat-head .who{flex:1;min-width:0}
+  .chat-head .who b{font-size:16px;display:flex;align-items:center;gap:4px}
+  .tick{color:#53bdeb;font-size:13px}
+  .chat-head .who span{font-size:12.5px;opacity:.85}
+  .icon-btn{background:none;border:none;color:#fff;font-size:19px;cursor:pointer;
+    padding:8px;border-radius:50%}
+  .icon-btn:hover{background:rgba(255,255,255,.14)}
+  /* ---------- messages ---------- */
+  .msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;
+    scroll-behavior:smooth}
+  .day-chip{align-self:center;background:#fff;color:var(--muted);font-size:12px;
+    padding:5px 12px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.12);margin:4px 0}
+  .notice{align-self:center;background:#fff8e1;color:#7c5a00;font-size:12px;line-height:1.45;
+    padding:8px 12px;border-radius:10px;box-shadow:0 1px 1px rgba(0,0,0,.12);max-width:92%;
+    text-align:center;margin:4px 0}
+  .row{display:flex;gap:7px;align-items:flex-end;max-width:92%}
+  .row.user{align-self:flex-end;flex-direction:row-reverse}
+  .row .mini-av{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-size:13px;color:#fff;background:linear-gradient(135deg,#00a884,#075e54)}
+  .bubble{padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.45;
+    box-shadow:0 1px 1px rgba(0,0,0,.14);position:relative;white-space:pre-wrap;overflow-wrap:anywhere}
+  .bubble.bot{background:var(--bubble-bot);border-top-left-radius:4px}
+  .bubble.user{background:var(--bubble-user);border-top-right-radius:4px}
+  .bubble .time{font-size:10.5px;color:var(--muted);float:right;margin:8px 0 0 8px}
+  .bubble .ticks{color:#53bdeb;font-size:11px}
+  .bubble.emergency{background:#fdecea;border:1px solid #f5c6c2}
+  .speak-btn{background:none;border:none;color:#8696a0;font-size:13px;cursor:pointer;padding:2px}
+  @keyframes slideInL{from{opacity:0;transform:translateY(8px) translateX(-8px)}to{opacity:1;transform:none}}
+  @keyframes slideInR{from{opacity:0;transform:translateY(8px) translateX(8px)}to{opacity:1;transform:none}}
+  .row.bot{animation:slideInL .22s ease-out}
+  .row.user{animation:slideInR .22s ease-out}
+  /* typing indicator */
+  .typing{display:inline-flex;gap:4px;padding:12px 14px;background:#fff;border-radius:12px;
+    border-top-left-radius:4px;box-shadow:0 1px 1px rgba(0,0,0,.14)}
+  .typing i{width:8px;height:8px;border-radius:50%;background:#8696a0;animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+  /* ---------- rich cards ---------- */
+  .card{background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);
+    overflow:hidden;max-width:92%;align-self:flex-start}
+  .card .card-head{background:linear-gradient(135deg,#00a884,#075e54);color:#fff;
+    padding:12px 14px;font-weight:700}
+  .card .card-head.red{background:linear-gradient(135deg,#d92d20,#7a271a)}
+  .card .card-body{padding:12px 14px;font-size:14px;line-height:1.6}
+  .card .card-body b{color:#075e54}
+  .card .card-actions{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
+  .btn{border:1px solid var(--accent-dark);background:#fff;color:var(--accent-dark);
+    border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.danger{color:var(--danger);border-color:var(--danger)}
+  .btn:hover{filter:brightness(.96)}
+  /* doctor carousel */
+  .carousel{display:flex;gap:10px;overflow-x:auto;padding:4px 2px;scroll-snap-type:x mandatory}
+  .doc-card{flex:0 0 196px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);
+    padding:14px;scroll-snap-align:start;text-align:center}
+  .doc-card .pic{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:grid;
+    place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#25d366,#128c7e)}
+  .doc-card b{display:block;font-size:15px}
+  .doc-card span{font-size:12.5px;color:var(--muted);display:block;margin:2px 0 8px;line-height:1.5}
+  /* slot picker */
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 0}
+  .slot{border:1.5px solid var(--accent);background:#e7f8f3;color:#075e54;border-radius:10px;
+    padding:10px 4px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px}
+  .slot:hover{background:#c9f0e6}
+  .slot.sel{background:var(--accent-dark);color:#fff}
+  .slot.booked{background:#f0f2f5;border-color:#e0e0e0;color:#8696a0;cursor:not-allowed;
+    text-decoration:line-through}
+  .day-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+  .day{flex:0 0 auto;border:1.5px solid #d1d7db;background:#fff;border-radius:12px;
+    padding:8px 12px;text-align:center;cursor:pointer;min-width:56px}
+  .day.sel{border-color:var(--accent-dark);background:var(--accent-dark);color:#fff}
+  .day b{display:block;font-size:14px}.day span{font-size:11.5px;opacity:.8}
+  /* ---------- quick replies + composer ---------- */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
+  .chip{flex:0 0 auto;border:1.5px solid var(--accent);color:var(--accent-dark);background:#fff;
+    border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
+  .chip:hover{background:#e7f8f3}
+  .composer{display:flex;gap:8px;align-items:center;padding:8px 10px 12px;background:var(--wa-bg)}
+  .composer input{flex:1;border:none;outline:none;border-radius:24px;padding:12px 16px;
+    font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.15);min-width:0}
+  .round{width:46px;height:46px;flex:none;border:none;border-radius:50%;cursor:pointer;
+    font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent)}
+  .round.mic{background:#fff;color:#54656f;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .round.mic.listening{background:var(--danger);color:#fff;animation:pulse 1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,45,32,.25)}}
+  /* ---------- debug strip ---------- */
+  .debug{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11px;color:var(--muted);
+    padding:6px 12px 8px;background:var(--wa-bg);line-height:1.6;border-top:1px solid #e3ddd3}
+  .debug b{color:#075e54}
+  .debug .low{color:var(--danger);font-weight:700}
+  .debug.hidden{display:none}
+  /* ---------- side panel ---------- */
+  .panel{flex:1;min-width:280px;max-width:460px;background:var(--panel);border:1px solid #2a3942;
+    border-radius:18px;padding:20px}
+  .panel h2{font-size:15px;margin:0 0 4px}
+  .panel p{font-size:13.5px;color:#aebac1;line-height:1.6;margin:0 0 14px}
+  .panel h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8696a0;margin:18px 0 8px}
+  .try{display:flex;flex-wrap:wrap;gap:8px}
+  .try button{border:1px solid #2a3942;background:var(--panel2);color:#e9edef;border-radius:999px;
+    padding:7px 12px;font-size:13px;cursor:pointer;text-align:left}
+  .try button:hover{border-color:var(--accent)}
+  .intent-table{width:100%;border-collapse:collapse;font-size:13px}
+  .intent-table td{padding:6px 4px;border-bottom:1px solid #2a3942;vertical-align:top}
+  .intent-table td:first-child{font-family:ui-monospace,Menlo,Consolas,monospace;color:#7ee2b8;white-space:nowrap;padding-right:10px}
+  .intent-table td:last-child{color:#aebac1}
+  .flow{font-size:13.5px;color:#aebac1;line-height:1.9}
+  .flow b{color:#e9edef}
+  .sample-note{font-size:12.5px;color:#8696a0;line-height:1.6;border-top:1px solid #2a3942;
+    margin-top:18px;padding-top:14px}
+  /* ---------- v4: proof strip / proves / pricing / steps / hold ---------- */
+  .demo-bar{max-width:1180px;margin:0 auto;padding:20px 20px 0;color:#e9edef}
+  .demo-bar .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#25d366;font-weight:700}
+  .demo-bar h1{font-size:clamp(1.35rem,3.2vw,1.9rem);line-height:1.25;margin:6px 0}
+  .demo-bar p{color:#aebac1;font-size:14.5px;max-width:720px;line-height:1.6}
+  .proof-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .proof-chip{background:var(--panel2);border:1px solid #2a3942;border-radius:999px;padding:7px 13px;font-size:12.5px;color:#d7e5de}
+  .proof-chip b{color:#25d366}
+  .escape-btn{display:inline-block;background:var(--accent);color:#fff!important;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700;text-decoration:none}
+  .escape-btn:hover{filter:brightness(1.08)}
+  .proves{margin-top:18px;background:var(--panel);border:1px solid #2a3942;border-radius:18px;padding:18px 20px}
+  .proves h2{font-size:16px;margin-bottom:8px}
+  .proves ul{padding-left:18px}
+  .proves li{font-size:13.5px;color:#aebac1;line-height:1.6;margin:5px 0}
+  .proves li b{color:#e9edef}
+  .proves .fine{font-size:12.5px;color:#8696a0;margin-top:10px}
+  .steps{display:flex;gap:4px;padding:10px 12px 2px;background:var(--wa-bg)}
+  .steps .st{flex:1;text-align:center;font-size:10.5px;color:#8696a0;padding-top:14px;position:relative}
+  .steps .st::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#d1d7db}
+  .steps .st.done{color:#075e54}.steps .st.done::before{background:var(--accent)}
+  .steps .st.now{color:#075e54;font-weight:700}.steps .st.now::before{background:var(--accent-dark);box-shadow:0 0 0 3px #bfe9dc}
+  .resched-note{display:none;margin:6px 12px 0;background:#e7f8f3;border:1px solid var(--accent);color:#075e54;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;text-align:center}
+  .hold{display:none;margin:6px 12px 0;background:#fff7e6;border:1px solid #f59e0b;color:#7c4a03;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;text-align:center}
+  .hold.show{display:block}
+  .debug-cap{font-size:11px;color:#8696a0;padding:0 12px 8px;background:var(--wa-bg);line-height:1.5}
+  .debug-cap.hidden{display:none}
+  .pricing{max-width:1180px;margin:0 auto;padding:0 20px 40px}
+  .pricing .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .pricing .panel h2{font-size:17px;margin-bottom:8px}
+  .pricing .panel p,.pricing .panel li{font-size:14px;color:#b8c7c0;line-height:1.55}
+  .pricing .panel ul{padding-left:18px}
+  .pricing .panel li{margin:5px 0}
+  .pricing .panel a{color:#25d366;font-weight:700}
+  .pricing .fine{font-size:12.5px;color:#8aa096;margin-top:10px}
+  .fee-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  .fee-table td{padding:7px 0;border-top:1px solid #2a3942}
+  .fee-table td:last-child{text-align:right;font-weight:700;color:#fff}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Sunrise Clinic — WhatsApp Booking Bot · Demo v5",
+  "url": "https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/",
+  "description": "Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, emergency handoff, reload-safe chat. All data is sample data.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires a modern web browser with JavaScript enabled",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "INR"
+  }
+}
+</script>
+</head>
+<body>
+<noscript><p style="max-width:1180px;margin:0 auto;padding:16px 20px;color:#e9edef">This demo needs JavaScript enabled — the booking bot runs entirely in your browser.</p></noscript>
+<header class="demo-bar">
+  <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v5</p>
+  <h1>Book an appointment in under a minute — inside WhatsApp.</h1>
+  <p>Try it: pick a service, a doctor and a slot, then confirm. The bot holds your slot for 5 minutes, sends a calendar file, and reminds you 24&nbsp;hrs and 2&nbsp;hrs before the visit. Reschedule, cancel, check your booking or trigger an emergency handoff — anything sensitive goes to a human; the bot never gives medical advice and never invents a price or a time. Reload the page mid-booking and the chat picks up where you left off — your conversation, slot hold and booking are saved in this browser only.</p>
+  <div class="proof-strip" aria-label="Measured results">
+    <span class="proof-chip">Intent detection <b>0.967</b> · fresh holdout (HOLDOUT8, Dec 2026)</span>
+    <span class="proof-chip">Human handoff recall <b>1.0</b></span>
+    <span class="proof-chip">Out-of-scope abstain <b>1.0</b></span>
+    <span class="proof-chip">Action correctness <b>0.867</b> — contact-info gap, being fixed</span>
+    <span class="proof-chip">Sample data only — no real booking is made</span>
+  </div>
+  <p style="margin-top:14px"><a class="escape-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get this for my clinic →</a></p>
+  <section class="proves" aria-label="What this demo proves">
+    <h2>What this demo proves</h2>
+    <ul>
+      <li><b>Booking end-to-end:</b> service → doctor → day → slot → name → phone → confirmation card with calendar file (.ics) — no call, no form, no waiting till morning.</li>
+      <li><b>Slot hold:</b> your slot is held for 5 minutes while you type your details; if the hold expires, the slot is released and the bot offers fresh slots.</li>
+      <li><b>Reschedule / cancel / my booking:</b> change or cancel the same booking record in-chat, with a confirmation step — and check your booking any time.</li>
+      <li><b>Reminders (production behaviour):</b> confirmation at booking, reminder 24&nbsp;hrs before and 2&nbsp;hrs before, each with Confirm / Reschedule / Cancel in the same chat — so a cancelled slot can be offered to the next patient instead of sitting empty.</li>
+      <li><b>Human handoff:</b> “Talk to human” passes service, doctor and name to the front desk — the patient never repeats themselves. Handoff recall was measured on the fresh holdout (see proof strip above).</li>
+      <li><b>Reload-safe chat (new in v5):</b> your conversation, booking progress and slot hold survive a page reload in this browser — the bot picks up mid-flow instead of starting over. If the 5-minute hold ran out while you were away, it says so and offers fresh slots. Saved only on your device, same-day only; “↺ Restart demo” clears it.</li>
+      <li><b>No invented prices or times:</b> every fee and slot comes from the clinic’s own list — the Policy Agent only allows answers grounded in that list or the calendar. Anything it cannot ground goes to a human.</li>
+    </ul>
+    <p class="fine">Measured figures are from the bot’s own fresh-holdout evaluation (HOLDOUT8, Dec 2026). They describe this demo build, not client results — there are no client results yet.</p>
+  </section>
+</header>
+<div class="topbar">
+  <h1>Sunrise Clinic — WhatsApp Booking Bot <span class="badge">SAMPLE DATA · DEMO ONLY</span>
+    <small>Demo v5 · booking · reschedule · cancel · my booking · fees · doctors · hours · location · emergency handoff · 5-min slot hold · reload-safe chat</small></h1>
+  <div class="top-actions">
+    <button class="tbtn" id="debugToggle" aria-pressed="true" title="Show or hide the intent + confidence strip">Debug strip: on</button>
+    <button class="tbtn" id="voiceToggle" aria-pressed="false" title="Read bot replies aloud (browser speech synthesis)">Voice replies: off</button>
+    <button class="tbtn" id="resetBtn" title="Clear the chat and restart the demo">↺ Restart demo</button>
+  </div>
+</div>
+
+<div class="stage">
+  <!-- ================= phone mockup ================= -->
+  <div class="phone" role="main" aria-label="Sunrise Clinic WhatsApp booking bot demo">
+    <header class="chat-head">
+      <button class="icon-btn" aria-label="Back">‹</button>
+      <div class="avatar" aria-hidden="true">✚</div>
+      <div class="who"><b>Sunrise Clinic <span class="tick" title="Verified business">✔</span></b>
+        <span id="presence">online · replies instantly</span></div>
+      <button class="icon-btn" aria-label="Voice call">📞</button>
+      <button class="icon-btn" aria-label="Video call">🎥</button>
+    </header>
+
+    <div class="steps" id="steps" aria-label="Booking progress">
+      <div class="st" data-step="service">1 · Service</div>
+      <div class="st" data-step="doctor">2 · Doctor</div>
+      <div class="st" data-step="slot">3 · Slot</div>
+      <div class="st" data-step="details">4 · Details</div>
+      <div class="st" data-step="done">5 · Done</div>
+    </div>
+    <div class="resched-note" id="reschedNote" role="status">↻ Rescheduling… pick a new day and slot for your booking.</div>
+    <div class="hold" id="hold" role="status"></div>
+
+    <div class="msgs" id="msgs" aria-live="polite" aria-label="Chat messages">
+      <div class="day-chip">Today</div>
+      <div class="notice">⚠️ <b>Demo only — sample data.</b> Sunrise Clinic is a fictional clinic for this
+        sample build. Doctors, fees, slots and booking IDs are invented for the demo; a production
+        build reads your real calendar and price list.</div>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="Quick replies"></div>
+    <div class="debug" id="debug">intent: — · confidence: — · entities: — · step: greet</div>
+    <div class="debug-cap" id="debugCap">Router scores are the demo’s own per-rule scores, for transparency — not measured accuracy. Measured figures are in the proof strip above (HOLDOUT8).</div>
+
+    <div class="composer">
+      <button class="round mic" id="micBtn" title="Voice input (browser Web Speech)" aria-label="Voice input">🎙️</button>
+      <input id="input" type="text" placeholder="Type a message…" autocomplete="off" aria-label="Type a message">
+      <button class="round" id="sendBtn" title="Send" aria-label="Send">➤</button>
+    </div>
+  </div>
+
+  <!-- ================= side panel ================= -->
+  <aside class="panel" aria-label="About this demo">
+    <h2>What this demo shows</h2>
+    <p>A WhatsApp-style booking assistant for a clinic. It understands free text, runs multi-step
+      booking / reschedule / cancel flows, holds your slot for 5 minutes with a live countdown,
+      never invents a price or a slot, and hands emergencies and anything sensitive straight to a
+      human. Reload the page mid-booking and the chat resumes where you left off — the transcript,
+      your slot hold and your booking are saved in this browser only, same-day only, and
+      “↺ Restart demo” clears them. A Policy Agent rule layer (v9) sits over the router: grounded-only answers,
+      deterministic booking rails, emergency-first routing and confidence-gated handoff. Tap a
+      prompt to try it.</p>
+
+    <h3>Try these — tap to send</h3>
+    <div class="try" id="tryList"></div>
+
+    <h3>Intents the demo recognises</h3>
+    <table class="intent-table">
+      <tr><td>book_appointment</td><td>book, appointment, slot, consult, “I want to see a doctor”</td></tr>
+      <tr><td>reschedule</td><td>reschedule, move, change my appointment / time</td></tr>
+      <tr><td>cancel_booking</td><td>cancel my appointment / booking</td></tr>
+      <tr><td>ask_fees</td><td>price, fee, cost, charges — per service or per doctor</td></tr>
+      <tr><td>ask_doctor</td><td>who is the dentist / dermatologist, doctor list, ratings</td></tr>
+      <tr><td>ask_timings</td><td>timings, hours, open, close, when are you open</td></tr>
+      <tr><td>ask_location</td><td>where, address, location, directions, how to reach</td></tr>
+      <tr><td>emergency</td><td>chest pain, bleeding, accident, emergency — instant human handoff</td></tr>
+      <tr><td>my_booking</td><td>my booking, booking status, appointment details</td></tr>
+      <tr><td>handoff</td><td>human, agent, real person, call me</td></tr>
+      <tr><td>greet / thanks</td><td>hi, hello, namaste, thank you</td></tr>
+      <tr><td>fallback</td><td>anything else — one clarification, then a human handoff</td></tr>
+    </table>
+
+    <h3>Policy Agent guardrails (v9)</h3>
+    <p class="flow">A separate rule layer the language model cannot override: <b>grounded-only</b> — fees,
+      timings, doctors and slots come only from the clinic’s own list and calendar, never invented;
+      <b>deterministic rails</b> — booking, reschedule and cancel run fixed steps on one booking
+      record; <b>emergency first</b> — urgent-symptom words trigger the human route before any other
+      handling; <b>confidence-gated handoff</b> — one unclear answer gets a clarification, a second
+      goes straight to a human; <b>no medical advice, no symptoms, no ID numbers</b> in chat — those
+      go to staff. In this demo the router is a keyword matcher, so the guardrails are the demo’s
+      own rules; in production the same rules gate the model’s replies.</p>
+
+    <h3>Booking flow</h3>
+    <p class="flow"><b>1</b> Service → <b>2</b> Doctor → <b>3</b> Day → <b>4</b> Slot →
+      <b>5</b> Name → <b>6</b> Mobile → <b>7</b> Confirmation card (calendar file, directions,
+      reschedule, cancel). Booked slots are greyed out; a picked slot is held for 5 minutes with
+      a live countdown — if it expires, the slot is released and fresh slots are offered.
+      Reschedule and cancel reuse the same booking record; a cancelled slot is offered to the next
+      patient (production behaviour).</p>
+
+    <p class="sample-note">All doctors, fees (₹500–₹800), timings, slots, addresses and booking IDs in
+      this demo are <b>sample data</b> invented for demonstration. No real clinic, no real patients,
+      no real appointments. Measured figures for the bot behind this demo are in the proof strip
+      above (HOLDOUT8, Dec 2026). The intent layer in this page is a keyword router running in
+      your browser, not a measured model — its per-rule scores in the debug strip are demo
+      transparency, not accuracy.</p>
+  </aside>
+</div>
+
+<section class="pricing" aria-label="Pricing">
+  <div class="grid2">
+    <div class="panel">
+      <h2>Consultation fees in this demo</h2>
+      <table class="fee-table">
+        <tr><td>General Consultation — Dr Meera Shah</td><td>₹500</td></tr>
+        <tr><td>Dental — Dr Arjun Patel</td><td>₹700</td></tr>
+        <tr><td>Dermatology — Dr Kavya Nair</td><td>₹800</td></tr>
+        <tr><td>Eye Checkup — Dr Rohan Desai</td><td>₹600</td></tr>
+      </table>
+      <p class="fine">Sample fees, shown exactly as the bot answers them. Pay at the clinic — no advance is taken in chat. Your version uses your real fees.</p>
+    </div>
+    <div class="panel">
+      <h2>What a build like this costs</h2>
+      <ul>
+        <li><b>Lead System — Rs 14,999</b> fixed price: WhatsApp replies for your top enquiries, after-hours capture, human handoff, test log shared before handover.</li>
+        <li><b>Agent Care — Rs 4,999/month</b> after the first 30 days: monitoring, fixes, monthly 1-page report. 90-day pilot.</li>
+        <li><b>Not sure yet? AI audit Rs 1,999–4,999</b>, 7 days, credited in full toward any build started within 14 days.</li>
+      </ul>
+      <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">WhatsApp Swarnnim about your clinic →</a></p>
+      <p class="fine">50% advance, balance on go-live. Written scope before work starts. Live and tested on your phone in 7 days, or week 2 is free until it is.</p>
+    </div>
+  </div>
+</section>
+<script>
+'use strict';
+/* ================= sample demo data (fictional clinic — NOT real) ================= */
+const CLINIC = {
+  name: 'Sunrise Clinic',
+  address: 'Sunrise Clinic, 2nd Floor, Shivalik Plaza, CG Road, Ahmedabad',
+  hours: 'Mon–Sat: 9 AM–1 PM and 4 PM–8 PM · Sun: 10 AM–12 PM',
+  phone: '+91 98765 43210 (sample number)',
+  mapUrl: 'https://maps.google.com/?q=CG+Road+Ahmedabad'
+};
+const SERVICES = [
+  { id: 'general', label: 'General', name: 'General Consultation', fee: 500, icon: '🩺' },
+  { id: 'dental',  label: 'Dental',  name: 'Dental',               fee: 700, icon: '🦷' },
+  { id: 'skin',    label: 'Skin',    name: 'Dermatology',          fee: 800, icon: '✨' },
+  { id: 'eye',     label: 'Eye',     name: 'Eye Checkup',          fee: 600, icon: '👁️' }
+];
+const DOCTORS = [
+  { id: 'dr-meera', name: 'Dr Meera Shah',  spec: 'General Physician', service: 'general', fee: 500, rating: 4.9, days: 'Mon–Sat', emoji: '👩‍⚕️' },
+  { id: 'dr-arjun', name: 'Dr Arjun Patel', spec: 'Dentist',           service: 'dental',  fee: 700, rating: 4.8, days: 'Mon, Wed, Fri, Sat', emoji: '👨‍⚕️' },
+  { id: 'dr-kavya', name: 'Dr Kavya Nair',  spec: 'Dermatologist',     service: 'skin',    fee: 800, rating: 4.9, days: 'Tue, Thu, Sat', emoji: '👩‍⚕️' },
+  { id: 'dr-rohan', name: 'Dr Rohan Desai', spec: 'Ophthalmologist',   service: 'eye',     fee: 600, rating: 4.7, days: 'Mon–Fri', emoji: '👨‍⚕️' }
+];
+const SLOT_TIMES = ['09:00','09:30','10:00','10:30','11:00','11:30','16:00','16:30','17:00','17:30','18:00','18:30'];
+/* dayIndex (0 = today … 6) -> booked sample times. Production reads the real calendar. */
+const BOOKED = { 0: ['09:00','11:00'], 1: ['10:30'], 2: ['16:00'], 3: [], 4: ['09:30','17:00'], 5: [], 6: ['10:00'] };
+
+const state = {
+  step: 'greet',            // greet | service | doctor | day | name | phone | confirm | resched_day | cancel_confirm
+  service: null, doctor: null, dayIdx: 0, time: null,
+  name: null, phone: null, booking: null, strikes: 0,
+  voiceReplies: false, debugOn: true
+};
+const $ = s => document.querySelector(s);
+const msgs = $('#msgs'), chipsEl = $('#chips'), input = $('#input'), debugEl = $('#debug');
+const now = () => new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+/* ================= rendering ================= */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function scrollDown() { msgs.scrollTop = msgs.scrollHeight; }
+function addMsg(text, who = 'bot', opts = {}) {
+  const row = document.createElement('div');
+  row.className = 'row ' + who;
+  const av = who === 'bot' ? '<div class="mini-av" aria-hidden="true">✚</div>' : '';
+  const ticks = who === 'user' ? ' <span class="ticks" aria-label="Read">✓✓</span>' : '';
+  const speak = who === 'bot'
+    ? ' <button class="speak-btn" onclick="speakText(this)" aria-label="Read aloud">🔊</button>' : '';
+  const cls = opts.emergency ? 'bubble bot emergency' : 'bubble ' + who;
+  const t = now();
+  row.innerHTML = av + '<div class="' + cls + '">' + escapeHtml(text) + speak +
+    '<span class="time">' + t + ticks + '</span></div>';
+  msgs.appendChild(row); scrollDown();
+  /* v5: log the settled message so a reload can replay it, then save */
+  if (!restoring) {
+    transcriptLog.push({ k: 'text', who: who, text: text, time: t, emergency: !!opts.emergency });
+    saveSession();
+  }
+  return row;
+}
+function addHtml(html, who = 'bot') {
+  const row = document.createElement('div');
+  row.className = 'row ' + who;
+  row.innerHTML = (who === 'bot' ? '<div class="mini-av" aria-hidden="true">✚</div>' : '') + html;
+  msgs.appendChild(row); scrollDown();
+  /* v5: log the rich card's markup so a reload can replay it, then save */
+  if (!restoring) {
+    transcriptLog.push({ k: 'html', html: row.innerHTML });
+    saveSession();
+  }
+  return row;
+}
+function showTyping(ms) {
+  return new Promise(res => {
+    const t = document.createElement('div');
+    t.className = 'row bot';
+    t.innerHTML = '<div class="mini-av" aria-hidden="true">✚</div><div class="typing" aria-label="Assistant is typing"><i></i><i></i><i></i></div>';
+    msgs.appendChild(t); scrollDown();
+    setTimeout(() => { t.remove(); res(); }, ms);
+  });
+}
+async function botSay(text, delay, opts) {
+  const t0 = performance.now();
+  await showTyping(delay == null ? 1100 : delay);
+  addMsg(text, 'bot', opts || {});
+  if (state.voiceReplies) speakTextEl(text);
+  return Math.round(performance.now() - t0);
+}
+function setChips(list) {
+  chipsEl.innerHTML = '';
+  list.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = c.label;
+    b.onclick = () => { addMsg(c.label, 'user'); handleChip(c); };
+    chipsEl.appendChild(b);
+  });
+  saveSession(); /* v5: chips are part of the resumable state */
+}
+function setDebug(intent, conf, entities) {
+  if (!state.debugOn) return;
+  const confHtml = conf < 0.6 ? '<span class="low">' + conf.toFixed(2) + ' (low)</span>' : conf.toFixed(2);
+  debugEl.innerHTML = 'intent: <b>' + escapeHtml(intent) + '</b> · confidence: ' + confHtml +
+    ' · entities: ' + escapeHtml(entities || '—') + ' · step: ' + escapeHtml(state.step) +
+    (state.booking ? ' · booking: ' + escapeHtml(state.booking.id) : '');
+}
+/* last detection, so the strip can be refreshed after async flow steps change state */
+let lastDetect = ['—', 0, '—'];
+function refreshDebug() { setDebug(lastDetect[0], lastDetect[1], lastDetect[2]); }
+
+/* ================= v5: persistent chat — a reload resumes where you left off ================= */
+/* Learned from Hectal, "Saving and Restoring Conversations" (free to read):
+   one versioned object under one key; validate everything on load and discard
+   anything corrupt, old-versioned, wrong-shaped or stale rather than crashing;
+   save when the chat settles (each finished message / state change), plus on
+   pagehide; never restore a half-finished answer as if it were still running.
+   Source: https://www.hectal.in/ai-frontend/topic/phase-4/persistence
+   Resume scope follows ChatReact's resume guidance: keep the session
+   time-bounded (same calendar day only — dayIdx is relative, so a cross-midnight
+   restore would mislabel dates) and carry only the context the next turn needs.
+   Source: https://www.chatreact.ai/blog/resume-chatbot-conversations-sessions-device-switch
+   Storage is this browser only; "↺ Restart demo" clears it. Sample data only. */
+const STORE_KEY = 'sunriseClinicDemo.v5';
+const STORE_VERSION = 1;
+let transcriptLog = []; /* {k:'text',who,text,time,emergency} | {k:'html',html} — replayed on restore */
+let restoring = false;  /* while replaying: don't re-log or re-save */
+let holdUntil = 0;      /* epoch ms when the current 5-min slot hold ends, 0 = no hold */
+let saveTimer = null;
+
+function storageOK() { try { return typeof localStorage !== 'undefined' && localStorage !== null; } catch (e) { return false; } }
+function saveSession() {
+  if (restoring || !storageOK()) return;
+  try {
+    const b = state.booking;
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      version: STORE_VERSION,
+      savedAt: Date.now(),
+      step: state.step,
+      serviceId: state.service ? state.service.id : null,
+      doctorId: state.doctor ? state.doctor.id : null,
+      dayIdx: state.dayIdx, time: state.time,
+      name: state.name, phone: state.phone,
+      booking: b ? { id: b.id, serviceId: b.service.id, doctorId: b.doctor.id,
+        dayIdx: b.dayIdx, time: b.time, name: b.name, phone: b.phone } : null,
+      strikes: state.strikes, voiceReplies: state.voiceReplies, debugOn: state.debugOn,
+      holdUntil: holdUntil, draft: input.value || '',
+      lastDetect: lastDetect,
+      transcript: transcriptLog.slice(-200)
+    }));
+  } catch (e) { /* storage full or blocked: the demo keeps working, the chat just won't resume */ }
+}
+/* draft in the input box: the user wrote it, the bot knows nothing of it — save it
+   after a short pause following the last keystroke, not on every keystroke */
+function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveSession, 400); }
+
+/* stored HTML is only ever markup this page generated itself (user text is escaped
+   before it reaches the DOM), but validate anyway: reject anything carrying script,
+   embedded frames/objects, or event handlers other than the page's own onclick */
+const BAD_HTML = /<\s*(script|iframe|object|embed|form|link|meta|style)\b|javascript:|onerror\s*=|onload\s*=|onfocus\s*=/i;
+function validEntry(e) {
+  if (!e || typeof e !== 'object') return false;
+  if (e.k === 'text') {
+    return (e.who === 'bot' || e.who === 'user') && typeof e.text === 'string' && e.text.length <= 2000 &&
+      typeof e.time === 'string' && e.time.length <= 8 &&
+      (e.emergency === undefined || typeof e.emergency === 'boolean');
+  }
+  if (e.k === 'html') {
+    return typeof e.html === 'string' && e.html.length <= 20000 && !BAD_HTML.test(e.html);
+  }
+  return false;
+}
+function loadSession() {
+  if (!storageOK()) return null;
+  let raw; try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return null; }
+  if (!raw) return null;
+  let s; try { s = JSON.parse(raw); } catch (e) { return null; }
+  if (!s || typeof s !== 'object' || s.version !== STORE_VERSION) return null;
+  if (typeof s.savedAt !== 'number' || isNaN(s.savedAt)) return null;
+  /* same calendar day only — dayIdx is relative ("today"), so a cross-midnight
+     restore would mislabel dates; an older session starts fresh instead */
+  if (new Date(s.savedAt).toDateString() !== new Date().toDateString()) return null;
+  const STEPS = ['greet', 'service', 'doctor', 'day', 'name', 'phone', 'confirm', 'resched_day', 'cancel_confirm'];
+  if (!STEPS.includes(s.step)) return null;
+  if (s.serviceId !== null && !SERVICES.some(x => x.id === s.serviceId)) return null;
+  if (s.doctorId !== null && !DOCTORS.some(x => x.id === s.doctorId)) return null;
+  if (typeof s.dayIdx !== 'number' || s.dayIdx < 0 || s.dayIdx > 6) return null;
+  if (s.time !== null && !SLOT_TIMES.includes(s.time)) return null;
+  if (['doctor', 'day', 'name', 'phone'].includes(s.step) && !s.serviceId) return null;
+  if (['day', 'name', 'phone'].includes(s.step) && !s.doctorId) return null;
+  if (['name', 'phone'].includes(s.step) && !s.time) return null;
+  if (s.step === 'phone' && !s.name) return null;
+  if (['confirm', 'cancel_confirm', 'resched_day'].includes(s.step) && !s.booking) return null;
+  if (!Array.isArray(s.transcript) || s.transcript.length > 200 || !s.transcript.every(validEntry)) return null;
+  if (s.booking) {
+    const b = s.booking;
+    if (typeof b.id !== 'string' || !SERVICES.some(x => x.id === b.serviceId) ||
+      !DOCTORS.some(x => x.id === b.doctorId) || typeof b.dayIdx !== 'number' ||
+      b.dayIdx < 0 || b.dayIdx > 6 || !SLOT_TIMES.includes(b.time) ||
+      typeof b.name !== 'string' || typeof b.phone !== 'string') return null;
+  }
+  if (typeof s.holdUntil !== 'number' || isNaN(s.holdUntil)) return null;
+  return s;
+}
+function clearSession() { if (storageOK()) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} } }
+
+function replayEntry(e) {
+  const row = document.createElement('div');
+  if (e.k === 'text') {
+    row.className = 'row ' + e.who;
+    const av = e.who === 'bot' ? '<div class="mini-av" aria-hidden="true">✚</div>' : '';
+    const ticks = e.who === 'user' ? ' <span class="ticks" aria-label="Read">✓✓</span>' : '';
+    const speak = e.who === 'bot'
+      ? ' <button class="speak-btn" onclick="speakText(this)" aria-label="Read aloud">🔊</button>' : '';
+    const cls = e.emergency ? 'bubble bot emergency' : 'bubble ' + e.who;
+    row.innerHTML = av + '<div class="' + cls + '">' + escapeHtml(e.text) + speak +
+      '<span class="time">' + escapeHtml(e.time) + ticks + '</span></div>';
+  } else {
+    row.className = 'row bot';
+    row.innerHTML = e.html;
+  }
+  msgs.appendChild(row);
+}
+function syncToggles() {
+  const dt = document.querySelector('#debugToggle');
+  dt.setAttribute('aria-pressed', String(state.debugOn));
+  dt.textContent = 'Debug strip: ' + (state.debugOn ? 'on' : 'off');
+  debugEl.classList.toggle('hidden', !state.debugOn);
+  document.querySelector('#debugCap').classList.toggle('hidden', !state.debugOn);
+  const vt = document.querySelector('#voiceToggle');
+  vt.setAttribute('aria-pressed', String(state.voiceReplies));
+  vt.textContent = 'Voice replies: ' + (state.voiceReplies ? 'on' : 'off');
+}
+/* quick replies are closures, so they can't be stored — re-derive them from the
+   restored step instead (same labels and actions as the live flow) */
+function restoreChips() {
+  switch (state.step) {
+    case 'service':
+      setChips(SERVICES.map(s => ({ label: s.icon + ' ' + s.label + ' · ₹' + s.fee, act: () => pickService(s.id) }))
+        .concat([{ label: 'Talk to human', act: () => handoff('general') }]));
+      break;
+    case 'doctor':
+      setChips([
+        { label: '← All services', act: startBooking },
+        { label: '👩‍⚕️ All doctors', act: showDoctors },
+        { label: 'Talk to human', act: () => handoff('general') }
+      ]);
+      break;
+    case 'day': case 'resched_day':
+      slotPickerChips();
+      break;
+    case 'name': case 'phone':
+      setChips([]);
+      break;
+    case 'confirm':
+      setChips([
+        { label: '👍 All good', act: () => botSay('Done! We will remind you 24 hrs and 2 hrs before your visit. See you soon! 🙏', 800) },
+        { label: '↻ Reschedule', act: startReschedule },
+        { label: '✕ Cancel', act: startCancel },
+        { label: 'Talk to human', act: () => handoff('general') }
+      ]);
+      break;
+    case 'cancel_confirm':
+      setChips([
+        { label: 'Yes, cancel it', act: doCancel },
+        { label: 'No, keep it', act: () => { state.step = 'confirm'; botSay('Kept! Your appointment stays as booked. 🙂', 800); } },
+        { label: '↻ Reschedule instead', act: startReschedule }
+      ]);
+      break;
+    default:
+      mainChips();
+  }
+}
+async function restoreSession() {
+  const s = loadSession();
+  if (!s) return false;
+  restoring = true;
+  try {
+    state.step = s.step;
+    state.service = s.serviceId ? SERVICES.find(x => x.id === s.serviceId) : null;
+    state.doctor = s.doctorId ? DOCTORS.find(x => x.id === s.doctorId) : null;
+    state.dayIdx = s.dayIdx; state.time = s.time;
+    state.name = s.name; state.phone = s.phone;
+    state.strikes = s.strikes || 0;
+    state.voiceReplies = !!s.voiceReplies; state.debugOn = s.debugOn !== false;
+    if (s.booking) {
+      state.booking = { id: s.booking.id,
+        service: SERVICES.find(x => x.id === s.booking.serviceId),
+        doctor: DOCTORS.find(x => x.id === s.booking.doctorId),
+        dayIdx: s.booking.dayIdx, time: s.booking.time, name: s.booking.name, phone: s.booking.phone };
+    }
+    if (Array.isArray(s.lastDetect) && s.lastDetect.length === 3) lastDetect = s.lastDetect;
+    transcriptLog = s.transcript.slice();
+    s.transcript.forEach(replayEntry);
+    scrollDown();
+    const stepKey = { service: 'service', doctor: 'doctor', day: 'slot',
+      name: 'details', phone: 'details', confirm: 'done',
+      resched_day: 'resched', cancel_confirm: 'done' }[s.step];
+    setStep(stepKey || null);
+    syncToggles();
+    refreshDebug();
+    if (s.draft) input.value = s.draft;
+  } finally { restoring = false; }
+  /* the slot hold keeps counting while the page is closed */
+  const holdActive = (s.step === 'name' || s.step === 'phone') && s.holdUntil > 0;
+  if (holdActive && s.holdUntil - Date.now() <= 0) {
+    /* hold expired while away: release the slot, exactly as the live countdown does */
+    state.time = null; state.step = 'day';
+    await botSay('Your 5-minute hold ran out while you were away, so that slot was released. Here are the free slots again — pick a fresh one.', 900);
+    renderSlotPicker(); setStep('slot');
+    saveSession();
+    return true;
+  }
+  if (holdActive) startHold(Math.ceil((s.holdUntil - Date.now()) / 1000));
+  const last = s.transcript[s.transcript.length - 1];
+  const botReplyPending = !last || (last.k === 'text' && last.who === 'user');
+  if (botReplyPending) {
+    /* the bot's reply never landed before the reload — re-issue the step's prompt
+       (and its rich content, where the prompt needs it) instead of leaving the
+       user staring at their own unanswered message */
+    if (s.step === 'service') {
+      await botSay('Welcome back! 👋 Your chat was restored — pick up where you left off. Which service do you need?', 900);
+      restoreChips();
+    } else if (s.step === 'doctor') {
+      await botSay('Welcome back! 👋 Your chat was restored. Pick a doctor for ' + state.service.name + ':', 900);
+      renderDoctorCards(state.service.id);
+      restoreChips();
+    } else if (s.step === 'day') {
+      await botSay('Welcome back! 👋 Your chat was restored. Pick a day and slot:', 900);
+      renderSlotPicker();
+    } else if (s.step === 'name') {
+      await botSay('Welcome back! 👋 Your chat was restored — your slot ' + slotLabel() + ' at ' + state.time + ' is still held. What is your full name?', 900);
+      setChips([]);
+    } else if (s.step === 'phone') {
+      if (state.phone) {
+        /* the number was already given before the reload — finish the booking
+           instead of asking for the number again */
+        await confirmCard();
+      } else {
+        await botSay('Welcome back! 👋 Your chat was restored. And your 10-digit mobile number for reminders?', 900);
+        setChips([]);
+      }
+    } else if (s.step === 'confirm') {
+      await botSay('Welcome back! 👋 Your chat was restored — here is your booking summary again:', 900);
+      addHtml(bookingCardHtml(state.booking, '✅ Appointment Confirmed'));
+      restoreChips();
+    } else if (s.step === 'resched_day') {
+      await botSay('Welcome back! 👋 Your chat was restored. Pick a new day for your booking:', 900);
+      renderSlotPicker();
+    } else if (s.step === 'cancel_confirm') {
+      await botSay('Welcome back! 👋 Your chat was restored — still want to cancel appointment ' + state.booking.id + '?', 900);
+      restoreChips();
+    } else {
+      await botSay('Welcome back! 👋 Your chat was restored. How can I help?', 900);
+      mainChips();
+    }
+  } else {
+    restoreChips();
+  }
+  saveSession();
+  return true;
+}
+
+/* ---- v4: booking progress steps + 5-minute slot hold (Round 3, ported) ---- */
+const STEP_ORDER = ['service', 'doctor', 'slot', 'details', 'done'];
+function setStep(key) {
+  const stepsEl = document.querySelector('#steps');
+  const noteEl = document.querySelector('#reschedNote');
+  if (key === 'resched') { stepsEl.style.display = 'none'; noteEl.style.display = 'block'; return; }
+  stepsEl.style.display = 'flex'; noteEl.style.display = 'none';
+  const idx = STEP_ORDER.indexOf(key);
+  document.querySelectorAll('#steps .st').forEach((el, i) => {
+    el.classList.toggle('done', idx >= 0 && i < idx);
+    el.classList.toggle('now', i === idx);
+  });
+}
+let holdTimer = null, holdLeft = 0;
+const holdEl = document.querySelector('#hold');
+function startHold(seconds) {
+  clearInterval(holdTimer);
+  holdLeft = seconds || 300; // 5:00
+  holdUntil = Date.now() + holdLeft * 1000; /* v5: the hold keeps counting across a reload */
+  saveSession();
+  const tick = () => {
+    const m = Math.floor(holdLeft / 60), s = String(holdLeft % 60).padStart(2, '0');
+    holdEl.textContent = '⏳ Slot held for you — ' + m + ':' + s + ' left. Finish your details or the slot is released.';
+    holdEl.classList.add('show');
+    if (holdLeft <= 0) {
+      clearInterval(holdTimer); holdEl.classList.remove('show');
+      holdUntil = 0; /* v5: hold is over */
+      state.time = null; state.step = 'day';
+      botSay('Your 5-minute hold ran out, so that slot was released. Here are the free slots again — pick a fresh one.', 900);
+      renderSlotPicker(); setStep('slot');
+      return;
+    }
+    holdLeft--;
+  };
+  tick(); holdTimer = setInterval(tick, 1000);
+}
+function clearHold() { clearInterval(holdTimer); holdEl.classList.remove('show'); holdUntil = 0; saveSession(); }
+function mainChips() {
+  setChips([
+    { label: '📅 Book appointment', act: startBooking },
+    { label: '↻ Reschedule', act: startReschedule },
+    { label: '✕ Cancel', act: startCancel },
+    { label: '💰 Fees', act: () => botSay(feeText(), 800) },
+    { label: '🕘 Timings', act: () => botSay('🕘 ' + CLINIC.hours + '.', 800) },
+    { label: '📍 Location', act: showLocation },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
+
+/* ================= intent router (keyword scoring — demo only, not a measured model) ================= */
+/* Policy Agent (v9): emergency / clinical keywords are checked FIRST, deterministically,
+   before any other routing — the router can never override this. Grounded-only: fees, times
+   and slots are read from SERVICES / DOCTORS / BOOKED, never invented. */
+const INTENT_RULES = [
+  { intent: 'emergency', conf: 0.99, re: /\b(emergency|chest pain|heart attack|bleeding|blood|accident|unconscious|fainted|breathless|can.?t breathe|severe pain|fracture|burn)\b/ },
+  { intent: 'reschedule', conf: 0.95, re: /\b(reschedule|re-schedule|move (my|the|an) (appointment|booking|visit)|change (my|the) (appointment|booking|time|date|slot)|postpone|prepone|shift (my|the) appointment)\b/ },
+  { intent: 'cancel_booking', conf: 0.95, re: /\b(cancel (my|the)? ?(appointment|booking|visit|slot)?|i (don.?t|do not) want (to come|the appointment)|call off)\b/ },
+  { intent: 'my_booking', conf: 0.93, re: /\b(my booking|my appointment|booking status|appointment (details|status)|when is my appointment|show my booking)\b/ },
+  { intent: 'ask_fees', conf: 0.92, re: /\b(price|fee|fees|cost|charges?|how much|rate card|consultation (fee|charge))\b/ },
+  { intent: 'book_appointment', conf: 0.94, re: /\b(book|appointment|slot|consult|consultation|see (a|the) (doctor|dentist)|want to see|visit (the )?clinic|checkup|check-up)\b/ },
+  { intent: 'ask_doctor', conf: 0.92, re: /\b(doctor|dentist|dermatologist|ophthalmologist|physician|who (is|are) (the|your)|specialist|dr\.? ?(meera|arjun|kavya|rohan))\b/ },
+  { intent: 'ask_timings', conf: 0.92, re: /\b(timing|timings|hours|open|close|when (are you|do you) open|working hours|opd (timing|hours))\b/ },
+  { intent: 'ask_location', conf: 0.92, re: /\b(where|address|location|directions|how (to|do i) reach|reach (you|the clinic)|parking|nearby|landmark)\b/ },
+  { intent: 'handoff', conf: 0.97, re: /\b(human|agent|real person|person|call me|talk to (someone|a person|staff|reception)|front desk|receptionist)\b/ },
+  { intent: 'greet', conf: 0.95, re: /^(hi+|hello+|hey+|namaste|good (morning|afternoon|evening)|hii+)\b/ },
+  { intent: 'thanks', conf: 0.95, re: /\b(thank(s| you)|thanks a lot|dhanyavad|shukriya)\b/ },
+  { intent: 'yes', conf: 0.90, re: /^(yes|yeah|yep|ok|okay|sure|confirm|correct|haan|ha)\b/ },
+  { intent: 'no', conf: 0.90, re: /^(no|nope|nahi|nah|not now|cancel that)\b/ }
+];
+function extractEntities(text) {
+  const t = text.toLowerCase();
+  const out = [];
+  DOCTORS.forEach(d => { if (t.includes(d.name.toLowerCase()) || t.includes(d.name.split(' ')[1].toLowerCase())) out.push('doctor=' + d.id); });
+  SERVICES.forEach(s => { if (t.includes(s.name.toLowerCase()) || t.includes(s.label.toLowerCase())) out.push('service=' + s.id); });
+  const timeM = t.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
+  if (timeM) out.push('time~' + timeM[0]);
+  if (/\b(today)\b/.test(t)) out.push('day=today');
+  if (/\b(tomorrow)\b/.test(t)) out.push('day=tomorrow');
+  return out.join(', ');
+}
+function detectIntent(text) {
+  const t = text.toLowerCase().trim();
+  for (const r of INTENT_RULES) {
+    if (r.re.test(t)) return [r.intent, r.conf];
+  }
+  return ['fallback', 0.38];
+}
+function feeText() {
+  return 'Consultation fees (sample): ' + SERVICES.map(s => s.name + ' ₹' + s.fee).join(' · ') +
+    '. Pay at the clinic. No online payment is taken in this demo.';
+}
+
+/* ================= shared info answers ================= */
+async function showDoctors() {
+  await botSay('Here are our doctors (sample profiles):', 900);
+  const cards = DOCTORS.map(d =>
+    '<div class="doc-card"><div class="pic">' + d.emoji + '</div><b>' + d.name + '</b>' +
+    '<span>' + d.spec + ' · ⭐ ' + d.rating + '<br>' + d.days + '<br>Consultation ₹' + d.fee + '</span>' +
+    '<button class="btn primary" onclick="pickDoctor(\'' + d.id + '\')">Book ' + d.name.split(' ')[1] + '</button></div>'
+  ).join('');
+  addHtml('<div class="carousel" role="list">' + cards + '</div>');
+  setChips([
+    { label: '📅 Book appointment', act: startBooking },
+    { label: '💰 Fees', act: () => botSay(feeText(), 800) },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
+async function showLocation() {
+  await botSay('📍 ' + CLINIC.address + '. ' + CLINIC.hours + '.', 900);
+  addHtml('<div class="card"><div class="card-head">📍 How to reach us</div>' +
+    '<div class="card-body"><b>Address:</b> ' + CLINIC.address + '<br>' +
+    '<b>Hours:</b> ' + CLINIC.hours + '<br><b>Phone:</b> ' + CLINIC.phone + ' (sample number)<br>' +
+    '<small style="color:#667781">Sample address for this demo.</small></div>' +
+    '<div class="card-actions"><button class="btn primary" onclick="window.open(\'' + CLINIC.mapUrl + '\',\'_blank\')">🗺️ Open in Maps</button>' +
+    '<button class="btn" onclick="startBooking()">📅 Book appointment</button></div></div>');
+  setChips([
+    { label: '📅 Book appointment', act: startBooking },
+    { label: '🕘 Timings', act: () => botSay('🕘 ' + CLINIC.hours + '.', 800) },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
+async function emergencyHandoff(reason) {
+  await botSay('🚨 This sounds urgent — please do not wait for a chat reply. Call the clinic or your local emergency number right away.', 900, { emergency: true });
+  addHtml('<div class="card"><div class="card-head red">🚨 Emergency — human help now</div>' +
+    '<div class="card-body"><b>Detected:</b> ' + escapeHtml(reason || 'urgent symptoms') + '<br>' +
+    'This bot cannot give medical advice. A staff member is being alerted in this demo flow.<br>' +
+    '<b>Clinic (sample):</b> ' + CLINIC.phone + '<br>' +
+    '<small style="color:#667781">In production this opens a priority live-agent queue and, where the clinic enables it, an emergency call.</small></div>' +
+    '<div class="card-actions"><a class="btn primary" style="text-decoration:none" href="tel:108">📞 Call 108 (India emergency)</a>' +
+    '<button class="btn" onclick="handoff(\'emergency\')">👩‍💼 Connect to front desk</button></div></div>');
+  setChips([
+    { label: '👩‍💼 Connect to front desk', act: () => handoff('emergency') },
+    { label: '← Back to bot', act: () => botSay('Back with me. For anything urgent, please call — I am only a booking assistant.', 700) }
+  ]);
+}
+
+/* ================= booking flow ================= */
+async function startBooking() {
+  state.step = 'service'; setStep('service');
+  await botSay('Sure! Which service do you need? 👇', 900);
+  setChips(SERVICES.map(s => ({ label: s.icon + ' ' + s.label + ' · ₹' + s.fee, act: () => pickService(s.id) }))
+    .concat([{ label: 'Talk to human', act: () => handoff('general') }]));
+}
+/* v5: factored out of pickService so a restored 'doctor' step can re-render it */
+function renderDoctorCards(serviceId) {
+  const docs = DOCTORS.filter(d => d.service === serviceId);
+  const cards = docs.map(d =>
+    '<div class="doc-card"><div class="pic">' + d.emoji + '</div><b>' + d.name + '</b>' +
+    '<span>' + d.spec + ' · ⭐ ' + d.rating + '<br>' + d.days + '<br>Consultation ₹' + d.fee + '</span>' +
+    '<button class="btn primary" onclick="pickDoctor(\'' + d.id + '\')">Book ' + d.name.split(' ')[1] + '</button></div>'
+  ).join('');
+  addHtml('<div class="carousel" role="list">' + cards + '</div>');
+}
+async function pickService(id) {
+  const s = SERVICES.find(x => x.id === id);
+  state.service = s; state.step = 'doctor'; setStep('doctor');
+  await botSay('Great — ' + s.name + ' (₹' + s.fee + '). Pick a doctor:', 900);
+  renderDoctorCards(s.id);
+  setChips([
+    { label: '← All services', act: startBooking },
+    { label: '👩‍⚕️ All doctors', act: showDoctors },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
+window.pickDoctor = async function (id) {
+  state.doctor = DOCTORS.find(d => d.id === id);
+  state.service = SERVICES.find(s => s.id === state.doctor.service);
+  state.step = 'day'; setStep('slot');
+  addMsg(state.doctor.name, 'user');
+  await botSay('Excellent choice — ' + state.doctor.name + ' (' + state.doctor.spec + ', ₹' + state.doctor.fee +
+    ', ' + state.doctor.days + '). Pick a day:', 900);
+  renderSlotPicker();
+};
+function dayList() {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    return { i, wd: d.toLocaleDateString('en-IN', { weekday: 'short' }), md: d.getDate() + ' ' + d.toLocaleDateString('en-IN', { month: 'short' }) };
+  });
+}
+function renderSlotPicker() {
+  const days = dayList();
+  const strip = days.map(d =>
+    '<button class="day ' + (d.i === state.dayIdx ? 'sel' : '') + '" onclick="pickDay(' + d.i + ')"><b>' + d.wd + '</b><span>' + d.md + '</span></button>'
+  ).join('');
+  const grid = SLOT_TIMES.map(t => {
+    const booked = (BOOKED[state.dayIdx] || []).includes(t) ||
+      (state.booking && state.booking.dayIdx === state.dayIdx && state.booking.time === t && state.step === 'resched_day');
+    return '<button class="slot ' + (state.time === t ? 'sel' : '') + ' ' + (booked ? 'booked' : '') + '" ' +
+      (booked ? 'disabled' : '') + ' onclick="pickSlot(\'' + t + '\')">' + t + (booked ? ' · Full' : '') + '</button>';
+  }).join('');
+  addHtml('<div class="card"><div class="card-body"><div class="day-strip">' + strip + '</div>' +
+    '<div class="slots">' + grid + '</div>' +
+    '<small style="color:#667781">Tap a green slot — greyed slots are already booked (sample data).</small></div></div>');
+  slotPickerChips();
+}
+/* v5: factored out of renderSlotPicker so a restored 'day' step can re-derive its
+   chips without re-adding the picker card that is already in the transcript */
+function slotPickerChips() {
+  if (!state.service) { mainChips(); return; }
+  setChips([
+    { label: '← Change doctor', act: () => pickService(state.service.id) },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
+window.pickDay = function (i) { state.dayIdx = i; state.time = null; renderSlotPicker(); };
+window.pickSlot = async function (t) {
+  state.time = t;
+  addMsg('Slot: ' + slotLabel() + ' at ' + t, 'user');
+  if (state.step === 'resched_day') { confirmReschedule(); return; }
+  state.step = 'name'; setStep('details'); startHold();
+  await botSay('✅ ' + slotLabel() + ' at ' + t + ' is held for you for 5 minutes. What is your full name?', 900);
+  setChips([]); input.focus();
+};
+function slotLabel() {
+  const d = new Date(); d.setDate(d.getDate() + state.dayIdx);
+  return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+function bookingId() {
+  return 'SC-' + new Date().getFullYear() + '-' + String(Math.floor(100 + Math.random() * 900));
+}
+async function confirmCard() {
+  state.step = 'confirm'; setStep('done');
+  /* v5: assign the booking BEFORE clearHold saves, so a reload in this window
+     never persists a 'confirm' step with no booking (which validation rejects) */
+  state.booking = {
+    id: bookingId(), service: state.service, doctor: state.doctor,
+    dayIdx: state.dayIdx, time: state.time, name: state.name, phone: state.phone
+  };
+  clearHold();
+  refreshDebug();
+  await botSay('Here is your booking summary — please confirm:', 900);
+  addHtml(bookingCardHtml(state.booking, '✅ Appointment Confirmed'));
+  setChips([
+    { label: '👍 All good', act: () => botSay('Done! We will remind you 24 hrs and 2 hrs before your visit. See you soon! 🙏', 800) },
+    { label: '↻ Reschedule', act: startReschedule },
+    { label: '✕ Cancel', act: startCancel },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
+function bookingCardHtml(b, title) {
+  const d = new Date(); d.setDate(d.getDate() + b.dayIdx);
+  const when = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }) + ' at ' + b.time;
+  return '<div class="card" role="group" aria-label="Appointment confirmation">' +
+    '<div class="card-head">' + title + '</div><div class="card-body">' +
+    '<b>Booking ID:</b> ' + escapeHtml(b.id) + '<br>' +
+    '<b>Patient:</b> ' + escapeHtml(b.name) + ' · ' + escapeHtml(b.phone) + '<br>' +
+    '<b>Doctor:</b> ' + escapeHtml(b.doctor.name) + ' (' + escapeHtml(b.doctor.spec) + ')<br>' +
+    '<b>Service:</b> ' + escapeHtml(b.service.name) + '<br>' +
+    '<b>When:</b> ' + when + '<br>' +
+    '<b>Fee:</b> ₹' + b.doctor.fee + ' (pay at clinic)<br>' +
+    '<b>Reminders:</b> 24 hrs + 2 hrs before, with Confirm / Reschedule / Cancel in this chat (production behaviour)<br>' +
+    '<b>Where:</b> ' + CLINIC.address + '</div>' +
+    '<div class="card-actions">' +
+    '<button class="btn primary" onclick="downloadICS()">📅 Add to Calendar</button>' +
+    '<button class="btn" onclick="window.open(\'' + CLINIC.mapUrl + '\',\'_blank\')">📍 Directions</button>' +
+    '<button class="btn" onclick="startReschedule()">↻ Reschedule</button>' +
+    '<button class="btn danger" onclick="startCancel()">✕ Cancel</button></div></div>';
+}
+window.downloadICS = function () {
+  const b = state.booking; if (!b) return;
+  const d = new Date(); d.setDate(d.getDate() + b.dayIdx);
+  const parts = b.time.split(':');
+  const pad = n => String(n).padStart(2, '0');
+  const dt = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + parts[0] + parts[1] + '00';
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:' + b.id + '@sunriseclinic.demo',
+    'DTSTART:' + dt, 'SUMMARY:Appointment — ' + b.doctor.name + ' (' + b.service.name + ')',
+    'LOCATION:' + CLINIC.address.replace(/,/g, '\\,'), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = 'appointment-' + b.id + '.ics'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+/* ================= reschedule flow ================= */
+async function startReschedule() {
+  if (!state.booking) {
+    await botSay('There is no booking in this demo session yet — book one first and I can move it for you. 🙂', 900);
+    setChips([{ label: '📅 Book appointment', act: startBooking }, { label: 'Talk to human', act: () => handoff('general') }]);
+    return;
+  }
+  state.step = 'resched_day'; state.time = null; setStep('resched');
+  await botSay('No problem — let\'s move your appointment (' + state.booking.id + ', currently ' +
+    slotLabel() + ' at ' + state.booking.time + '). Pick a new day:', 900);
+  renderSlotPicker();
+}
+async function confirmReschedule() {
+  const b = state.booking;
+  const d = new Date(); d.setDate(d.getDate() + b.dayIdx);
+  const oldWhen = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) + ' at ' + b.time;
+  b.dayIdx = state.dayIdx; b.time = state.time; state.step = 'confirm'; clearHold(); setStep('done');
+  refreshDebug();
+  await botSay('Moved! Your appointment is now ' + slotLabel() + ' at ' + b.time + ' (was ' + oldWhen + ').', 900);
+  addHtml(bookingCardHtml(b, '↻ Appointment Rescheduled'));
+  setChips([
+    { label: '👍 All good', act: () => botSay('Done — see you then! 🙏', 800) },
+    { label: '✕ Cancel', act: startCancel },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
+
+/* ================= cancel flow ================= */
+async function startCancel() {
+  if (!state.booking) {
+    await botSay('There is no booking in this demo session to cancel. Want to book one instead?', 900);
+    setChips([{ label: '📅 Book appointment', act: startBooking }, { label: 'Talk to human', act: () => handoff('general') }]);
+    return;
+  }
+  state.step = 'cancel_confirm';
+  await botSay('Cancel appointment ' + state.booking.id + ' — ' + state.booking.doctor.name + ', ' +
+    slotLabel() + ' at ' + state.booking.time + '?', 900);
+  setChips([
+    { label: 'Yes, cancel it', act: doCancel },
+    { label: 'No, keep it', act: () => { state.step = 'confirm'; botSay('Kept! Your appointment stays as booked. 🙂', 800); } },
+    { label: '↻ Reschedule instead', act: startReschedule }
+  ]);
+}
+async function doCancel() {
+  const id = state.booking.id;
+  state.booking = null;
+  Object.assign(state, { step: 'greet', service: null, doctor: null, time: null, name: null, phone: null });
+  refreshDebug();
+  clearHold(); setStep(null);
+  await botSay('Your appointment ' + id + ' is cancelled. The slot is free again. Need anything else?', 900);
+  await botSay('Production behaviour: the freed slot is now offered to the next patient on the waitlist, so it does not sit empty. Want to book a new slot for yourself instead?', 900);
+  setChips([
+    { label: '📅 Book a new slot', act: startBooking },
+    { label: '🕘 Timings', act: () => botSay('🕘 ' + CLINIC.hours + '.', 800) },
+    { label: 'Talk to human', act: () => handoff('general') }
+  ]);
+}
+window.startReschedule = startReschedule;
+window.startCancel = startCancel;
+window.startBooking = startBooking;
+
+/* ================= human handoff ================= */
+async function handoff(context) {
+  $('#presence').textContent = 'connecting you to the front desk…';
+  await botSay('Connecting you to our front desk — no need to repeat anything, I have passed on your details. 🙏', 1100);
+  const b = state.booking;
+  addHtml('<div class="card"><div class="card-head">👩‍💼 Human handoff</div><div class="card-body">' +
+    '<b>Context:</b> ' + escapeHtml(context || 'general') + '<br>' +
+    '<b>Passed to agent:</b> ' + (state.service ? escapeHtml(state.service.name) : '—') + ' · ' +
+    (state.doctor ? escapeHtml(state.doctor.name) : '—') + ' · ' + (state.name || '—') + '<br>' +
+    (b ? '<b>Booking:</b> ' + escapeHtml(b.id) + ' · ' + slotLabel() + ' at ' + b.time + '<br>' : '') +
+    'Expected wait: <b>under 5 minutes</b> · Team hours: 9 AM – 9 PM<br>' +
+    'Policy Agent: grounded-only reply — no invented fees or times; transcript + slots passed to staff.<br>' +
+    '<small style="color:#667781">Demo — in production this opens a live-agent queue.</small></div></div>');
+  setChips([{ label: '← Back to bot', act: () => botSay('Back with me! How can I help?', 700) }]);
+  $('#presence').textContent = 'online · replies instantly';
+}
+
+/* ================= chip + free-text handling ================= */
+async function handleChip(c) { if (c.act) c.act(); }
+async function handleText(text) {
+  const t0 = performance.now();
+  const [intent, conf] = detectIntent(text);
+  const entities = extractEntities(text);
+  lastDetect = [intent, conf, entities];
+  setDebug(intent, conf, entities);
+  state.strikes = intent === 'fallback' ? state.strikes + 1 : 0;
+
+  /* in-flow captures take priority over intent routing */
+  if (state.step === 'name') {
+    if (text.trim().length < 2) { await botSay('Could you share your full name so we can register the appointment?', 800); return; }
+    state.name = text.trim(); state.step = 'phone';
+    await botSay('Thanks, ' + state.name.split(' ')[0] + '! And your 10-digit mobile number for reminders?', 900);
+    return;
+  }
+  if (state.step === 'phone') {
+    const raw = text.replace(/\D/g, '');
+    /* strip country code only when a full 12-digit +91 number was given —
+       a 10-digit mobile legitimately starting with 91 must not be mangled */
+    const digits = raw.length === 12 && raw.startsWith('91') ? raw.slice(2) : raw;
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      await botSay('That number doesn\'t look right — please share a 10-digit Indian mobile number.', 800); return;
+    }
+    state.phone = digits;
+    await botSay('Perfect, verifying the slot one last time…', 900);
+    confirmCard(); return;
+  }
+  if (state.step === 'cancel_confirm') {
+    if (intent === 'yes') { doCancel(); return; }
+    if (intent === 'no') { state.step = 'confirm'; await botSay('Kept! Your appointment stays as booked. 🙂', 800); return; }
+  }
+
+  /* intent routing */
+  if (intent === 'emergency') return emergencyHandoff(text);
+  if (intent === 'reschedule') return startReschedule();
+  if (intent === 'cancel_booking') return startCancel();
+  if (intent === 'my_booking') {
+    if (!state.booking) {
+      await botSay('No booking in this demo session yet. Book one and I will show it here any time.', 900);
+      mainChips(); return;
+    }
+    await botSay('Here is your current booking:', 900);
+    addHtml(bookingCardHtml(state.booking, '📋 Your Booking'));
+    setChips([
+      { label: '↻ Reschedule', act: startReschedule },
+      { label: '✕ Cancel', act: startCancel },
+      { label: '📍 Directions', act: showLocation }
+    ]);
+    return;
+  }
+  if (intent === 'book_appointment') {
+    const doc = DOCTORS.find(d => text.toLowerCase().includes(d.name.toLowerCase()) ||
+      text.toLowerCase().includes(d.name.split(' ')[1].toLowerCase()));
+    if (doc) { pickDoctor(doc.id); return; }
+    return startBooking();
+  }
+  if (intent === 'ask_fees') return botSay(feeText(), 900);
+  if (intent === 'ask_doctor') return showDoctors();
+  if (intent === 'ask_timings') return botSay('🕘 We are open ' + CLINIC.hours + '.', 900);
+  if (intent === 'ask_location') return showLocation();
+  if (intent === 'handoff') return handoff('user request');
+  if (intent === 'thanks') { await botSay('You\'re welcome! Anything else I can help with?', 800); mainChips(); return; }
+  if (intent === 'greet') {
+    await botSay('Hello! 👋 I\'m the Sunrise Clinic assistant. I can book appointments, share timings and fees, or connect you to our front desk.', 900);
+    mainChips(); return;
+  }
+  /* fallback: one clarification, then human */
+  if (state.strikes === 1) {
+    await botSay('I didn\'t quite catch that. Here\'s what I can do:', 800);
+    mainChips();
+  } else {
+    state.strikes = 0;
+    await botSay('Let me connect you to a person — they\'ll sort this out in a moment.', 800);
+    handoff('fallback after 2 unclear messages');
+  }
+  void t0;
+}
+
+/* ================= voice in / out (Web Speech API — free, no key) ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) $('#micBtn').style.display = 'none';
+let rec = null;
+$('#micBtn').onclick = () => {
+  if (!SR) return;
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true;
+  rec.onresult = e => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join('');
+    input.value = t;
+    if (e.results[e.results.length - 1].isFinal) { rec.stop(); send(); }
+  };
+  rec.onend = () => { rec = null; $('#micBtn').classList.remove('listening'); };
+  rec.onerror = () => { rec = null; $('#micBtn').classList.remove('listening'); };
+  rec.start(); $('#micBtn').classList.add('listening');
+};
+function speakTextEl(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-IN'; u.rate = 1;
+  speechSynthesis.speak(u);
+}
+window.speakText = function (btn) {
+  const bubble = btn.closest('.bubble');
+  const text = bubble.textContent.replace(/🔊|✓✓|\d{2}:\d{2}/g, '').trim();
+  speakTextEl(text);
+};
+
+/* ================= send + top bar + try-it list + boot ================= */
+function send() {
+  const v = input.value.trim(); if (!v) return;
+  input.value = ''; addMsg(v, 'user'); handleText(v);
+}
+$('#sendBtn').onclick = send;
+input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+$('#debugToggle').onclick = function () {
+  state.debugOn = !state.debugOn;
+  this.setAttribute('aria-pressed', String(state.debugOn));
+  this.textContent = 'Debug strip: ' + (state.debugOn ? 'on' : 'off');
+  debugEl.classList.toggle('hidden', !state.debugOn);
+  document.querySelector('#debugCap').classList.toggle('hidden', !state.debugOn);
+  if (state.debugOn) setDebug('—', 0, '—');
+  saveSession(); /* v5: keep the toggle choice across reloads */
+};
+$('#voiceToggle').onclick = function () {
+  state.voiceReplies = !state.voiceReplies;
+  this.setAttribute('aria-pressed', String(state.voiceReplies));
+  this.textContent = 'Voice replies: ' + (state.voiceReplies ? 'on' : 'off');
+  if (!state.voiceReplies && 'speechSynthesis' in window) speechSynthesis.cancel();
+  saveSession(); /* v5: keep the toggle choice across reloads */
+};
+$('#resetBtn').onclick = () => { clearSession(); location.reload(); }; /* v5: restart clears the saved chat */
+input.addEventListener('input', saveSoon); /* v5: save the unsent draft, debounced */
+window.addEventListener('pagehide', saveSession); /* v5: last-chance save on close/reload */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(); });
+
+const TRY_PROMPTS = [
+  'Book an appointment', 'I want to see the dentist', 'What are your fees?',
+  'Who is Dr Kavya?', 'What time do you open?', 'Where is the clinic?',
+  'My booking', 'What is my booking?', 'Reschedule my appointment',
+  'Move my appointment to tomorrow', 'Cancel my appointment',
+  'I have chest pain', 'Talk to a human', 'Is Dr Meera available today?', 'asdkfjhasd'
+];
+TRY_PROMPTS.forEach(p => {
+  const b = document.createElement('button');
+  b.textContent = '“' + p + '”';
+  b.onclick = () => { addMsg(p, 'user'); handleText(p); };
+  $('#tryList').appendChild(b);
+});
+
+(async function boot() {
+  /* v5: a saved chat from today resumes mid-flow instead of starting over */
+  if (await restoreSession()) return;
+  await botSay('Hello! 👋 Welcome to Sunrise Clinic. I can book your appointment in under a minute — or answer timings, fees, doctors and directions.', 1200);
+  mainChips();
+})();
+</script>
+</body>
+</html>

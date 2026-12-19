@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Counter Flip — Be the Customer, Then Be the Owner (Demo)</title>
-<meta name="description" content="A 60-second interactive demo: first you play the customer messaging a business on WhatsApp, then you flip the counter and see exactly what the owner sees — lead score, value, follow-up. Sample data only, nothing is sent.">
+<meta name="description" content="A 60-second interactive demo: first you play the customer messaging a business on WhatsApp, then you flip the counter and see exactly what the owner sees">
 <style>
   :root{
     --bg:#0a0f0d; --card:#121a17; --card2:#0f1513; --ink:#eef5f0; --muted:#9db3a8;
@@ -109,6 +109,7 @@
   .btn.go{background:var(--green);color:#052e16}
   .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
   .btn:disabled{opacity:.5;cursor:not-allowed}
+  .micro{color:var(--muted);font-size:.86rem;text-align:center;margin-top:10px}
   /* owner view (back of phone) */
   .owner{background:#0f1513;color:var(--ink);border-radius:36px;border:10px solid #1f2c34;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden;height:640px;display:flex;flex-direction:column}
   .owner-head{background:linear-gradient(135deg,#1b2a23,#12291d);padding:16px;border-bottom:1px solid var(--line)}
@@ -141,7 +142,64 @@
   .sources li{color:var(--muted);font-size:.86rem;margin:4px 0 4px 18px}
   .sources a{color:#8fd6a8;word-break:break-all}
   @media (prefers-reduced-motion:reduce){.flipper{transition:none}.msg{animation:none}.typing i{animation:none}}
+
+  /* --- Round 8 · 3D tilt depth (learned 19 Dec 2026: CSS 3D tilt-card pattern) --- */
+  /* Source: https://cssplayground.com/blog/css-3d-perspective-tilt-and-specular-glare-card-guide/ */
+  /* + https://enrichr.dev/blog/3d-card-tilt-hover-effect.html — perspective on the parent, */
+  /* preserve-3d + translateZ parallax layers, radial-gradient specular glare, max ~8deg, */
+  /* fine-pointer guard + prefers-reduced-motion off. No new dependencies, no new fonts. */
+  .tilt-scene{position:relative;z-index:0;perspective:1200px;perspective-origin:50% 35%}
+  .stage{--mx:0;--my:0;transform-style:preserve-3d;transform:rotateX(calc(var(--my)*-8deg)) rotateY(calc(var(--mx)*8deg));transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
+  .stage.tilting{transition:transform .07s linear}
+  /* Parallax depth layers: the two faces of the flipper sit 26px either side of the */
+  /* flip plane, so the phone reads as a real 52px-thick slab when it tilts/flips. */
+  .face.front{transform:translateZ(26px)}
+  .face.back{transform:rotateY(180deg) translateZ(26px)}
+  /* Specular glare: floats 60px above the phone, light follows the cursor. */
+  .tilt-glare{position:absolute;left:50%;top:0;width:min(100%,400px);height:100%;transform:translateX(-50%) translateZ(60px);border-radius:36px;pointer-events:none;opacity:0;transition:opacity .3s ease;mix-blend-mode:screen;background:radial-gradient(460px circle at calc((var(--mx) + .5)*100%) calc((var(--my) + .5)*100%),rgba(255,255,255,.16),rgba(255,255,255,0) 62%)}
+  .tilt-scene:hover .tilt-glare{opacity:1}
+  /* Cast depth shadow: soft ellipse under the phone, drifts opposite the tilt. */
+  .tilt-shadow{position:absolute;left:50%;bottom:-12px;width:min(76%,340px);height:26px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);filter:blur(8px);transform:translate(calc(-50% + var(--mx)*-16px),calc(var(--my)*-10px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  @media (prefers-reduced-motion:reduce){.stage{transform:none!important}.tilt-glare,.tilt-shadow{display:none}}
+  @media (hover:none){.stage{transform:none}.tilt-glare{display:none}}
 </style>
+<link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/counter-flip-demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swarnnim Agnihotri — WhatsApp Lead Systems">
+<meta property="og:title" content="The Counter Flip — Be the Customer, Then Be the Owner (Demo)">
+<meta property="og:description" content="A 60-second interactive demo: first you play the customer messaging a business on WhatsApp, then you flip the counter and see exactly what the owner sees">
+<meta property="og:url" content="https://swarnnim.github.io/freelancing-samples/counter-flip-demo/">
+<meta property="og:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Counter Flip — Be the Customer, Then Be the Owner (Demo)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Counter Flip — Be the Customer, Then Be the Owner (Demo)">
+<meta name="twitter:description" content="A 60-second interactive demo: first you play the customer messaging a business on WhatsApp, then you flip the counter and see exactly what the owner sees">
+<meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "The Counter Flip",
+  "url": "https://swarnnim.github.io/freelancing-samples/counter-flip-demo/",
+  "description": "A 60-second interactive demo: first you play the customer messaging a business on WhatsApp, then you flip the counter and see exactly what the owner sees",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires a modern web browser with JavaScript enabled",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": 0
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Swarnnim Agnihotri",
+    "url": "https://www.linkedin.com/in/swarnnim-agnihotri-91b1753aa"
+  },
+  "inLanguage": "en"
+}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -222,7 +280,9 @@
 
   <!-- RIGHT: the phone -->
   <div>
+    <div class="tilt-scene" id="tiltScene">
     <div class="stage">
+      <div class="tilt-glare" aria-hidden="true"></div>
       <div class="flipper" id="flipper">
         <!-- FRONT: customer view -->
         <div class="face front">
@@ -262,10 +322,13 @@
         </div>
       </div>
     </div>
+    <div class="tilt-shadow" aria-hidden="true"></div>
+    </div>
     <div class="flipbar">
-      <button class="btn go" id="flipBtn" disabled>🔄 Flip the counter — see the owner's side</button>
+      <button class="btn go" id="flipBtn" disabled>🔄 See the owner's side</button>
       <button class="btn ghost" id="resetBtn">↺ Restart demo</button>
     </div>
+    <p class="micro" id="flipHint">Unlocks once you confirm a booking — about 30 seconds in. Nothing you type is sent anywhere.</p>
 
     <section class="card result" id="resultCard" hidden>
       <h2>Your 60-second result</h2>
@@ -273,9 +336,10 @@
       <p class="hint" id="resLine" style="margin-top:6px"></p>
       <div class="cta-row">
         <a class="cta-wa" id="waCta" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20Counter%20Flip%20demo%20%E2%80%94%20please%20send%20me%20a%20sample%20for%20my%20business" target="_blank" rel="noopener">💬 WhatsApp Swarnnim — send me a sample for my business</a>
-        <button class="cta-copy" id="copyBtn">📋 Copy my demo summary</button>
-        <button class="cta-copy" id="dlBtn">⬇ Download summary (.md)</button>
+        <button class="cta-copy" id="copyBtn">📋 Copy my 60-second result</button>
+        <button class="cta-copy" id="dlBtn">⬇ Download my result (.md)</button>
       </div>
+      <p class="micro" style="margin-top:10px">The WhatsApp message is pre-filled — you just press send. No signup, and no call unless you ask for one.</p>
       <p class="fine">Prices for a build are quoted after discovery — the clinic Lead System on Sam's samples page is Rs 14,999, Agent Care Rs 4,999/mo. Nothing in this demo is a quote for your business.</p>
     </section>
   </div>
@@ -454,12 +518,47 @@ $("flipBtn").onclick=()=>{ startClock(); $("flipper").classList.add("flipped"); 
   setTimeout(()=>$("flipBack").focus(),750); };
 $("flipBack").onclick=()=>$("flipper").classList.remove("flipped");
 $("resetBtn").onclick=()=>{ clearInterval(clockInt); startedAt=null; secsLeft=60; $("clock").textContent="60"; $("replyPill").textContent="⏱ reply: —"; loadNiche(niche); markStep(1); };
-$("copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(summaryText()); $("copyBtn").textContent="✓ Copied — paste it anywhere"; setTimeout(()=>$("copyBtn").textContent="📋 Copy my demo summary",2500);}catch(e){ alert(summaryText()); } };
+$("copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(summaryText()); $("copyBtn").textContent="✓ Copied — paste it anywhere"; setTimeout(()=>$("copyBtn").textContent="📋 Copy my 60-second result",2500);}catch(e){ alert(summaryText()); } };
 $("dlBtn").onclick=()=>{ const blob=new Blob([summaryText()+"\n\nAssumptions: monthly value = enquiries/day x 30 x share-lost x conversion x avg value. Share-lost default 23% = HBR 2011 audit share never replied. Sources in the demo page footer.\n"],{type:"text/markdown"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="counter-flip-demo-summary.md"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
 /* deep link: ?niche=clinic|coaching|d2c|realtor */
 (function(){ let k="clinic"; try{ k=new URL(location.href).searchParams.get("niche")||"clinic"; }catch(e){}
   if(!NICHES[k]) k="clinic"; loadNiche(k); calc(); markStep(1); })();
+
+/* --- Round 8 · 3D tilt: mouse-tilt phone stage (fine pointer + motion OK only) --- */
+/* Pattern: normalised pointer position -> --mx/--my CSS vars (-0.5..0.5); CSS derives */
+/* rotateX/rotateY (max 8deg), glare position and shadow drift. Rect cached per frame */
+/* via rAF, not per pointermove. Touch / reduced-motion / no-JS: page stays flat and */
+/* fully usable — tilt is decoration only, never gates the demo. */
+(function(){
+  var scene=document.getElementById("tiltScene");
+  if(!scene) return;
+  var stage=scene.querySelector(".stage");
+  var fine=window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!fine||reduced||!stage) return;
+  var raf=null;
+  function setTilt(e){
+    var r=stage.getBoundingClientRect();
+    var mx=Math.max(-0.5,Math.min(0.5,(e.clientX-r.left)/r.width-0.5));
+    var my=Math.max(-0.5,Math.min(0.5,(e.clientY-r.top)/r.height-0.5));
+    scene.style.setProperty("--mx",mx.toFixed(3));
+    scene.style.setProperty("--my",my.toFixed(3));
+  }
+  scene.addEventListener("pointermove",function(e){
+    if(e.pointerType==="touch") return;
+    stage.classList.add("tilting");
+    if(raf) return;
+    raf=requestAnimationFrame(function(){ raf=null; setTilt(e); });
+  });
+  function reset(){
+    stage.classList.remove("tilting");
+    scene.style.setProperty("--mx","0");
+    scene.style.setProperty("--my","0");
+  }
+  scene.addEventListener("pointerleave",reset);
+  scene.addEventListener("pointercancel",reset);
+})();
 </script>
 </body>
 </html>
