@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Build Your Bot in 3D — WhatsApp Agent Configurator | Sam10</title>
+<meta name="description" content="Pick features and watch your WhatsApp agent build itself in 3D. Real pricing only.">
+<!--
+  Round 7 (19 Dec 2026) — Learning Lane 1 findings applied:
+  F1: Three.js r128 global script → three@0.187.0 ES module, unpkg → jsdelivr fallback chain.
+  F2: Budget in shared/perf-budget.md — ~14 draw calls, inside budget; no instancing needed.
+  F5: shared/adaptive-quality.js — hysteresis DPR, boot step-down, off-screen pause, compileAsync.
+  F6: Poster first paint, html.no-webgl fallback, reduced-motion still, aria-hidden canvas.
+      Spline prototype is a SEPARATE file (configurator-spline-prototype.html) — never ships
+      to this client page without a Boss decision (Finding 7).
+  Cycle 2 (19 Dec 2026):
+  F2: WebGLRenderer only — no WebGPURenderer (see shared/perf-budget.md).
+  F4: GLB loader wired to extensionsRequired (loadModel below); no GLB ships
+      without the shared/asset-pipeline.md gate (gltf-transform inspect).
+  F7: 12 s watchdog → poster (never spinner), webglcontextlost → still, ?diag=halve, explicit dispose().
+-->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070A09;color:#eef2ff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{display:grid;grid-template-columns:1.15fr .85fr;min-height:100vh}
+#stage{position:relative;min-height:52vh;background:radial-gradient(600px 400px at 50% 30%,#16204a,#070A09);aspect-ratio:auto}
+#stage canvas{display:block;width:100%;height:100%}
+#poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(600px 400px at 50% 30%,#16204a,#070A09);text-align:center;padding:20px}
+#poster .bot-glyph{font-size:64px;line-height:1}
+#poster p{color:#c6cdea;max-width:420px;line-height:1.55;margin:0}
+html.gl-live #poster{display:none}
+html.no-webgl #stage canvas{display:none}
+html.no-webgl #poster{display:flex}
+.stage-label{position:absolute;top:14px;left:14px;background:#ff3b5c;color:#fff;padding:6px 10px;border-radius:999px;font-size:11px;letter-spacing:.12em;font-weight:800;z-index:2}
+.stage-hint{position:absolute;bottom:12px;left:14px;right:14px;font-size:12px;color:#9aa3c0;text-align:center;z-index:2}
+.panel{padding:26px 24px 34px;border-left:1px solid rgba(255,255,255,.1)}
+h1{font-size:clamp(26px,4vw,38px);line-height:1;margin:6px 0 8px;letter-spacing:-.02em}
+p.lede{color:#c6cdea;line-height:1.55;margin:0 0 18px}
+.feat{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:13px;margin:9px 0;cursor:pointer;background:rgba(255,255,255,.03)}
+.feat.on{border-color:#4ade80;background:rgba(34,197,94,.12)}
+.feat input{width:20px;height:20px;margin-top:2px;accent-color:#22c55e}
+.feat b{display:block}.feat span{font-size:13px;color:#9aa3c0;line-height:1.45}
+.feat .price{margin-left:auto;font-weight:800;white-space:nowrap}
+.total{background:#fff;color:#111;border-radius:16px;padding:16px;margin-top:18px}
+.total .row{display:flex;justify-content:space-between;padding:3px 0}.total .big{font-size:28px;font-weight:800}
+.total .tier{font-weight:800;color:#065f46}
+button{width:100%;border:0;border-radius:999px;padding:14px;background:#111;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:12px}
+.fine{font-size:11px;color:#8b93b0;line-height:1.5;margin-top:12px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}.panel{border-left:0}#stage{min-height:46vh}}
+/* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
+body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Action 5 (Gemini): Tier-3 static hero keeps depth via CSS 3D tilt. */
+html.tier-3 [data-tilt]{transition:transform .25s ease}
+</style></head><body>
+<div class="wrap">
+<div id="stage" data-tilt><span class="stage-label">3D CONFIGURATOR — LIVE BUILD</span>
+<div id="poster" aria-hidden="true"><div class="bot-glyph">🤖</div><p><strong>Your WhatsApp agent, in 3D.</strong><br>Tick a feature on the right and a part appears on the bot.</p></div>
+<div class="stage-hint">Drag to orbit • Your bot assembles as you tick features</div></div>
+<div class="panel"><span style="font-size:11px;letter-spacing:.18em;color:#8b93b0">WHATSAPP AGENT — PICK WHAT IT DOES</span>
+<h1>Watch your bot<br>build itself.</h1>
+<p class="lede">Tick a feature, a part appears in 3D. No faked demos — this is the shape of the system you'd actually get.</p>
+<div id="feats"></div>
+<div class="total"><div class="row"><span>Your build</span><b class="big" id="price">₹7,999</b></div>
+<div class="row"><span>Recommended tier</span><b class="tier" id="tier">Launch — ₹7,999</b></div>
+<div class="row" style="font-size:13px;color:#444"><span>Deposit to start (50% advance)</span><b id="advance">₹4,000</b></div></div>
+<button id="reset">Reset build</button>
+<p class="fine">Real pricing only: Launch ₹7,999 • Lead System ₹14,999 • Growth ₹29,999. Feature prices below are illustrative add-ons inside those tiers — the tier price is what you pay, not the sum. 50% advance, written scope. No faked clients or results.</p>
+</div></div>
+<noscript><p style="padding:24px">The configurator needs JavaScript for the 3D bot. The features and prices on this page: Launch ₹7,999 · Lead System ₹14,999 · Growth ₹29,999.</p></noscript>
+<script type="module">
+"use strict";
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { routeTier, applyTier3Static, scheduleAfterFirstPaint } from '../shared/tier-routing.js';
+
+function webglOK() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch (e) { return false; }
+}
+function noWebgl() { document.documentElement.classList.add('no-webgl'); }
+const THREE_URLS = [
+  'https://unpkg.com/three@0.187.0/build/three.module.js',
+  'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
+];
+async function loadThree(i) {
+  i = i || 0;
+  if (i >= THREE_URLS.length) return null;
+  try { return await import(THREE_URLS[i]); }
+  catch (e) { return loadThree(i + 1); }
+}
+
+const FEATS = [
+  { id: 'reply', name: 'Instant reply, 24/7', desc: 'Answers in seconds, day or night, in your tone.', add: 0, part: 'core' },
+  { id: 'qualify', name: 'Qualification questions', desc: 'Service, budget range, preferred time — before you call.', add: 3000, part: 'antenna' },
+  { id: 'booking', name: 'Self-booking + calendar', desc: 'Real availability, confirmation and invite sent.', add: 4000, part: 'arms' },
+  { id: 'pay', name: 'Advance collection', desc: '50% advance at booking, reminder before the slot.', add: 3000, part: 'chest' },
+  { id: 'follow', name: 'Follow-up engine', desc: 'Polite nudges for ghosted enquiries. No manual chasing.', add: 3000, part: 'halo' },
+  { id: 'voice', name: 'Voice-note handling', desc: 'Understands voice notes and replies in text.', add: 2000, part: 'ears' },
+];
+const box = document.getElementById('feats');
+FEATS.forEach((f, i) => {
+  const l = document.createElement('label');
+  l.className = 'feat' + (i === 0 ? ' on' : '');
+  l.innerHTML = '<input type="checkbox" ' + (i === 0 ? 'checked' : '') + ' data-id="' + f.id + '"><span><b>' + f.name + '</b><span>' + f.desc + '</span></span><span class="price">' + (f.add ? '+₹' + f.add.toLocaleString('en-IN') : 'Included') + '</span>';
+  box.appendChild(l);
+});
+function selected() { return [...document.querySelectorAll('input:checked')].map(x => x.dataset.id); }
+function price() {
+  const s = selected();
+  let sum = 7999;
+  FEATS.forEach(f => { if (f.add && s.includes(f.id)) sum += f.add; });
+  let tier = 'Launch — ₹7,999', pay = 7999;
+  if (sum >= 22000) { tier = 'Growth — ₹29,999'; pay = 29999; }
+  else if (sum >= 13000) { tier = 'Lead System — ₹14,999'; pay = 14999; }
+  document.getElementById('price').textContent = '₹' + pay.toLocaleString('en-IN');
+  document.getElementById('tier').textContent = tier;
+  document.getElementById('advance').textContent = '₹' + Math.round(pay / 2).toLocaleString('en-IN');
+  return s;
+}
+
+/* QA fix 19 Dec: calculator must work even when 3D fails — boot() returns early
+   on no-WebGL / no-CDN, so wire price + reset at top level. boot()'s own 3D sync
+   adds a second (idempotent) change listener when 3D loads. */
+function syncUI(){document.querySelectorAll('.feat').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));price();}
+box.addEventListener('change',syncUI);
+document.getElementById('reset').onclick=()=>{document.querySelectorAll('input').forEach((c,i)=>c.checked=(i===0));syncUI();};
+syncUI();
+
+async function boot() {
+  /* Action 5 (Gemini): Tier-3 routing — static hero + CSS 3D tilt, no WebGL.
+     Any one of reduced-motion / saveData / cores<=2 / memory<=2 / no-WebGL2. */
+  const tier = routeTier();
+  if (tier.tier === 3) { applyTier3Static(tier); noWebgl(); return; }
+  /* Cycle 2 F7 — 12 s watchdog, started BEFORE Three loads: on expiry the
+     poster still is shown. Never a spinner. Cleared on the first frame. */
+  const watchdog = setTimeout(() => { document.documentElement.classList.add('no-webgl'); }, 12000);
+  if (!webglOK()) { clearTimeout(watchdog); noWebgl(); return; }
+  const THREE = await loadThree();
+  if (!THREE) { clearTimeout(watchdog); noWebgl(); return; }
+  const aqMod = await import('../shared/adaptive-quality.js').catch(() => null);
+
+  const stage = document.getElementById('stage');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070A09);
+  scene.fog = new THREE.Fog(0x070A09, 18, 40);
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
+  camera.position.set(0, 4, 11);
+  // Round 7 decision (Cycle 2 F2): WebGLRenderer only — WebGPURenderer is 1.7x CPU / 2.2x first-frame on r187 and BatchedMesh is not 1 call on WebGPU.
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' }); }
+  catch (e) { clearTimeout(watchdog); noWebgl(); return; }
+  /* Cycle 2 F7 — verify the backend actually ran (a constructor proves
+     nothing): log the real GL version string. */
+  const glCtx = renderer.getContext();
+  const backend = glCtx ? String(glCtx.getParameter(glCtx.VERSION) || 'WebGL?') : 'unknown';
+  console.info('[configurator] backend:', backend);
+  /* Cycle 2 F7 — context loss → still, never black. Restored stays on the
+     poster (logged) instead of silently rendering black. */
+  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); document.documentElement.classList.add('no-webgl'); }, false);
+  renderer.domElement.addEventListener('webglcontextrestored', () => { console.info('[configurator] webglcontextrestored — staying on poster'); }, false);
+  renderer.domElement.setAttribute('aria-hidden', 'true'); // F6: canvas decorative; copy lives in text
+  stage.appendChild(renderer.domElement);
+  /* Action 4 — ChatGPT budget: explicit mobile DPR ≤ 1.5 / desktop ≤ 2 at
+     creation (previously relied only on adaptive-quality's tier cap). */
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2));
+  function size() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+  }
+  size();
+  addEventListener('resize', size);
+
+  const aq = aqMod ? aqMod.createAdaptiveQuality(renderer, { canvas: renderer.domElement, targetMs: 16.7 }) : null;
+  if (aq) aq.markBootStart();
+
+  scene.add(new THREE.AmbientLight(0x99aaff, 0.8));
+  const sun = new THREE.DirectionalLight(0xffffff, 1);
+  sun.position.set(8, 14, 8); scene.add(sun);
+  const bot = new THREE.Group(); scene.add(bot);
+  const mat = (c, e) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.25, emissive: c, emissiveIntensity: e || 0.15 });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1.35, 32, 32), mat(0x38bdf8, 0.35));
+  head.position.y = 3.4; bot.add(head);
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), mat(0xffffff, 0.9));
+  eyeL.position.set(-0.48, 3.55, 1.22); bot.add(eyeL);
+  const eyeR = eyeL.clone(); eyeR.position.x = 0.48; bot.add(eyeR);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 1.9, 24), mat(0x6366f1, 0.25));
+  body.position.y = 1.35; bot.add(body);
+  const parts = {};
+  parts.antenna = new THREE.Group();
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 8), mat(0xf59e0b, 0.4));
+  ant.position.y = 0.55;
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), mat(0xf59e0b, 0.9));
+  tip.position.y = 1.15;
+  parts.antenna.add(ant, tip); parts.antenna.position.y = 4.7; bot.add(parts.antenna);
+  parts.arms = new THREE.Group();
+  [-1, 1].forEach(s => {
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.7, 12), mat(0x38bdf8, 0.3));
+    a.position.set(s * 1.35, 1.6, 0); a.rotation.z = s * 0.5; parts.arms.add(a);
+  });
+  bot.add(parts.arms);
+  parts.chest = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.25), mat(0x22c55e, 0.6));
+  parts.chest.position.set(0, 1.7, 1); bot.add(parts.chest);
+  parts.halo = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.09, 10, 48), mat(0xfacc15, 0.7));
+  parts.halo.rotation.x = Math.PI / 2.4; parts.halo.position.y = 5.1; bot.add(parts.halo);
+  parts.ears = new THREE.Group();
+  [-1, 1].forEach(s => {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), mat(0xa78bfa, 0.5));
+    e.position.set(s * 1.35, 3.4, 0); parts.ears.add(e);
+  });
+  bot.add(parts.ears);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 0.3, 32), mat(0x1e293b, 0.1));
+  base.position.y = 0.15; scene.add(base);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.07, 8, 64), new THREE.MeshBasicMaterial({ color: 0x4ade80 }));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.32; scene.add(ring);
+
+  const partFor = { reply: null, qualify: 'antenna', booking: 'arms', pay: 'chest', follow: 'halo', voice: 'ears' };
+  function sync() {
+    const s = selected();
+    Object.values(parts).forEach(p => { p.visible = false; });
+    s.forEach(id => { const k = partFor[id]; if (k) parts[k].visible = true; });
+    document.querySelectorAll('.feat').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+    price();
+  }
+  box.addEventListener('change', sync);
+  document.getElementById('reset').onclick = () => { document.querySelectorAll('input').forEach((c, i) => { c.checked = (i === 0); }); sync(); };
+  sync();
+
+  /* Cycle 2 F4 — GLB loader wired to the file's own extensionsRequired.
+     NO GLB ships in Round 7 yet: this is the wiring for the first model, gated
+     by shared/asset-pipeline.md (gltf-transform inspect output pasted there
+     before any file lands). The GLB's extensionsRequired is the contract:
+       KHR_draco_mesh_compression -> DRACOLoader
+       EXT_meshopt_compression    -> MeshoptDecoder
+       KHR_texture_basisu         -> KTX2Loader (transcode fallback: if the GPU
+                                     has no transcode target, the loader is left
+                                     off and the load fails loudly — never a
+                                     silent untextured model)
+       KHR_mesh_quantization / EXT_mesh_gpu_instancing / EXT_texture_webp /
+       EXT_texture_avif           -> no wiring; GLTFLoader reads them natively
+     Addon imports use the same unpkg -> jsdelivr fallback chain as Three. */
+  const ADDON_BASES = [
+    'https://unpkg.com/three@0.187.0/examples/jsm/',
+    'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/',
+  ];
+  async function importAddon(path) {
+    for (const base of ADDON_BASES) {
+      try { return await import(base + path); } catch (e) { /* try next CDN */ }
+    }
+    return null;
+  }
+  function glbExtensionsRequired(buf) {
+    try {
+      const dv = new DataView(buf);
+      if (dv.getUint32(0, true) !== 0x46546C67) return []; // not a GLB ('glTF')
+      const jsonLen = dv.getUint32(12, true);
+      const json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jsonLen)));
+      return (json.asset && json.asset.extensionsRequired) || [];
+    } catch (e) { return []; }
+  }
+  async function loadModel(url) {
+    const buf = await (await fetch(url)).arrayBuffer();
+    const required = glbExtensionsRequired(buf);
+    const gltfMod = await importAddon('loaders/GLTFLoader.js');
+    if (!gltfMod) throw new Error('[configurator] GLTFLoader failed to load from both CDNs');
+    const loader = new gltfMod.GLTFLoader();
+    if (required.includes('KHR_draco_mesh_compression')) {
+      const draco = await importAddon('loaders/DRACOLoader.js');
+      if (!draco) throw new Error('[configurator] GLB needs Draco but DRACOLoader failed to load');
+      const d = new draco.DRACOLoader();
+      d.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+      loader.setDRACOLoader(d);
+    }
+    if (required.includes('EXT_meshopt_compression')) {
+      const meshopt = await importAddon('libs/meshopt_decoder.module.js');
+      if (!meshopt) throw new Error('[configurator] GLB needs meshopt but MeshoptDecoder failed to load');
+      loader.setMeshoptDecoder(meshopt.MeshoptDecoder);
+    }
+    if (required.includes('KHR_texture_basisu')) {
+      const ktx2Mod = await importAddon('loaders/KTX2Loader.js');
+      if (!ktx2Mod) throw new Error('[configurator] GLB needs KTX2 but KTX2Loader failed to load');
+      const ktx2 = new ktx2Mod.KTX2Loader();
+      ktx2.setTranscoderPath('https://unpkg.com/three@0.187.0/examples/jsm/libs/basis/');
+      const supported = await ktx2.detectSupport(renderer);
+      if (!supported) throw new Error('[configurator] GLB needs KTX2 but this GPU has no transcode target');
+      loader.setKTX2Loader(ktx2);
+    }
+    console.info('[configurator] loadModel', url, 'extensionsRequired:', required.join(', ') || '(none)');
+    return new Promise((resolve, reject) => loader.parse(buf, '', resolve, reject));
+  }
+  window.__r7LoadModel = loadModel; // dev hook: load a gated GLB from the console
+
+  try { await renderer.compileAsync(scene, camera); } catch (e) { /* best-effort */ }
+
+  let th = 0.6, drag = false, lx = 0;
+  renderer.domElement.addEventListener('pointerdown', (e) => { drag = true; lx = e.clientX; renderer.domElement.setPointerCapture(e.pointerId); });
+  addEventListener('pointermove', (e) => { if (drag) { th -= (e.clientX - lx) * 0.006; lx = e.clientX; } });
+  addEventListener('pointerup', () => { drag = false; });
+
+  const clock = new THREE.Clock();
+  let t = 0, firstFrame = true;
+  function renderOnce() {
+    bot.rotation.y = th + (reduced ? 0 : Math.sin(t * 0.4) * 0.08);
+    bot.position.y = reduced ? 0 : Math.sin(t * 1.2) * 0.08;
+    ring.rotation.z = t * 0.4;
+    camera.position.set(0, 4.2, 11);
+    camera.lookAt(0, 2.6, 0);
+    renderer.render(scene, camera);
+    if (firstFrame) { firstFrame = false; clearTimeout(watchdog); document.documentElement.classList.add('gl-live'); }
+  }
+  if (reduced) {
+    /* F6 — reduced motion: one static frame at the resting pose, loop stopped. */
+    renderOnce();
+    return;
+  }
+  if (aq) aq.start();
+  /* Cycle 2 F7(d) — ?diag=halve: halve the canvas, compare FPS, restore. */
+  if (aqMod && aqMod.halveCanvasDiagnostic && new URLSearchParams(location.search).get('diag') === 'halve') {
+    const measureFps = (durationMs, cb) => {
+      let frames = 0; const t0 = performance.now();
+      (function tick() { frames++; if (performance.now() - t0 < durationMs) requestAnimationFrame(tick); else cb(frames / ((performance.now() - t0) / 1000)); })();
+    };
+    setTimeout(() => aqMod.halveCanvasDiagnostic(renderer, measureFps, (r) => {
+      console.info('[configurator] diag halve:', r.beforeFps.toFixed(1), '->', r.afterFps.toFixed(1), 'fps —', r.verdict);
+    }), 3000);
+  }
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(0.1, clock.getDelta());
+    t += dt;
+    if (aq && aq.isPaused()) return;
+    renderOnce();
+    if (aq) aq.frame(dt * 1000);
+  });
+  addEventListener('pagehide', () => {
+    renderer.setAnimationLoop(null);
+    if (aq) aq.dispose();
+    /* Cycle 2 F7 — explicit dispose(): r187 WeakRef cleanup is not a substitute. */
+    scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    renderer.dispose();
+  }, { once: true });
+}
+/* Action 5 (Gemini): deferred 3D chunk after first paint — requestIdleCallback / 300 ms. */
+scheduleAfterFirstPaint(boot);
+</script></body></html>

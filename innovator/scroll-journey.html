@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Missed Call → Booked Appointment — Scroll the 3D Journey | Sam10</title>
+<meta name="description" content="Scroll-driven 3D camera journey: missed call to booked appointment. Illustrative demo.">
+<!--
+  Round 7 (19 Dec 2026) — Learning Lane 1 findings applied:
+  F1: Three.js r128 global script → three@0.187.0 ES module, unpkg → jsdelivr fallback chain.
+  F2: ?perf=1 HUD (renderer.info.calls / triangles / memory / EMA frame time). Budget: shared/perf-budget.md.
+  F3: N/A here — 5 stations only, ~17 draw calls, inside budget. If a GLB ever loads it must be
+      DRACO/Meshopt-compressed ≤1.5 MB with KTX2 or ≤1024px WebP textures.
+  F4: Scroll camera = ONE keyframe table (STOPS below), frame-loop driven with damping,
+      spherical stops. See scroll-journey.KEYFRAMES.md.
+  F5: shared/adaptive-quality.js — hysteresis DPR scaling, boot-crash step-down,
+      IntersectionObserver + visibilitychange pause, compileAsync before reveal.
+  F6: Poster first paint, html.no-webgl fallback, reduced-motion still, aria-hidden canvas.
+      Checklist: shared/fallback-checklist.md.
+  Cycle 2 (19 Dec 2026):
+  F2: WebGLRenderer only — no WebGPURenderer (see shared/perf-budget.md).
+  F5: STOPS refactored into two CatmullRomCurve3 paths (camera + look-at),
+      zero-drift absolute progress, sub-frame sampling, resize resampling.
+  F6: GPU-name first guess before first render + silent calibration (adaptive-quality.js v2).
+  F7: 12 s watchdog → poster (never spinner), webglcontextlost → still, ?diag=halve, explicit dispose().
+-->
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#070A09;color:#eef2ff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+#gl{position:fixed;inset:0;z-index:0;aspect-ratio:auto}#gl canvas{display:block;width:100%;height:100%}
+/* F6 poster: visible by default (first paint, JS-off safe), hidden only after first 3D frame */
+#poster{position:fixed;inset:0;z-index:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px;background:radial-gradient(900px 500px at 80% -10%,#16204a,#070A09),radial-gradient(700px 420px at 8% 110%,#1d3a2a,#070A09)}
+#poster h1{font-size:clamp(34px,8vw,76px);line-height:.92;letter-spacing:-.03em;margin:8px 0}
+#poster h1 em{font-style:normal;color:#4ade80}
+#poster p{max-width:560px;color:#c6cdea;font-size:clamp(15px,2.5vw,18px);line-height:1.55}
+html.gl-live #poster{display:none}
+html.no-webgl #gl canvas{display:none}
+html.no-webgl #poster{display:flex}
+#perfHud{position:fixed;right:10px;bottom:10px;z-index:9;display:none;background:rgba(0,0,0,.8);color:#4ade80;font:11px/1.5 monospace;padding:8px 10px;border-radius:8px;white-space:pre}
+#perfHud.on{display:block}
+.progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,#ff5c73,#4ade80,#38bdf8);width:0;z-index:5}
+main{position:relative;z-index:2}
+.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:flex-end;padding:24px}
+.hero h1{font-size:clamp(34px,8vw,76px);line-height:.92;letter-spacing:-.03em;margin:8px 0}
+.hero h1 em{font-style:normal;color:#4ade80}
+.hero p{max-width:560px;color:#c6cdea;font-size:clamp(15px,2.5vw,18px);line-height:1.55}
+.badge{background:#ff3b5c;color:#fff;padding:6px 10px;border-radius:999px;font-size:11px;letter-spacing:.12em;font-weight:800;width:max-content}
+.scrollcue{margin-top:26px;font-size:12px;letter-spacing:.18em;color:#9aa3c0}
+section.step{min-height:100vh;display:flex;align-items:center;padding:24px}
+.card{max-width:520px;background:rgba(8,11,24,.82);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);border-radius:20px;padding:26px}
+.card .n{font-size:12px;letter-spacing:.2em;color:#8b93b0}.card h2{font-size:clamp(26px,5vw,40px);line-height:1;margin:10px 0}.card p{color:#c6cdea;line-height:1.6}
+.card .metric{font-size:34px;font-weight:800;margin:14px 0 4px}.card .metric small{font-size:14px;color:#9aa3c0;font-weight:600}
+section.step:nth-child(even){justify-content:flex-end}
+.cta{min-height:88vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+.cta .box{max-width:680px;background:rgba(8,11,24,.88);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:34px}
+.cta h2{font-size:clamp(30px,6vw,52px);line-height:1;margin:0 0 12px}.cta p{color:#c6cdea;line-height:1.6}
+.tiers{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px 0}.tier{border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px;min-width:150px}.tier b{display:block;font-size:20px}.tier span{font-size:12px;color:#9aa3c0}
+a.btn{display:inline-block;background:#fff;color:#111;padding:14px 22px;border-radius:999px;font-weight:800;text-decoration:none}
+.fine{font-size:11px;color:#8b93b0;margin-top:14px}
+@media(max-width:640px){.card{padding:20px}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+/* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
+body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Action 5 (Gemini): Tier-3 static hero keeps depth via CSS 3D tilt. */
+html.tier-3 [data-tilt]{transition:transform .25s ease}
+</style></head><body>
+<div class="progress" id="bar"></div>
+<div id="poster" data-tilt aria-hidden="true"><span class="badge">SCROLL-DRIVEN 3D — ILLUSTRATIVE DEMO</span><h1>Missed call.<br><em>Booked appointment.</em></h1><p>Keep scrolling. The camera flies the exact journey your prospect takes — from the call you never answered to the appointment already in your calendar.</p></div>
+<div id="gl"></div>
+<div id="perfHud" aria-hidden="true"></div>
+<noscript><p style="position:relative;z-index:3;padding:24px">This page is a scroll story: missed call → instant reply → qualify → book → paid. Enable JavaScript for the 3D flight; the story above reads the same without it.</p></noscript>
+<main>
+<header class="hero"><span class="badge">SCROLL-DRIVEN 3D — ILLUSTRATIVE DEMO</span><h1>Missed call.<br><em>Booked appointment.</em></h1><p>Keep scrolling. The camera flies the exact journey your prospect takes — from the call you never answered to the appointment already in your calendar.</p><div class="scrollcue">↓ SCROLL TO FLY ↓</div></header>
+
+<section class="step"><div class="card"><div class="n">STAGE 01 / 05 — THE LEAK</div><h2>The phone rings. Nobody answers.</h2><p>A prospect calls at 7:40pm. It rings out. They don't leave a voicemail — they call your competitor.</p><div class="metric">1 <small>missed call = 1 lost booking*</small></div></div></section>
+<section class="step"><div class="card"><div class="n">STAGE 02 / 05 — INSTANT REPLY</div><h2>WhatsApp answers in seconds.</h2><p>The AI agent replies instantly, in your tone, asks what they need, and never sounds like a robot reading a script.</p><div class="metric">&lt; 60s <small>first reply, day or night*</small></div></div></section>
+<section class="step"><div class="card"><div class="n">STAGE 03 / 05 — QUALIFY</div><h2>It asks the right questions.</h2><p>Service, budget range, preferred time — collected before you ever pick up the phone. No tyre-kickers in your inbox.</p><div class="metric">3 <small>qualifying questions, zero staff time*</small></div></div></section>
+<section class="step"><div class="card"><div class="n">STAGE 04 / 05 — BOOK</div><h2>The slot books itself.</h2><p>Real availability, real confirmation, calendar invite sent. The prospect chose the time — you just show up.</p><div class="metric">24/7 <small>booking, even while you sleep*</small></div></div></section>
+<section class="step"><div class="card"><div class="n">STAGE 05 / 05 — PAID</div><h2>Advance collected. No-show risk down.</h2><p>50% advance at booking, written scope, reminder before the appointment. That's the system, not luck.</p><div class="metric">50% <small>advance at booking — our deal rule</small></div></div></section>
+
+<div class="cta"><div class="box"><h2>Own the whole journey.</h2><p>Website + WhatsApp agent, built and live — not a chatbot demo that dies after the call.</p>
+<div class="tiers"><div class="tier"><b>₹7,999</b><span>Launch — website + WhatsApp</span></div><div class="tier"><b>₹14,999</b><span>Lead System — + qualification</span></div><div class="tier"><b>₹29,999</b><span>Growth — + booking &amp; follow-up</span></div></div>
+<a class="btn" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">Replay the journey ↑</a>
+<p class="fine">*Illustrative demo copy for the journey. No faked clients, results or timelines. Real pricing only.</p></div></div>
+</main>
+<script type="module">
+"use strict";
+/* F4 — ONE keyframe table: the whole scroll story lives here, nowhere else.
+   One stop per .step section + a hero stop. Camera stops are spherical
+   (theta/phi/radius) around the station target — never lerped positions,
+   so the camera never flies THROUGH the subject front→back.
+   Cycle 2 F5: the table is the single source of truth; boot() derives two
+   CatmullRomCurve3 paths from it (CAMERA_PATH positions + LOOK_PATH targets)
+   and samples both at absolute progress. Human-readable version with the
+   look-at column: scroll-journey.KEYFRAMES.md */
+const STOPS = [
+  { name: 'hero',    p0: 0.00, p1: 0.10, theta: 0.50, phi: 1.15, radius: 13, target: [0, 4, 18],  rotY: 0.0 },
+  { name: 'leak',    p0: 0.10, p1: 0.28, theta: 0.90, phi: 1.05, radius: 9,  target: [0, 4, 18],  rotY: 0.3 },
+  { name: 'reply',   p0: 0.28, p1: 0.46, theta: 2.20, phi: 1.00, radius: 9,  target: [-8, 5, 6],  rotY: 0.8 },
+  { name: 'qualify', p0: 0.46, p1: 0.64, theta: -0.90, phi: 1.00, radius: 9, target: [7, 6, -6],  rotY: 1.4 },
+  { name: 'book',    p0: 0.64, p1: 0.82, theta: 2.60, phi: 1.05, radius: 9,  target: [-6, 5, -18], rotY: 2.0 },
+  { name: 'paid',    p0: 0.82, p1: 1.00, theta: 0.30, phi: 1.10, radius: 10, target: [0, 6, -30], rotY: 2.6 },
+];
+const lerp = (a, b, t) => a + (b - a) * t;
+/* Interpolate world rotY across the stop table at progress p (0..1).
+   Camera position + look-at come from the CatmullRomCurve3 paths (boot);
+   only rotY still interpolates linearly across the stop ranges. */
+function sampleRotY(p) {
+  p = Math.min(1, Math.max(0, p));
+  let i = STOPS.length - 1;
+  for (let k = 0; k < STOPS.length; k++) { if (p <= STOPS[k].p1 || k === STOPS.length - 1) { i = k; break; } }
+  const s = STOPS[i];
+  if (i === 0 || p <= s.p0) return s.rotY;
+  const prev = STOPS[i - 1];
+  const t = (p - s.p0) / Math.max(0.0001, s.p1 - s.p0);
+  return lerp(prev.rotY, s.rotY, t);
+}
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { routeTier, applyTier3Static, scheduleAfterFirstPaint } from '../shared/tier-routing.js';
+const perfOn = new URLSearchParams(location.search).get('perf') === '1';
+const hud = document.getElementById('perfHud');
+if (perfOn) hud.classList.add('on');
+
+function webglOK() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch (e) { return false; }
+}
+function noWebgl() { document.documentElement.classList.add('no-webgl'); }
+
+/* F1 — three@0.187.0 module build, homepage fallback-chain pattern (unpkg -> jsdelivr). */
+const THREE_URLS = [
+  'https://unpkg.com/three@0.187.0/build/three.module.js',
+  'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
+];
+async function loadThree(i) {
+  i = i || 0;
+  if (i >= THREE_URLS.length) return null;
+  try { return await import(THREE_URLS[i]); }
+  catch (e) { return loadThree(i + 1); }
+}
+
+async function boot() {
+  /* Action 5 (Gemini): Tier-3 routing — static hero + CSS 3D tilt, no WebGL.
+     Any one of reduced-motion / saveData / cores<=2 / memory<=2 / no-WebGL2. */
+  const tier = routeTier();
+  if (tier.tier === 3) { applyTier3Static(tier); noWebgl(); return; }
+  /* Cycle 2 F7 — 12 s watchdog, started BEFORE Three loads: on expiry the
+     poster still is shown. Never a spinner. Cleared on the first frame. */
+  const watchdog = setTimeout(() => { document.documentElement.classList.add('no-webgl'); }, 12000);
+  if (!webglOK()) { clearTimeout(watchdog); noWebgl(); return; }
+  const THREE = await loadThree();
+  if (!THREE) { clearTimeout(watchdog); noWebgl(); return; }
+  const aqMod = await import('../shared/adaptive-quality.js').catch(() => null);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070A09);
+  scene.fog = new THREE.Fog(0x070A09, 20, 60);
+  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 200);
+  // Round 7 decision (Cycle 2 F2): WebGLRenderer only — WebGPURenderer is 1.7x CPU / 2.2x first-frame on r187 and BatchedMesh is not 1 call on WebGPU.
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+  /* Cycle 2 F7 — verify the backend actually ran (a constructor proves
+     nothing): log the real GL version string; shown in the ?perf=1 HUD. */
+  const glCtx = renderer.getContext();
+  const backend = glCtx ? String(glCtx.getParameter(glCtx.VERSION) || 'WebGL?') : 'unknown';
+  /* Cycle 2 F7 — context loss → still, never black. Restored stays on the
+     poster (logged) instead of silently rendering black. */
+  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); document.documentElement.classList.add('no-webgl'); }, false);
+  renderer.domElement.addEventListener('webglcontextrestored', () => { console.info('[scroll-journey] webglcontextrestored — staying on poster'); }, false);
+  renderer.domElement.setAttribute('aria-hidden', 'true'); // F6: canvas is decorative; copy lives in text
+  const glHost = document.getElementById('gl');
+  glHost.appendChild(renderer.domElement);
+  /* Action 4 — ChatGPT budget: explicit mobile DPR ≤ 1.5 / desktop ≤ 2 at
+     creation (previously relied only on adaptive-quality's tier cap). */
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 640 ? 1.5 : 2));
+  renderer.setSize(innerWidth, innerHeight);
+
+  /* Cycle 2 F6 — GPU-name first guess BEFORE first render, so the first paint
+     already uses the right tier (no visible quality pop after load). */
+  const gpuGuess = aqMod ? aqMod.guessTierFromGpu() : null;
+  if (gpuGuess) console.info('[scroll-journey] GPU guess:', gpuGuess.gpu || '(unnamed)', '->', gpuGuess.tierName, '(' + gpuGuess.reason + ')');
+  /* F5 — adaptive quality (Cycle 2 v2: GPU guess + silent calibration + p90 step-down). */
+  const aq = aqMod ? aqMod.createAdaptiveQuality(renderer, {
+    canvas: renderer.domElement, targetMs: 16.7,
+    initialTier: gpuGuess ? gpuGuess.tier : undefined,
+    onPauseChange: (paused) => { /* loop checks aq.isPaused() each frame */ },
+  }) : null;
+  if (aq) aq.markBootStart();
+
+  scene.add(new THREE.AmbientLight(0x99aaff, 0.7));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+  sun.position.set(10, 20, 10); scene.add(sun);
+
+  const world = new THREE.Group(); scene.add(world); // rotated by keyframe rotY
+  const stations = [
+    { p: [0, 4, 18], c: 0xff3b5c }, { p: [-8, 5, 6], c: 0xf59e0b },
+    { p: [7, 6, -6], c: 0x38bdf8 }, { p: [-6, 5, -18], c: 0xa78bfa },
+    { p: [0, 6, -30], c: 0x22c55e },
+  ];
+  const pathPts = stations.map(s => new THREE.Vector3(...s.p));
+  const curve = new THREE.CatmullRomCurve3(pathPts);
+  world.add(new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 80, 0.18, 8, false),
+    new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.55 })));
+  const rings = [];
+  stations.forEach((s) => {
+    const orb = new THREE.Mesh(
+      new THREE.SphereGeometry(1.5, 24, 24),
+      new THREE.MeshStandardMaterial({ color: s.c, emissive: s.c, emissiveIntensity: 0.7, roughness: 0.3 }));
+    orb.position.set(...s.p); world.add(orb);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.08, 8, 48), new THREE.MeshBasicMaterial({ color: s.c }));
+    ring.position.set(...s.p); world.add(ring); rings.push(ring);
+    const num = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 2.6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    num.position.set(s.p[0], s.p[1] - 2.6, s.p[2]); world.add(num);
+  });
+  const pg = new THREE.BufferGeometry(), N = 300, pos = new Float32Array(N * 3); // Action 4 — ChatGPT budget: particles ≤ 300 (was 420)
+  for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 40; pos[i * 3 + 1] = Math.random() * 12; pos[i * 3 + 2] = 20 - Math.random() * 60; }
+  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  world.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.18, transparent: true, opacity: 0.7 })));
+
+  /* F5 — precompile before reveal so the first material appearance doesn't hitch. */
+  try { await renderer.compileAsync(scene, camera); } catch (e) { /* compileAsync best-effort */ }
+
+  /* F4 — scroll listener ONLY writes targetProgress. Denominator is
+     scrollHeight - innerHeight, so progress reaches 1. */
+  let targetProgress = 0, currentProgress = 0;
+  const readProgress = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - innerHeight;
+    return max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  };
+  targetProgress = readProgress();
+  addEventListener('scroll', () => { targetProgress = readProgress(); }, { passive: true });
+
+  /* Cycle 2 F5 — two curves derived from the STOPS table: CAMERA_PATH
+     (camera positions, spherical stops converted to Cartesian) and LOOK_PATH
+     (look-at targets). Position and aim are independent keyframe tracks.
+     buildPaths() is re-run on resize so the paths are resampled, not stale. */
+  function buildPaths() {
+    const camPts = STOPS.map((s) => {
+      const t = new THREE.Vector3(...s.target);
+      return new THREE.Vector3(
+        t.x + s.radius * Math.sin(s.phi) * Math.sin(s.theta),
+        t.y + s.radius * Math.cos(s.phi),
+        t.z + s.radius * Math.sin(s.phi) * Math.cos(s.theta));
+    });
+    const lookPts = STOPS.map((s) => new THREE.Vector3(...s.target));
+    return { cam: new THREE.CatmullRomCurve3(camPts), look: new THREE.CatmullRomCurve3(lookPts) };
+  }
+  let paths = buildPaths();
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+    /* Cycle 2 F5 — resize-safe: re-derive the scroll denominator, resample
+       both curves, re-place the camera at the current progress (mobile
+       address bars resize the viewport mid-scroll). */
+    paths = buildPaths();
+    targetProgress = readProgress();
+    placeCamera(currentProgress);
+  });
+
+  const bar = document.getElementById('bar');
+  const clock = new THREE.Clock();
+  let firstFrame = true, lastHud = 0, emaMs = 16.7, t = 0;
+
+  function placeCamera(p) {
+    /* Cycle 2 F5 — zero drift: every value derives from absolute progress p
+       alone, never from accumulated deltas. Sub-frame sampling: the state is
+       sampled at the exact progress value, not the last-known rAF position. */
+    const cp = Math.min(1, Math.max(0, p));
+    const pos = paths.cam.getPointAt(cp);
+    const tgt = paths.look.getPointAt(cp);
+    camera.position.copy(pos);
+    camera.lookAt(tgt); // lookAt every frame — never once at setup
+    world.rotation.y = sampleRotY(cp);
+  }
+  function renderFrame(p) {
+    placeCamera(p);
+    bar.style.width = (p * 100) + '%';
+    renderer.render(scene, camera);
+    if (firstFrame) { firstFrame = false; clearTimeout(watchdog); document.documentElement.classList.add('gl-live'); } // F6: hide poster
+  }
+
+  if (reduced) {
+    /* F6 — reduced motion: exactly ONE static frame at the final/resting stop, loop stopped. */
+    placeCamera(1); bar.style.width = '100%';
+    renderer.render(scene, camera);
+    document.documentElement.classList.add('gl-live');
+    return;
+  }
+
+  if (aq) aq.start();
+  /* Cycle 2 F6 — silent title-screen calibration: skip the first 2 s, then
+     three 1-second FPS samples; <50 fps steps one tier down and re-measures. */
+  if (aq) aq.calibrateOnLiveScene();
+  /* Cycle 2 F7(d) — ?diag=halve: halve the canvas, compare FPS, restore. */
+  if (aqMod && aqMod.halveCanvasDiagnostic && new URLSearchParams(location.search).get('diag') === 'halve') {
+    const measureFps = (durationMs, cb) => {
+      let frames = 0; const t0 = performance.now();
+      (function tick() { frames++; if (performance.now() - t0 < durationMs) requestAnimationFrame(tick); else cb(frames / ((performance.now() - t0) / 1000)); })();
+    };
+    setTimeout(() => aqMod.halveCanvasDiagnostic(renderer, measureFps, (r) => {
+      const line = 'diag halve: ' + r.beforeFps.toFixed(1) + ' -> ' + r.afterFps.toFixed(1) + ' fps — ' + r.verdict;
+      console.info('[scroll-journey]', line);
+      if (perfOn) hud.textContent += '\n' + line;
+    }), 3000);
+  }
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(0.1, clock.getDelta());
+    t += dt;
+    if (aq && aq.isPaused()) return; // F5: IntersectionObserver + visibilitychange pause
+    /* F4 — frame loop damps current -> target; scroll never moves the camera directly. */
+    currentProgress = THREE.MathUtils.damp(currentProgress, targetProgress, 4.5, dt);
+    rings.forEach((r, i) => { r.rotation.x = t * 0.6; r.rotation.y = t * 0.4; });
+    renderFrame(currentProgress);
+    /* F5 + F2 — feed the adaptive scaler + HUD (EMA, alpha 0.12 inside the module). */
+    const ms = dt * 1000;
+    emaMs = emaMs + 0.12 * (ms - emaMs);
+    if (aq) aq.frame(ms);
+    if (perfOn && performance.now() - lastHud > 1000) {
+      lastHud = performance.now();
+      const info = renderer.info;
+      hud.textContent =
+        'calls ' + info.render.calls + '  tris ' + info.render.triangles + '\n' +
+        'geometries ' + info.memory.geometries + '  textures ' + info.memory.textures + '\n' +
+        'frame EMA ' + emaMs.toFixed(1) + 'ms  dpr ' + renderer.getPixelRatio().toFixed(2) +
+        (aq ? '  tier ' + aq.getTierName() + '  phase ' + aq.getPhase() : '') + '\n' +
+        'backend ' + backend + '\n' +
+        'progress ' + currentProgress.toFixed(2) + '  budget: <=25 calls / <=25k tris';
+    }
+  });
+
+  /* Teardown: free GPU resources (r186+ Object3D.dispose / renderer.dispose).
+     Cycle 2 F7 — explicit dispose(): r187 WeakRef cleanup is not a substitute. */
+  addEventListener('pagehide', () => {
+    renderer.setAnimationLoop(null);
+    if (aq) aq.dispose();
+    scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    renderer.dispose();
+  }, { once: true });
+}
+/* Defer heavy JS until after first paint (homepage pattern). */
+/* Action 5 (Gemini): deferred 3D chunk after first paint — requestIdleCallback / 300 ms. */
+scheduleAfterFirstPaint(boot);
+</script></body></html>

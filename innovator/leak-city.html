@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leak City — Fly Through The Leads You're Losing | Sam10</title>
+<meta name="description" content="Interactive 3D demo: fly through a city of missed calls and leaking leads. Illustrative demo, not real client data.">
+<!--
+  Round 7 (19 Dec 2026) — Learning Lane 1 findings applied:
+  F1: Three.js r128 global script → three@0.187.0 ES module, unpkg → jsdelivr fallback chain.
+  F2: ?perf=1 HUD. Budget: shared/perf-budget.md. Before: ~58 draw calls (18 towers +
+      18 particle systems + 18 beams + HQ + ring + ground + grid). After instancing: ~8.
+  F3: InstancedMesh for towers (1 call) + beacons (1 call), ONE merged Points cloud for
+      all leak particles (1 call), THREE.LOD low-poly skyline proxy beyond radius 45.
+  F5: shared/adaptive-quality.js — hysteresis DPR, boot step-down, off-screen pause, compileAsync.
+  F6: Poster first paint, html.no-webgl fallback, reduced-motion still, aria-hidden canvas.
+  Cycle 2 (19 Dec 2026):
+  F1: BatchedMesh (r187-only) for towers + beams; picking via batchId; optimize() after removals.
+  F2: WebGLRenderer only — no WebGPURenderer (see shared/perf-budget.md).
+  F7: 12 s watchdog → poster (never spinner), webglcontextlost → still, ?diag=halve, explicit dispose().
+-->
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070A09;color:#eef2ff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0}#scene canvas{display:block;width:100%;height:100%}
+#poster{position:fixed;inset:0;z-index:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:radial-gradient(900px 500px at 80% -10%,#3a1620,#070A09),radial-gradient(700px 420px at 8% 110%,#16204a,#070A09)}
+#poster h1{margin:10px 0 6px;font-size:clamp(28px,6vw,58px);line-height:.95;letter-spacing:-.03em;max-width:640px}
+#poster h1 span{color:#ff5c73}#poster p{margin:0;max-width:520px;color:#c6cdea;font-size:clamp(14px,2.4vw,17px);line-height:1.5}
+html.gl-live #poster{display:none}
+html.no-webgl #scene canvas{display:none}
+html.no-webgl #poster{display:flex}
+#perfHud{position:fixed;right:10px;bottom:10px;z-index:9;display:none;background:rgba(0,0,0,.8);color:#4ade80;font:11px/1.5 monospace;padding:8px 10px;border-radius:8px;white-space:pre}
+#perfHud.on{display:block}
+.hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:18px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.badge{display:inline-block;background:#ff3b5c;color:#fff;padding:6px 10px;border-radius:999px;font-size:11px;letter-spacing:.12em;font-weight:800}
+h1{margin:10px 0 6px;font-size:clamp(28px,6vw,58px);line-height:.95;letter-spacing:-.03em;max-width:640px;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+h1 span{color:#ff5c73}p.lede{margin:0;max-width:520px;color:#c6cdea;font-size:clamp(14px,2.4vw,17px);line-height:1.5;text-shadow:0 2px 12px rgba(7,10,9,.9)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:rgba(10,13,26,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);border-radius:14px;padding:10px 12px;min-width:118px}
+.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:#9aa3c0;letter-spacing:.08em;text-transform:uppercase}
+.stat .red{color:#ff6b81}.stat .green{color:#4ade80}
+.controls{pointer-events:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{border:0;border-radius:999px;padding:12px 16px;font-weight:800;cursor:pointer;font-size:14px}
+.primary{background:#fff;color:#111}.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.hint{font-size:12px;color:#aab3d0;background:rgba(0,0,0,.45);padding:8px 10px;border-radius:999px}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.pricing{background:rgba(10,13,26,.82);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.6}
+.pricing b{color:#fff}.fine{font-size:11px;color:#8b93b0}
+@media(max-width:640px){.stats .stat:nth-child(3){display:none}.hint{display:none}}
+/* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
+body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Action 5 (Gemini): Tier-3 static hero keeps depth via CSS 3D tilt. */
+html.tier-3 [data-tilt]{transition:transform .25s ease}
+</style></head><body>
+<div id="scene" aria-label="3D Leak City interactive demo"></div>
+<div id="poster" data-tilt aria-hidden="true"><span class="badge">● LIVE 3D DEMO — ILLUSTRATIVE, NOT REAL CLIENT DATA</span>
+<h1>Fly through<br><span>the leads</span><br>you're losing.</h1>
+<p>Every red tower is a missed call, an unanswered WhatsApp, a booking that never happened. Drag to fly. Tap a tower to plug its leak.</p></div>
+<div id="perfHud" aria-hidden="true"></div>
+<div class="hud"><div class="top"><div><span class="badge">● LIVE 3D DEMO — ILLUSTRATIVE, NOT REAL CLIENT DATA</span>
+<h1>Fly through<br><span>the leads</span><br>you're losing.</h1>
+<p class="lede">Every red tower is a missed call, an unanswered WhatsApp, a booking that never happened. Drag to fly. Tap a tower to plug its leak.</p></div>
+<div class="stats" id="stats">
+<div class="stat"><b class="red" id="leaks">18</b><span>leaking towers</span></div>
+<div class="stat"><b id="plugged">0</b><span>plugged by you</span></div>
+<div class="stat"><b class="green" id="saved">₹0</b><span>illustrative value saved*</span></div>
+</div></div>
+<div class="bottom"><div class="controls">
+<button class="primary" id="flyBtn">▶ Fly the city</button>
+<button class="ghost" id="plugBtn">Plug all leaks</button>
+<button class="ghost" id="resetBtn">Reset</button>
+<span class="hint">Drag to orbit &nbsp;•&nbsp; Scroll / pinch to zoom &nbsp;•&nbsp; Tap a red tower</span></div>
+<div class="pricing"><b>Stop the leak:</b> Launch ₹7,999 &nbsp;•&nbsp; Lead System ₹14,999 &nbsp;•&nbsp; Growth ₹29,999<br><span class="fine">*Demo maths only: ₹2,500 illustrative value per plugged tower. No faked clients or results.</span></div>
+</div></div>
+<noscript><p style="position:relative;z-index:3;padding:24px">Leak City is a 3D demo: 18 red towers, each a missed call or unanswered WhatsApp. Enable JavaScript for the 3D flight.</p></noscript>
+<script type="module">
+"use strict";
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { routeTier, applyTier3Static, scheduleAfterFirstPaint } from '../shared/tier-routing.js';
+const perfOn = new URLSearchParams(location.search).get('perf') === '1';
+const hud = document.getElementById('perfHud');
+if (perfOn) hud.classList.add('on');
+
+function webglOK() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch (e) { return false; }
+}
+function noWebgl() { document.documentElement.classList.add('no-webgl'); ['flyBtn','plugBtn','resetBtn'].forEach(function(id){var b=document.getElementById(id);if(b){b.disabled=true;b.title='3D unavailable on this device or browser';}}); }
+const THREE_URLS = [
+  'https://unpkg.com/three@0.187.0/build/three.module.js',
+  'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js',
+];
+async function loadThree(i) {
+  i = i || 0;
+  if (i >= THREE_URLS.length) return null;
+  try { return await import(THREE_URLS[i]); }
+  catch (e) { return loadThree(i + 1); }
+}
+/* Seeded RNG so the city layout is stable between loads (was Math.random). */
+function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+async function boot() {
+  /* Action 5 (Gemini): Tier-3 routing — static hero + CSS 3D tilt, no WebGL.
+     Any one of reduced-motion / saveData / cores<=2 / memory<=2 / no-WebGL2. */
+  const tier = routeTier();
+  if (tier.tier === 3) { applyTier3Static(tier); noWebgl(); return; }
+  /* Cycle 2 F7 — 12 s watchdog, started BEFORE Three loads: on expiry the
+     poster still is shown (add no-webgl → poster visible, canvas hidden).
+     Never a spinner. Cleared on the first successful frame. */
+  const watchdog = setTimeout(() => { document.documentElement.classList.add('no-webgl'); }, 12000);
+  if (!webglOK()) { clearTimeout(watchdog); noWebgl(); return; }
+  const THREE = await loadThree();
+  if (!THREE) { clearTimeout(watchdog); noWebgl(); return; }
+  const aqMod = await import('../shared/adaptive-quality.js').catch(() => null);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070A09);
+  scene.fog = new THREE.Fog(0x070A09, 28, 72);
+  const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 200);
+  camera.position.set(0, 16, 30);
+  // Round 7 decision (Cycle 2 F2): WebGLRenderer only — WebGPURenderer is 1.7x CPU / 2.2x first-frame on r187 and BatchedMesh is not 1 call on WebGPU.
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' }); }
+  catch (e) { clearTimeout(watchdog); noWebgl(); return; }
+  /* Cycle 2 F7 — verify the backend actually ran (a constructor proves
+     nothing): log the real GL version string; shown in the ?perf=1 HUD. */
+  const glCtx = renderer.getContext();
+  const backend = glCtx ? String(glCtx.getParameter(glCtx.VERSION) || 'WebGL?') : 'unknown';
+  /* Cycle 2 F7 — context loss → still, never black. Restored stays on the
+     poster (logged) instead of silently rendering black. */
+  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); document.documentElement.classList.add('no-webgl'); }, false);
+  renderer.domElement.addEventListener('webglcontextrestored', () => { console.info('[leak-city] webglcontextrestored — staying on poster'); }, false);
+  renderer.domElement.setAttribute('aria-hidden', 'true'); // F6
+  document.getElementById('scene').appendChild(renderer.domElement);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 640 ? 1.5 : 2)); // Action 4 — ChatGPT budget: mobile DPR ≤ 1.5
+  renderer.setSize(innerWidth, innerHeight);
+  const aq = aqMod ? aqMod.createAdaptiveQuality(renderer, { canvas: renderer.domElement, targetMs: 16.7 }) : null;
+  if (aq) aq.markBootStart();
+
+  scene.add(new THREE.AmbientLight(0x8899ff, 0.65));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+  sun.position.set(12, 24, 8); scene.add(sun);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: 0x0e1226, roughness: 0.95 }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  const grid = new THREE.GridHelper(90, 18, 0x2a335e, 0x1a2140);
+  grid.position.y = 0.02; scene.add(grid);
+
+  /* ---- F3: tower layout (seeded, exactly 18, centre kept clear for HQ) ---- */
+  const rnd = mulberry32(20261219);
+  const labels = ['Missed call', 'No WhatsApp reply', 'No follow-up', 'Ghosted enquiry', 'Slow reply', 'No booking link'];
+  const TOWER_COUNT = 18;
+  const towers = []; // {x, z, w, h, label, plugged}
+  while (towers.length < TOWER_COUNT) {
+    const x = (rnd() - 0.5) * 52, z = (rnd() - 0.5) * 52;
+    if (Math.abs(x) < 6 && Math.abs(z) < 6) continue;
+    towers.push({ x, z, w: 2 + rnd() * 1.6, h: 3 + rnd() * 8, label: labels[towers.length % labels.length], plugged: false });
+  }
+
+  const cityHigh = new THREE.Group(); // full-detail city (batched, Cycle 2 F1)
+  const dummy = new THREE.Object3D();
+  const baseColor = new THREE.Color(0x2b355e), plugColor = new THREE.Color(0x16a34a);
+  /* Cycle 2 F1 — BatchedMesh (r187 ONLY: it fixes sort corruption, draw ranges
+     and leaks after instance removal; on r186 or earlier this same code can
+     sort wrong and leak GPU memory). One batch for towers, one for beams
+     (different materials). Capacity is reserved at construction from the real
+     geometry counts; per-instance colour via setColorAt, per-instance
+     visibility via setVisibleAt. Picking reads intersection.batchId (the r187
+     field — NOT instanceId). Removal path, if ever needed: deleteInstance()
+     then batched.optimize() to reclaim the gaps. sortObjects stays false —
+     no overdraw measured; perObjectFrustumCulled stays true.
+     Note: instance colour tints the diffuse colour; emissive stays shared, so
+     the plug state also hides that tower's beacon + collapses its particles. */
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  const towerBatch = new THREE.BatchedMesh(TOWER_COUNT, boxGeo.attributes.position.count * TOWER_COUNT, boxGeo.index.count * TOWER_COUNT,
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, emissive: 0xff2d55, emissiveIntensity: 0.28 }));
+  const boxId = towerBatch.addGeometry(boxGeo);
+  towerBatch.perObjectFrustumCulled = true;
+  towerBatch.sortObjects = false;
+  towers.forEach((tw, i) => {
+    dummy.position.set(tw.x, tw.h / 2, tw.z);
+    dummy.scale.set(tw.w, tw.h, tw.w);
+    dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    const id = towerBatch.addInstance(boxId); // added in order, so id === i
+    towerBatch.setMatrixAt(id, dummy.matrix);
+    towerBatch.setColorAt(id, baseColor);
+  });
+  cityHigh.add(towerBatch);
+
+  /* Cycle 2 F1 — one BatchedMesh for ALL beacons: 18 meshes -> 1 draw call. */
+  const beamGeo = new THREE.CylinderGeometry(0.08, 0.08, 1, 6);
+  const beamBatch = new THREE.BatchedMesh(TOWER_COUNT, beamGeo.attributes.position.count * TOWER_COUNT, beamGeo.index.count * TOWER_COUNT,
+    new THREE.MeshBasicMaterial({ color: 0xff2d55, transparent: true, opacity: 0.55 }));
+  const beamId = beamBatch.addGeometry(beamGeo);
+  beamBatch.perObjectFrustumCulled = true;
+  beamBatch.sortObjects = false;
+  towers.forEach((tw, i) => {
+    dummy.position.set(tw.x, tw.h, tw.z);
+    dummy.scale.set(1, tw.h, 1);
+    dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    const id = beamBatch.addInstance(beamId); // added in order, so id === i
+    beamBatch.setMatrixAt(id, dummy.matrix);
+  });
+  cityHigh.add(beamBatch);
+  /* Dev hook for the F1 acceptance test: from the console, remove 10 instances
+     (towerBatch.deleteInstance(i)), call towerBatch.optimize(), and confirm
+     renderer.info.memory.geometries does not grow on repeat add/remove cycles. */
+  window.__r7LeakCity = { towerBatch, beamBatch, towers };
+
+  /* F3 — ONE merged Points cloud for all leak particles: 18 systems -> 1 draw call.
+     Plugging a tower collapses its 16 points below the ground (y = -100).
+     Action 4 — ChatGPT budget: particles ≤ 300 (was 18 × 26 = 468); now 18 × 16 = 288. */
+  const PTS_PER_TOWER = 16, P_TOTAL = TOWER_COUNT * PTS_PER_TOWER;
+  const pPos = new Float32Array(P_TOTAL * 3);
+  const pTower = new Uint8Array(P_TOTAL);
+  towers.forEach((tw, i) => {
+    for (let j = 0; j < PTS_PER_TOWER; j++) {
+      const k = i * PTS_PER_TOWER + j;
+      pPos[k * 3] = tw.x + (rnd() - 0.5) * tw.w;
+      pPos[k * 3 + 1] = rnd() * tw.h;
+      pPos[k * 3 + 2] = tw.z + (rnd() - 0.5) * tw.w;
+      pTower[k] = i;
+    }
+  });
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const leakPts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xff4d6d, size: 0.45, transparent: true, opacity: 0.95 }));
+  cityHigh.add(leakPts);
+
+  /* F3 — LOD: low-poly skyline proxy (6 big boxes) beyond camera distance 45. */
+  const cityLow = new THREE.Group();
+  const lowMat = new THREE.MeshStandardMaterial({ color: 0x2b355e, roughness: 0.9, emissive: 0xff2d55, emissiveIntensity: 0.15 });
+  for (let i = 0; i < 6; i++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(8, 6 + i * 1.5, 8), lowMat);
+    b.position.set(-20 + i * 8, 3 + i * 0.75, (i % 2 ? -14 : 14));
+    cityLow.add(b);
+  }
+  const cityLod = new THREE.LOD();
+  cityLod.addLevel(cityHigh, 0);
+  cityLod.addLevel(cityLow, 45);
+  scene.add(cityLod);
+
+  /* Centre HQ — the fixed clinic/business. */
+  const hq = new THREE.Mesh(
+    new THREE.CylinderGeometry(3, 3.4, 5, 24),
+    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4, emissive: 0x16a34a, emissiveIntensity: 0.35 }));
+  hq.position.set(0, 2.5, 0); scene.add(hq);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.12, 10, 64), new THREE.MeshBasicMaterial({ color: 0x4ade80 }));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.15; scene.add(ring);
+
+  try { await renderer.compileAsync(scene, camera); } catch (e) { /* best-effort */ }
+
+  /* ---- Interaction (batchId-based; raycast against the BatchedMesh) ---- */
+  let plugged = 0;
+  function plugIndex(i) {
+    const tw = towers[i];
+    if (!tw || tw.plugged) return;
+    tw.plugged = true; plugged++;
+    towerBatch.setColorAt(i, plugColor);
+    beamBatch.setVisibleAt(i, false); // hide the beam; instance stays allocated
+    for (let j = 0; j < PTS_PER_TOWER; j++) pPos[(i * PTS_PER_TOWER + j) * 3 + 1] = -100;
+    pGeo.attributes.position.needsUpdate = true;
+    update();
+  }
+  function plugAll() { for (let i = 0; i < TOWER_COUNT; i++) plugIndex(i); }
+  function resetAll() {
+    towers.forEach((tw, i) => {
+      tw.plugged = false;
+      towerBatch.setColorAt(i, baseColor);
+      beamBatch.setVisibleAt(i, true);
+    });
+    towers.forEach((tw, i) => {
+      for (let j = 0; j < PTS_PER_TOWER; j++) pPos[(i * PTS_PER_TOWER + j) * 3 + 1] = rnd() * tw.h;
+    });
+    pGeo.attributes.position.needsUpdate = true;
+    plugged = 0; update();
+  }
+  function update() {
+    document.getElementById('leaks').textContent = TOWER_COUNT - plugged;
+    document.getElementById('plugged').textContent = plugged;
+    document.getElementById('saved').textContent = '₹' + (plugged * 2500).toLocaleString('en-IN');
+  }
+
+  /* Orbit controls (hand-rolled, no extra CDN) — spherical, like the stops in scroll-journey. */
+  let theta = 0.5, phi = 1.05, radius = 32, target = new THREE.Vector3(0, 3, 0), auto = true, dragging = false, lx = 0, ly = 0;
+  function applyCam() {
+    camera.position.set(
+      target.x + radius * Math.sin(phi) * Math.sin(theta),
+      target.y + radius * Math.cos(phi),
+      target.z + radius * Math.sin(phi) * Math.cos(theta));
+    camera.lookAt(target);
+  }
+  renderer.domElement.addEventListener('pointerdown', (e) => { dragging = true; auto = false; lx = e.clientX; ly = e.clientY; renderer.domElement.setPointerCapture(e.pointerId); });
+  addEventListener('pointermove', (e) => { if (!dragging) return; theta -= (e.clientX - lx) * 0.005; phi = Math.max(0.25, Math.min(1.45, phi - (e.clientY - ly) * 0.004)); lx = e.clientX; ly = e.clientY; });
+  addEventListener('pointerup', () => { dragging = false; });
+  renderer.domElement.addEventListener('wheel', (e) => { e.preventDefault(); radius = Math.max(12, Math.min(55, radius + e.deltaY * 0.03)); }, { passive: false });
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  let downAt = 0;
+  renderer.domElement.addEventListener('pointerdown', () => { downAt = Date.now(); });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (Date.now() - downAt > 220) return;
+    ptr.x = (e.clientX / innerWidth) * 2 - 1; ptr.y = -(e.clientY / innerHeight) * 2 + 1;
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObject(towerBatch)[0];
+    if (hit && hit.batchId !== undefined) plugIndex(hit.batchId); // r187 field — NOT instanceId
+  });
+  document.getElementById('plugBtn').onclick = plugAll;
+  document.getElementById('resetBtn').onclick = resetAll;
+  document.getElementById('flyBtn').onclick = () => { auto = !auto; document.getElementById('flyBtn').textContent = auto ? '⏸ Pause flight' : '▶ Fly the city'; };
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+  const clock = new THREE.Clock();
+  let t = 0, firstFrame = true, lastHud = 0, emaMs = 16.7;
+  function renderOnce() {
+    applyCam();
+    renderer.render(scene, camera);
+    if (firstFrame) { firstFrame = false; clearTimeout(watchdog); document.documentElement.classList.add('gl-live'); }
+  }
+  if (reduced) {
+    /* F6 — reduced motion: one static frame, no auto-flight, no particle animation. */
+    renderOnce();
+    return;
+  }
+  if (aq) aq.start();
+  /* Cycle 2 F7(d) — ?diag=halve: halve the canvas, compare FPS, restore.
+     Verdict in console (+ HUD when ?perf=1): GPU/fill-bound → cut pixels;
+     CPU-bound → cut draw calls / JS work. */
+  if (aqMod && aqMod.halveCanvasDiagnostic && new URLSearchParams(location.search).get('diag') === 'halve') {
+    const measureFps = (durationMs, cb) => {
+      let frames = 0; const t0 = performance.now();
+      (function tick() { frames++; if (performance.now() - t0 < durationMs) requestAnimationFrame(tick); else cb(frames / ((performance.now() - t0) / 1000)); })();
+    };
+    setTimeout(() => aqMod.halveCanvasDiagnostic(renderer, measureFps, (r) => {
+      const line = 'diag halve: ' + r.beforeFps.toFixed(1) + ' -> ' + r.afterFps.toFixed(1) + ' fps — ' + r.verdict;
+      console.info('[leak-city]', line);
+      if (perfOn) hud.textContent += '\n' + line;
+    }), 3000);
+  }
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(0.1, clock.getDelta());
+    t += dt;
+    if (aq && aq.isPaused()) return;
+    if (auto) theta += 0.0018;
+    ring.rotation.z = t * 0.3;
+    hq.position.y = 2.5 + Math.sin(t * 1.4) * 0.12;
+    /* Rise leak particles; plugged towers' points sit at y = -100 and stay there. */
+    const a = pGeo.attributes.position;
+    for (let j = 0; j < P_TOTAL; j++) {
+      if (towers[pTower[j]].plugged) continue;
+      let y = a.getY(j) + 0.05;
+      if (y > 12) y = 0;
+      a.setY(j, y);
+    }
+    a.needsUpdate = true;
+    renderOnce();
+    const ms = dt * 1000;
+    emaMs = emaMs + 0.12 * (ms - emaMs);
+    if (aq) aq.frame(ms);
+    if (perfOn && performance.now() - lastHud > 1000) {
+      lastHud = performance.now();
+      const info = renderer.info;
+      hud.textContent =
+        'calls ' + info.render.calls + '  tris ' + info.render.triangles + '\n' +
+        'geometries ' + info.memory.geometries + '  textures ' + info.memory.textures + '\n' +
+        'frame EMA ' + emaMs.toFixed(1) + 'ms  dpr ' + renderer.getPixelRatio().toFixed(2) +
+        (aq ? '  tier ' + aq.getTierName() + '  phase ' + aq.getPhase() : '') + '\n' +
+        'backend ' + backend + '\n' +
+        'budget: <=25 calls / <=25k tris (was ~58 calls pre-instancing)';
+    }
+  });
+  addEventListener('pagehide', () => {
+    renderer.setAnimationLoop(null);
+    if (aq) aq.dispose();
+    /* Cycle 2 F7 — explicit dispose(): r187 WeakRef cleanup is not a substitute.
+       BatchedMesh gets its own dispose() (internal geometry/textures); its
+       material is disposed with the rest below. */
+    scene.traverse((o) => { if (o.isBatchedMesh) o.dispose(); if (o.geometry && !o.isBatchedMesh) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    renderer.dispose();
+  }, { once: true });
+}
+/* Action 5 (Gemini): deferred 3D chunk after first paint — requestIdleCallback / 300 ms. */
+scheduleAfterFirstPaint(boot);
+</script></body></html>
