@@ -8,11 +8,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <title>WhatsApp Lead Leak Checker — free, no signup</title>
-<meta name="description" content="Paste your website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your own page, in your browser, no signup, nothing stored, nothing sent anywhere.">
+<meta name="description" content="Paste your business website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your page, no signup, nothing stored.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Swarnnim Agnihotri — WhatsApp Lead Systems">
 <meta property="og:title" content="WhatsApp Lead Leak Checker — free, no signup">
-<meta property="og:description" content="Paste your website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your own page, in your browser, no signup, nothing stored, nothing sent anywhere.">
+<meta property="og:description" content="Paste your business website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your page, no signup, nothing stored.">
 <meta property="og:url" content="https://swarnnim.github.io/freelancing-samples/lead-leak-checker/">
 <meta property="og:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="WhatsApp Lead Leak Checker — free, no signup">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="WhatsApp Lead Leak Checker — free, no signup">
-<meta name="twitter:description" content="Paste your website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your own page, in your browser, no signup, nothing stored, nothing sent anywhere.">
+<meta name="twitter:description" content="Paste your business website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your page, no signup, nothing stored.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/lead-leak-checker/">
 <meta name="robots" content="index, follow">
@@ -75,6 +75,7 @@
   .btnrow button.ghost { background:transparent; border:1px solid #475569; color:var(--ink); }
   .delta { font-weight:700; margin-top:8px; }
   .delta.up { color:var(--green); } .delta.down { color:var(--red); } .delta.same { color:var(--muted); }
+  @media(max-width:420px){.ba{grid-template-columns:1fr}.score{font-size:44px}.card{padding:16px}}
   @media print { body { background:#fff; color:#111; } .card { background:#fff; border:1px solid #ccc; } .sub,.hint,#inputCard,.cta,footer,.btnrow { display:none !important; } .score,.verdict,.checks li,.fixes li { color:#111 !important; } }
   .hidden { display:none; }
   footer { margin-top:28px; color:var(--muted); font-size:.85rem; text-align:center; }
@@ -136,7 +137,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
   "@type": "WebApplication",
   "name": "WhatsApp Lead Leak Checker",
   "url": "https://swarnnim.github.io/freelancing-samples/lead-leak-checker/",
-  "description": "Paste your website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your own page, in your browser, no signup, nothing stored, nothing sent anywhere.",
+  "description": "Paste your business website link. Get a lead-leak score out of 100 and your top 3 fixes — checked live from your page, no signup, nothing stored.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires a modern web browser with JavaScript enabled",
@@ -158,7 +159,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="wrap">
   <h1>WhatsApp <span>Lead Leak Checker</span></h1>
-  <p class="sub">Paste your website link. In under a minute you get a lead-leak score out of 100 — and your top 3 fixes, in the order that matters most. Checked live from your own page, in your browser. No signup, no email, nothing stored, nothing sent anywhere.</p>
+  <p class="sub">Paste your business website link. In under a minute you get a lead-leak score out of 100 and your top 3 fixes — checked live from your own page. No signup, no email, nothing stored.</p>
 
   <noscript><p class="card" style="background:#5b2b2b">This checker needs JavaScript — it reads your page in your browser. With JavaScript off, <a href="mailto:samrock9589@gmail.com?subject=Manual%20lead-leak%20audit%20request">request a free manual audit by email</a> instead (5 free a week, no signup).</p></noscript>
 
@@ -173,7 +174,6 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
   </div>
 
   <div class="card hidden" id="result" aria-live="polite">
-    <p class="fine" style="margin-bottom:12px">Your score is a starting point, not a verdict on your business. Fix the top item first — it is the leak that costs the most — then retest and watch the score move.</p>
     <div class="res-grid">
     <div class="res-main">
     <div class="gauge3d"><div class="gauge" role="img" aria-label="Lead-leak score gauge, 0 to 100">
@@ -646,6 +646,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 
   /* ---- particle / glow field (2D canvas, deferred, cheap) ---- */
   var ctx = cv.getContext('2d'), W = 0, H = 0, parts = [], raf = null;
+  if (!ctx) return;
   var COLORS = ['37,211,102', '0,168,132', '83,189,235', '34,197,94'];
   function size() {
     var d = Math.min(window.devicePixelRatio || 1, 1.5);

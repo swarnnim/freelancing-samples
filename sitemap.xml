@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- LANE 4 fixed sitemap (19 Dec 2026 audit) as merged by LANE 1 (19 Dec 2026):
+     ADDED vs live: blutui-demo/ (was missing) + clinic-bot-v4/ (live page, was missing).
+     REMOVED vs live: innovator/slot-saver.html, innovator/chaser-clock.html,
+     innovator/front-desk-twin.html (no such files in the repo — dead sitemap URLs).
+     REMOVED vs lane4 draft: clinic-bot-demo-v4/ — it is now a meta-refresh redirect
+     to clinic-bot-v4/ (duplicate retired) and must not be listed.
+     DELIBERATELY EXCLUDED (do NOT add): the 10 *-demo stub pages (noindex by design)
+     and innovator/configurator-spline-prototype.html — prototype only, placeholder
+     Spline URL, noindex + out of sitemap until a Boss decision.
+     Total: 40 URLs. Re-submit in Search Console after deploy (open follow-up). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://swarnnim.github.io/freelancing-samples/ppbo/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
@@ -37,11 +43,11 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v4/</loc>
+    <loc>https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/</loc>
+    <loc>https://swarnnim.github.io/freelancing-samples/clinic-bot-v4/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
@@ -158,6 +164,10 @@
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/innovator/scroll-journey.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/blutui-demo/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
 </urlset>

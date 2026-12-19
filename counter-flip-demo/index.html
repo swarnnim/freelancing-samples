@@ -154,7 +154,7 @@
   /* + https://enrichr.dev/blog/3d-card-tilt-hover-effect.html — perspective on the parent, */
   /* preserve-3d + translateZ parallax layers, radial-gradient specular glare, max ~8deg, */
   /* fine-pointer guard + prefers-reduced-motion off. No new dependencies, no new fonts. */
-  .tilt-scene{position:relative;z-index:0;perspective:1200px;perspective-origin:50% 35%}
+  .tilt-scene{position:relative;z-index:0;perspective:1200px;perspective-origin:50% 35%;--mx:0;--my:0} /* Lane 1: default tilt vars — without these the shadow transform below is invalid until the first pointermove */
   .stage{--mx:0;--my:0;transform-style:preserve-3d;transform:rotateX(calc(var(--my)*-8deg)) rotateY(calc(var(--mx)*8deg));transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
   .stage.tilting{transition:transform .07s linear}
   /* Parallax depth layers: the two faces of the flipper sit 26px either side of the */
@@ -165,7 +165,7 @@
   .tilt-glare{position:absolute;left:50%;top:0;width:min(100%,400px);height:100%;transform:translateX(-50%) translateZ(60px);border-radius:36px;pointer-events:none;opacity:0;transition:opacity .3s ease;mix-blend-mode:screen;background:radial-gradient(460px circle at calc((var(--mx) + .5)*100%) calc((var(--my) + .5)*100%),rgba(255,255,255,.16),rgba(255,255,255,0) 62%)}
   .tilt-scene:hover .tilt-glare{opacity:1}
   /* Cast depth shadow: soft ellipse under the phone, drifts opposite the tilt. */
-  .tilt-shadow{position:absolute;left:50%;bottom:-12px;width:min(76%,340px);height:26px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);filter:blur(8px);transform:translate(calc(-50% + var(--mx)*-16px),calc(var(--my)*-10px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .tilt-shadow{position:absolute;left:50%;bottom:-12px;width:min(76%,340px);height:26px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);filter:blur(8px);transform:translate(calc(-50% + var(--mx,0)*-16px),calc(var(--my,0)*-10px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
   @media (prefers-reduced-motion:reduce){.stage{transform:none!important}.tilt-glare,.tilt-shadow{display:none}}
   @media (hover:none){.stage{transform:none}.tilt-glare{display:none}}
   /* --- Round 7+8 merge: 360px overflow guard (Round 7 staging measured 371px at 360px) --- */
@@ -211,8 +211,13 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
   "inLanguage": "en"
 }
 </script>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#070A09">
 </head>
 <body>
+<noscript><p style="padding:24px;max-width:640px;margin:0 auto">This demo needs JavaScript — the flip, the 60-second clock and the chat all run in your browser. The pricing and FAQ on this page still work without it.</p></noscript>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="wrap">
 <header>
@@ -342,7 +347,6 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
       <button class="btn ghost" id="resetBtn">↺ Restart demo</button>
     </div>
     <p class="micro" id="flipHint">Unlocks once you confirm a booking — about 30 seconds in. Nothing you type is sent anywhere.</p>
-    <div class="fine" id="camReadout" style="margin-top:8px">Camera Z 4.4 · flip 0.85s · CSS fallback</div>
 
     <section class="card result" id="resultCard" hidden>
       <h2>Your 60-second result</h2>
@@ -534,10 +538,8 @@ input.addEventListener("keydown",e=>{ if(e.key==="Enter"){ sendUser(input.value)
    If the GSAP CDN fails to load, the CSS .flipped class + transition is the fallback. */
 if (window.gsap) document.documentElement.classList.add('gsap');
 var cam = { z: 4.4 };
-var camEl = $("camReadout");
 function applyCam() {
   if (window.gsap) gsap.set("#flipper", { z: (4.4 - cam.z) * 200 });
-  if (camEl) camEl.textContent = "Camera Z " + cam.z.toFixed(1) + " · flip 0.85s · " + (window.gsap ? "GSAP" : "CSS fallback");
 }
 function flipTo(angle, done) {
   $("flipper").classList.toggle("flipped", angle === 180);
@@ -609,6 +611,7 @@ $("dlBtn").onclick=()=>{ const blob=new Blob([summaryText()+"\n\nAssumptions: mo
   if (!cv) return;
   if (reduce) { cv.remove(); return; }
   var ctx = cv.getContext('2d'), W = 0, H = 0, parts = [], raf = null, started = false;
+  if (!ctx) return;
   var COLORS = ['37,211,102', '0,168,132', '124,92,255', '245,166,35'];
   function size() {
     var d = Math.min(window.devicePixelRatio || 1, 1.5);

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Configurator — Spline Prototype (NOT for client pages) | Sam10</title>
+<meta name="robots" content="noindex"> <!-- Lane 4 fix: prototype only, placeholder scene URL — keep out of search until a Boss ship decision -->
 <meta name="description" content="Prototype only: Spline Viewer configurator experiment. Never ships to a client page without a Boss decision.">
 <!--
   PROTOTYPE ONLY — Finding 7 (Learning Lane 1, 19 Dec 2026).
@@ -12,7 +13,7 @@
   re-exports break the link. Do NOT add Spline to scroll-journey.html.
 -->
 <style>
-*{box-sizing:border-box}body{margin:0;background:#070A09;color:#eef2ff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#070A09;color:#eef2ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 .proto-bar{background:#f59e0b;color:#111;font-weight:800;font-size:12px;letter-spacing:.08em;padding:8px 16px;text-align:center}
 .wrap{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 33px)}
 .copy{padding:40px 32px}
@@ -22,7 +23,7 @@
 .copy .feat-list li{border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:12px 14px;margin:9px 0;cursor:pointer;background:rgba(255,255,255,.03)}
 .copy .feat-list li.on{border-color:#4ade80;background:rgba(34,197,94,.12)}
 .copy .feat-list b{display:block}.copy .feat-list span{font-size:13px;color:#9aa3c0}
-#spline-stage{position:relative;min-height:60vh;background:radial-gradient(600px 400px at 50% 30%,#16204a,#070A09);aspect-ratio:auto}
+#spline-stage{position:relative;min-height:60vh;background:radial-gradient(600px 400px at 50% 30%,#16204a,#070A09)}
 #spline-stage spline-viewer{display:block;width:100%;height:100%}
 #spline-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
 #spline-poster p{color:#c6cdea;max-width:380px;line-height:1.55;margin:0}
@@ -32,7 +33,11 @@ html.spline-live #spline-poster{display:none}
 @media(max-width:820px){.wrap{grid-template-columns:1fr}#spline-stage{min-height:52vh;order:-1}}
 /* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
 body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-</style></head><body>
+</style><link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#070A09">
+</head><body>
 <div class="proto-bar">⚠ SPLINE PROTOTYPE ONLY — NOT A CLIENT PAGE — BOSS DECISION REQUIRED BEFORE ANY SHIP</div>
 <div class="wrap">
   <div class="copy">
@@ -69,6 +74,15 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
    every time the scene is re-exported, or the viewer shows a stale/broken scene. */
 const SPLINE_SCENE_URL = 'https://prod.spline.design/REPLACE-WITH-YOUR-SCENE-ID/scene.splinecode';
 const SPLINE_VIEWER_URL = 'https://unpkg.com/@splinetool/viewer@1.9.0/build/spline-viewer.js';
+
+/* Lane 1: say so at parse time when no real scene is configured — the poster
+   used to claim "loading…" until the stage scrolled into view, even though
+   no viewer will ever load for a placeholder URL. */
+if (SPLINE_SCENE_URL.includes('REPLACE-WITH-YOUR-SCENE-ID')) {
+  document.querySelector('#spline-poster p').innerHTML =
+    '<strong>Prototype scaffold ready.</strong><br>Paste the exported Spline scene URL into ' +
+    'SPLINE_SCENE_URL at the top of this file (re-export = new URL — update the line).';
+}
 
 const stage = document.getElementById('spline-stage');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

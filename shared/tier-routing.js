@@ -1,10 +1,3 @@
-// COPY — canonical source is ../shared/tier-routing.js (round7-3d-render/shared/).
-// Kept in sync with the canonical file; edit the canonical copy first, then
-// re-copy here. This copy exists because homepage/index.html is served at the
-// site root, so its "./shared/tier-routing.js" import resolves to
-// <site-root>/shared/tier-routing.js (i.e. this file when homepage/ is deployed
-// to root). Do NOT change the import to ../shared/ — that would resolve above
-// the site root on deploy and 404.
 // tier-routing.js — Round 7 shared tier routing (Action 5, Gemini budget governs).
 // Vanilla, no dependencies, no Three import. Used by the WebGL pages
 // (homepage, innovator/*) BEFORE any Three.js code loads.

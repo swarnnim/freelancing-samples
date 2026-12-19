@@ -13,7 +13,7 @@
     --radius:16px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#16264d 0%,var(--bg) 55%);color:var(--text);line-height:1.55;padding:0 0 64px;overflow-x:hidden}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#16264d 0%,var(--bg) 55%);color:var(--text);line-height:1.55;padding:0 0 64px;overflow-x:hidden}
   .wrap{max-width:920px;margin:0 auto;padding:0 18px}
   header{padding:44px 0 10px;text-align:center}
   .pill{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid #1e3a4a;background:#0d1f2b;border-radius:999px;padding:6px 14px;margin-bottom:16px}
@@ -120,8 +120,13 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
   "inLanguage": "en"
 }
 </script>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0b0f14">
 </head>
 <body>
+<noscript><p style="padding:24px;max-width:640px;margin:0 auto">This calculator needs JavaScript to run the maths — nothing leaves your browser. WhatsApp Swarnnim on 84500 60442 for a manual estimate.</p></noscript>
 <div class="wrap">
 
 <header>
@@ -131,12 +136,12 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 </header>
 
 <div class="tabs" role="tablist">
-  <button class="tab active" id="tab-clinic" onclick="switchTab('clinic')" role="tab">🏥 Clinic — No-Show Leak</button>
-  <button class="tab" id="tab-d2c" onclick="switchTab('d2c')" role="tab">📦 D2C — COD Return (RTO) Leak</button>
+  <button class="tab active" id="tab-clinic" onclick="switchTab('clinic')" role="tab" aria-selected="true">🏥 Clinic — No-Show Leak</button>
+  <button class="tab" id="tab-d2c" onclick="switchTab('d2c')" role="tab" aria-selected="false">📦 D2C — COD Return (RTO) Leak</button>
 </div>
 
 <!-- ================= CLINIC PANEL ================= -->
-<section class="panel active" id="panel-clinic">
+<section class="panel active" id="panel-clinic" role="tabpanel" aria-labelledby="tab-clinic">
   <div class="card">
     <h2>Your clinic, in numbers</h2>
     <p class="hint">Use last month's real figures if you have them — the defaults are typical Indian private-clinic values.</p>
@@ -222,7 +227,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 </section>
 
 <!-- ================= D2C PANEL ================= -->
-<section class="panel" id="panel-d2c">
+<section class="panel" id="panel-d2c" role="tabpanel" aria-labelledby="tab-d2c">
   <div class="card">
     <h2>Your store, in numbers</h2>
     <p class="hint">COD = Cash on Delivery. RTO = Return to Origin — the order comes back undelivered. Defaults are typical Indian D2C values.</p>
@@ -322,7 +327,6 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 <div class="cta">
   <h2>Want the leak fixed, not just measured?</h2>
   <p>Get a free 15-minute leak audit: I’ll look at your booking / checkout flow and tell you the 3 cheapest fixes — no pitch, no obligation. Built for clinics and D2C brands in India.</p>
-  <!-- EDIT THIS: put your WhatsApp number (country code, no +) and email below -->
   <a class="btn" id="cta-wa" href="#" target="_blank" rel="noopener">💬 WhatsApp me my numbers</a>
   <a class="btn ghost" id="cta-mail" href="#">✉️ Email for a free audit</a>
   <p class="fine" style="color:#c7d2fe;margin-top:14px">Replies within one working day. No pitch, no obligation — your numbers stay yours, and this page sends nothing anywhere.</p>
@@ -472,6 +476,8 @@ $("d-gauge-num").textContent = rto + "%";setNeedle($("d-needle"), rto, 60);
 function switchTab(which){
   $("tab-clinic").classList.toggle("active", which === "clinic");
   $("tab-d2c").classList.toggle("active", which === "d2c");
+  $("tab-clinic").setAttribute("aria-selected", which === "clinic" ? "true" : "false");
+  $("tab-d2c").setAttribute("aria-selected", which === "d2c" ? "true" : "false");
   $("panel-clinic").classList.toggle("active", which === "clinic");
   $("panel-d2c").classList.toggle("active", which === "d2c");
 }

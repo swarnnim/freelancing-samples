@@ -5,7 +5,8 @@
 <!--
   Round 7 (19 Dec 2026) — Learning Lane 1 findings applied:
   F1: Three.js r128 global script → three@0.187.0 ES module, unpkg → jsdelivr fallback chain.
-  F2: Budget in shared/perf-budget.md — ~14 draw calls, inside budget; no instancing needed.
+  F2: Budget in shared/perf-budget.md — ~11 draw calls after Lane 1 pair-instancing
+       (eyes / arms / ears), inside the Gemini cap (<=20 desktop / <=12 mobile).
   F5: shared/adaptive-quality.js — hysteresis DPR, boot step-down, off-screen pause, compileAsync.
   F6: Poster first paint, html.no-webgl fallback, reduced-motion still, aria-hidden canvas.
       Spline prototype is a SEPARATE file (configurator-spline-prototype.html) — never ships
@@ -17,9 +18,9 @@
   F7: 12 s watchdog → poster (never spinner), webglcontextlost → still, ?diag=halve, explicit dispose().
 -->
 <style>
-*{box-sizing:border-box}body{margin:0;background:#070A09;color:#eef2ff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#070A09;color:#eef2ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 .wrap{display:grid;grid-template-columns:1.15fr .85fr;min-height:100vh}
-#stage{position:relative;min-height:52vh;background:radial-gradient(600px 400px at 50% 30%,#16204a,#070A09);aspect-ratio:auto}
+#stage{position:relative;min-height:52vh;background:radial-gradient(600px 400px at 50% 30%,#16204a,#070A09)}
 #stage canvas{display:block;width:100%;height:100%}
 #poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(600px 400px at 50% 30%,#16204a,#070A09);text-align:center;padding:20px}
 #poster .bot-glyph{font-size:64px;line-height:1}
@@ -47,7 +48,11 @@ button{width:100%;border:0;border-radius:999px;padding:14px;background:#111;colo
 body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* Action 5 (Gemini): Tier-3 static hero keeps depth via CSS 3D tilt. */
 html.tier-3 [data-tilt]{transition:transform .25s ease}
-</style></head><body>
+</style><link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#070A09">
+</head><body>
 <div class="wrap">
 <div id="stage" data-tilt><span class="stage-label">3D CONFIGURATOR — LIVE BUILD</span>
 <div id="poster" aria-hidden="true"><div class="bot-glyph">🤖</div><p><strong>Your WhatsApp agent, in 3D.</strong><br>Tick a feature on the right and a part appears on the bot.</p></div>
@@ -174,12 +179,26 @@ async function boot() {
   const sun = new THREE.DirectionalLight(0xffffff, 1);
   sun.position.set(8, 14, 8); scene.add(sun);
   const bot = new THREE.Group(); scene.add(bot);
+  /* Lane 1 premium — paired meshes (eyes / arms / ears) -> 1 InstancedMesh each.
+     14 draw calls -> 11, inside the Gemini mobile cap (<=12). Visibility toggling
+     still lives on the parts.* groups; the InstancedMesh is a child of its group. */
+  const dummy = new THREE.Object3D();
+  function pairInstanced(geo, material, transforms) {
+    const m = new THREE.InstancedMesh(geo, material, transforms.length);
+    transforms.forEach((tr, i) => {
+      dummy.position.set(...tr.p);
+      dummy.rotation.set(tr.r ? tr.r[0] : 0, tr.r ? tr.r[1] : 0, tr.r ? tr.r[2] : 0);
+      dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+      m.setMatrixAt(i, dummy.matrix);
+    });
+    m.instanceMatrix.needsUpdate = true;
+    return m;
+  }
   const mat = (c, e) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0.25, emissive: c, emissiveIntensity: e || 0.15 });
   const head = new THREE.Mesh(new THREE.SphereGeometry(1.35, 32, 32), mat(0x38bdf8, 0.35));
   head.position.y = 3.4; bot.add(head);
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), mat(0xffffff, 0.9));
-  eyeL.position.set(-0.48, 3.55, 1.22); bot.add(eyeL);
-  const eyeR = eyeL.clone(); eyeR.position.x = 0.48; bot.add(eyeR);
+  bot.add(pairInstanced(new THREE.SphereGeometry(0.16, 16, 16), mat(0xffffff, 0.9),
+    [{ p: [-0.48, 3.55, 1.22] }, { p: [0.48, 3.55, 1.22] }]));
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 1.9, 24), mat(0x6366f1, 0.25));
   body.position.y = 1.35; bot.add(body);
   const parts = {};
@@ -190,20 +209,16 @@ async function boot() {
   tip.position.y = 1.15;
   parts.antenna.add(ant, tip); parts.antenna.position.y = 4.7; bot.add(parts.antenna);
   parts.arms = new THREE.Group();
-  [-1, 1].forEach(s => {
-    const a = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.7, 12), mat(0x38bdf8, 0.3));
-    a.position.set(s * 1.35, 1.6, 0); a.rotation.z = s * 0.5; parts.arms.add(a);
-  });
+  parts.arms.add(pairInstanced(new THREE.CylinderGeometry(0.16, 0.16, 1.7, 12), mat(0x38bdf8, 0.3),
+    [{ p: [-1.35, 1.6, 0], r: [0, 0, -0.5] }, { p: [1.35, 1.6, 0], r: [0, 0, 0.5] }]));
   bot.add(parts.arms);
   parts.chest = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.25), mat(0x22c55e, 0.6));
   parts.chest.position.set(0, 1.7, 1); bot.add(parts.chest);
   parts.halo = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.09, 10, 48), mat(0xfacc15, 0.7));
   parts.halo.rotation.x = Math.PI / 2.4; parts.halo.position.y = 5.1; bot.add(parts.halo);
   parts.ears = new THREE.Group();
-  [-1, 1].forEach(s => {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), mat(0xa78bfa, 0.5));
-    e.position.set(s * 1.35, 3.4, 0); parts.ears.add(e);
-  });
+  parts.ears.add(pairInstanced(new THREE.SphereGeometry(0.28, 16, 16), mat(0xa78bfa, 0.5),
+    [{ p: [-1.35, 3.4, 0] }, { p: [1.35, 3.4, 0] }]));
   bot.add(parts.ears);
   const base = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 0.3, 32), mat(0x1e293b, 0.1));
   base.position.y = 0.15; scene.add(base);

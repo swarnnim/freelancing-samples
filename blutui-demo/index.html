@@ -58,7 +58,7 @@ h2{font-size:26px;margin:38px 0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
 .card{background:#14304f;border:1px solid #2b4a6b;border-radius:14px;overflow:hidden;cursor:pointer}
 .card:hover,.card:focus-visible{border-color:#c9a45c}
-.thumb{height:150px;display:flex;align-items:flex-end;padding:12px;font-weight:800;font-size:18px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.thumb{height:150px;position:relative;overflow:hidden}.thumb svg{position:absolute;inset:0;width:100%;height:100%;display:block}.thumb span{position:absolute;left:12px;bottom:10px;z-index:1;font-weight:800;font-size:18px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 .card .body{padding:14px 16px 16px}
 .price{font-size:20px;font-weight:800;color:#ffd98a}
 .meta{color:#a9bfd6;font-size:14px;margin-top:4px}
@@ -95,7 +95,7 @@ footer{border-top:1px solid #24405c;margin-top:44px;padding:22px 0 40px;color:#a
 .cmp-table th{color:#c9a45c}
 /* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
 body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}@media (max-width:520px){.brand{font-size:18px}.nav nav a{margin-left:10px;font-size:13px}.nav nav a.cta-mini{padding:8px 12px}}</style>
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}@media (max-width:520px){.brand{font-size:18px}.nav nav{display:flex;flex-wrap:wrap;align-items:center}.nav nav a{margin-left:10px;font-size:13px}.nav nav a.cta-mini{padding:8px 12px;flex-basis:100%;text-align:center;margin:10px 0 0}} /* Lane 1: CTA gets its own full-width row — it wrapped mid-word past the right edge at 390px */</style>
 <script type="application/json" id="listings-data">
 [
  {"slug":"maple-villa","name":"Maple Villa","area":"Green Acres","price":18500000,"beds":4,"baths":3,"size_sqft":2450,"status":"available","hue":152,"blurb":"Corner plot, double-height living room, kitchen garden and a study that fits a real desk."},
@@ -189,7 +189,6 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
   <section class="hero">
     <h1>Homes built around the way you live.</h1>
     <p>Boutique builder, six current listings. Every home below is structured content — one record per home — so the sales team can edit price, status or photos without touching the design. That is the whole point of this demo.</p>
-    <p>Six fictional listings. Filter by budget and bedrooms, compare two homes side by side, and enquire on WhatsApp — the way a real buyer shops. Sample data throughout; built to port straight into a CMS.</p>
     <div class="stats" role="list">
       <div class="stat" role="listitem"><b>6</b><span>current listings</span></div>
       <div class="stat" role="listitem"><b>2–4 BHK</b><span>across 4 neighbourhoods</span></div>
@@ -251,6 +250,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
     <strong id="tray-text">Compare:</strong>
     <button type="button" class="btn ghost" id="compare-btn">Compare selected</button>
     <button type="button" class="btn ghost" id="clear-compare">Clear</button>
+    <span id="tray-note" class="small" role="status" aria-live="polite"></span>
   </div>
   <div id="compare-panel"></div>
 
@@ -267,7 +267,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
     <select id="f-home" name="home"></select>
     <label for="f-notes">Anything we should know? (optional)</label>
     <textarea id="f-notes" name="notes" rows="3"></textarea>
-    <button class="cta" type="submit">Send enquiry — sample, nothing is sent</button>
+    <button class="cta" type="submit">Send enquiry (sample)</button>
     <p id="form-note" class="small muted" role="status" aria-live="polite"></p>
   </form>
 
@@ -316,7 +316,20 @@ function inr(n){
   if(n>=10000000){ return '₹'+(n/10000000).toFixed(2)+' Cr'; }
   return '₹'+Math.round(n/100000)+' L';
 }
-function thumb(h,name){return 'background:linear-gradient(135deg,hsl('+h+',55%,38%),hsl('+((h+40)%360)+',60%,22%))';}
+function thumb(h,name){
+  var g='g'+h;
+  return '<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+  +'<defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1">'
+  +'<stop offset="0" stop-color="hsl('+h+',60%,62%)"/><stop offset="1" stop-color="hsl('+((h+40)%360)+',55%,28%)"/></linearGradient></defs>'
+  +'<rect width="320" height="150" fill="url(#'+g+')"/>'
+  +'<circle cx="272" cy="26" r="14" fill="#fff8d6" opacity=".9"/>'
+  +'<path d="M40 118 V78 L110 34 L180 78 V118 Z" fill="rgba(255,255,255,.92)"/>'
+  +'<path d="M40 78 L110 34 L180 78" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4"/>'
+  +'<rect x="98" y="88" width="24" height="30" fill="hsl('+h+',45%,30%)"/>'
+  +'<rect x="60" y="86" width="18" height="16" fill="hsl('+h+',45%,30%)" opacity=".8"/>'
+  +'<rect x="142" y="86" width="18" height="16" fill="hsl('+h+',45%,30%)" opacity=".8"/>'
+  +'<rect y="118" width="320" height="32" fill="rgba(0,0,0,.18)"/></svg>';
+}
 var state={status:'all',bhk:'all',area:'all',sort:'featured'};
 var compare=[];
 function filtered(){
@@ -334,18 +347,18 @@ function filtered(){
 function card(h){
   var checked=compare.indexOf(h.slug)>=0?' checked':'';
   return '<article class="card" tabindex="0" role="button" aria-label="'+h.name+', '+inr(h.price)+', '+h.beds+' BHK, '+h.status+'" data-slug="'+h.slug+'">'
-  +'<div class="thumb" style="'+thumb(h.hue,h.name)+'">'+h.name+'</div>'
+  +'<div class="thumb">'+thumb(h.hue,h.name)+'<span>'+h.name+'</span></div>'
   +'<div class="body"><div class="price">'+inr(h.price)+'</div>'
   +'<div class="meta">'+h.beds+' BHK · '+h.baths+' bath · '+h.size_sqft.toLocaleString('en-IN')+' sq ft · '+h.area+'</div>'
   +'<span class="tag'+(h.status==='reserved'?' reserved':'')+'">'+(h.status==='reserved'?'Reserved':'Available')+'</span>'
   +'<p>'+h.blurb+'</p>'
-  +'<p class="ph-note">Photo placeholder — client photos replace this in production.</p>'
+  +'<p class="ph-note">Illustration — client photos replace this in production.</p>'
   +'<label class="compare-row"><input type="checkbox" data-compare="'+h.slug+'"'+checked+'> Compare</label>'
   +'</div></article>';
 }
 function render(){
   var list=filtered();
-  document.getElementById('cards').innerHTML=list.map(card).join('')||'<p>No homes match those filters — try widening the budget or clearing a filter. <button type="button" class="btn ghost" id="reset-filters">Clear filters</button></p>';
+  document.getElementById('cards').innerHTML=list.map(card).join('')||'<p>No homes match those filters. <button type="button" class="btn ghost" id="reset-filters">Clear filters</button></p>';
   document.getElementById('count').textContent='Showing '+list.length+' of '+DATA.length+' homes.';
   var rf=document.getElementById('reset-filters');
   if(rf)rf.addEventListener('click',function(){state={status:'all',bhk:'all',area:'all',sort:'featured'};
@@ -386,7 +399,7 @@ function show(slug){
   +'<h3>'+h.name+'</h3><div class="price">'+inr(h.price)+'</div>'
   +'<p class="meta">'+h.beds+' BHK · '+h.baths+' bath · '+h.size_sqft.toLocaleString('en-IN')+' sq ft · '+h.area+' · '+(h.status==='reserved'?'Reserved':'Available')+'</p>'
   +'<p>'+h.blurb+'</p>'
-  +'<p class="small muted">Photo placeholder — client photos replace this in production.</p>'
+  +'<p class="small muted">Illustration — client photos replace this in production.</p>'
   +'<p class="small">In the Blutui build this page is a route pattern: /homes/'+h.slug+' — one template, one Collection entry. The enquiry form below is pre-filled with this home when you arrive from here.</p>'
   +'<div class="actions"><button type="button" class="btn" id="enquire-home">Enquire about '+h.name+' →</button>'
   +'<button type="button" class="btn ghost" id="copy-link">Copy shareable link</button>'
@@ -416,10 +429,12 @@ document.getElementById('cards').addEventListener('keydown',function(e){
 document.getElementById('cards').addEventListener('change',function(e){
   var cb=e.target.closest('input[data-compare]');if(!cb)return;
   var slug=cb.dataset.compare;
+  var trayNote=document.getElementById('tray-note');
   if(cb.checked){
-    if(compare.length>=2){cb.checked=false;alert('Compare holds two homes — untick one first.');return;}
+    if(compare.length>=2){cb.checked=false;if(trayNote)trayNote.textContent='Compare holds two homes — untick one first.';return;}
     compare.push(slug);
   }else{compare=compare.filter(function(s){return s!==slug;});}
+  if(trayNote)trayNote.textContent='';
   render();updateTray();
 });
 document.getElementById('compare-btn').addEventListener('click',showCompare);

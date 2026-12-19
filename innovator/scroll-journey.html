@@ -6,7 +6,8 @@
   Round 7 (19 Dec 2026) — Learning Lane 1 findings applied:
   F1: Three.js r128 global script → three@0.187.0 ES module, unpkg → jsdelivr fallback chain.
   F2: ?perf=1 HUD (renderer.info.calls / triangles / memory / EMA frame time). Budget: shared/perf-budget.md.
-  F3: N/A here — 5 stations only, ~17 draw calls, inside budget. If a GLB ever loads it must be
+  F3: 5 stations, ~5 draw calls after Lane 1 instancing (tube + orbs + rings + plinths + points),
+       inside the Gemini cap (<=20 desktop / <=12 mobile). If a GLB ever loads it must be
       DRACO/Meshopt-compressed ≤1.5 MB with KTX2 or ≤1024px WebP textures.
   F4: Scroll camera = ONE keyframe table (STOPS below), frame-loop driven with damping,
       spherical stops. See scroll-journey.KEYFRAMES.md.
@@ -22,8 +23,8 @@
   F7: 12 s watchdog → poster (never spinner), webglcontextlost → still, ?diag=halve, explicit dispose().
 -->
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#070A09;color:#eef2ff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-#gl{position:fixed;inset:0;z-index:0;aspect-ratio:auto}#gl canvas{display:block;width:100%;height:100%}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#070A09;color:#eef2ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+#gl{position:fixed;inset:0;z-index:0}#gl canvas{display:block;width:100%;height:100%}
 /* F6 poster: visible by default (first paint, JS-off safe), hidden only after first 3D frame */
 #poster{position:fixed;inset:0;z-index:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px;background:radial-gradient(900px 500px at 80% -10%,#16204a,#070A09),radial-gradient(700px 420px at 8% 110%,#1d3a2a,#070A09)}
 #poster h1{font-size:clamp(34px,8vw,76px);line-height:.92;letter-spacing:-.03em;margin:8px 0}
@@ -32,7 +33,7 @@
 html.gl-live #poster{display:none}
 html.no-webgl #gl canvas{display:none}
 html.no-webgl #poster{display:flex}
-#perfHud{position:fixed;right:10px;bottom:10px;z-index:9;display:none;background:rgba(0,0,0,.8);color:#4ade80;font:11px/1.5 monospace;padding:8px 10px;border-radius:8px;white-space:pre}
+#perfHud{position:fixed;right:10px;bottom:10px;z-index:9;display:none;background:rgba(0,0,0,.8);color:#4ade80;font:11px/1.5 monospace;padding:8px 10px;border-radius:8px;white-space:pre;max-width:calc(100vw - 20px);overflow:hidden} /* Lane 1: pre-formatted lines must not push the debug HUD past the left edge on mobile */
 #perfHud.on{display:block}
 .progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,#ff5c73,#4ade80,#38bdf8);width:0;z-index:5}
 main{position:relative;z-index:2}
@@ -59,7 +60,11 @@ a.btn{display:inline-block;background:#fff;color:#111;padding:14px 22px;border-r
 body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* Action 5 (Gemini): Tier-3 static hero keeps depth via CSS 3D tilt. */
 html.tier-3 [data-tilt]{transition:transform .25s ease}
-</style></head><body>
+</style><link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#070A09">
+</head><body>
 <div class="progress" id="bar"></div>
 <div id="poster" data-tilt aria-hidden="true"><span class="badge">SCROLL-DRIVEN 3D — ILLUSTRATIVE DEMO</span><h1>Missed call.<br><em>Booked appointment.</em></h1><p>Keep scrolling. The camera flies the exact journey your prospect takes — from the call you never answered to the appointment already in your calendar.</p></div>
 <div id="gl"></div>
@@ -200,17 +205,32 @@ async function boot() {
   world.add(new THREE.Mesh(
     new THREE.TubeGeometry(curve, 80, 0.18, 8, false),
     new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.55 })));
-  const rings = [];
-  stations.forEach((s) => {
-    const orb = new THREE.Mesh(
-      new THREE.SphereGeometry(1.5, 24, 24),
-      new THREE.MeshStandardMaterial({ color: s.c, emissive: s.c, emissiveIntensity: 0.7, roughness: 0.3 }));
-    orb.position.set(...s.p); world.add(orb);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.08, 8, 48), new THREE.MeshBasicMaterial({ color: s.c }));
-    ring.position.set(...s.p); world.add(ring); rings.push(ring);
-    const num = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 2.6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-    num.position.set(s.p[0], s.p[1] - 2.6, s.p[2]); world.add(num);
+  /* Lane 1 premium — 5 stations x 3 meshes each -> 1 InstancedMesh per kind.
+     17 draw calls -> 5 (tube 1 + orbs 1 + rings 1 + plinths 1 + points 1),
+     inside the Gemini mobile cap (<=12). Orbs use MeshBasicMaterial + setColorAt:
+     instanceColor tints the diffuse colour only, so they read as flat glowing
+     markers instead of lit spheres — the intended look on this dark scene. */
+  const dummy = new THREE.Object3D();
+  const orbMesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(1.5, 24, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }), stations.length);
+  const ringMesh = new THREE.InstancedMesh(
+    new THREE.TorusGeometry(2.4, 0.08, 8, 48),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }), stations.length);
+  const plinthMesh = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(2.6, 0.25, 2.6),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 }), stations.length);
+  stations.forEach((s, i) => {
+    dummy.position.set(...s.p); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+    orbMesh.setMatrixAt(i, dummy.matrix); orbMesh.setColorAt(i, new THREE.Color(s.c));
+    ringMesh.setMatrixAt(i, dummy.matrix); ringMesh.setColorAt(i, new THREE.Color(s.c));
+    dummy.position.set(s.p[0], s.p[1] - 2.6, s.p[2]); dummy.updateMatrix();
+    plinthMesh.setMatrixAt(i, dummy.matrix);
   });
+  orbMesh.instanceMatrix.needsUpdate = true; ringMesh.instanceMatrix.needsUpdate = true; plinthMesh.instanceMatrix.needsUpdate = true;
+  if (orbMesh.instanceColor) orbMesh.instanceColor.needsUpdate = true;
+  if (ringMesh.instanceColor) ringMesh.instanceColor.needsUpdate = true;
+  world.add(orbMesh, ringMesh, plinthMesh);
   const pg = new THREE.BufferGeometry(), N = 300, pos = new Float32Array(N * 3); // Action 4 — ChatGPT budget: particles ≤ 300 (was 420)
   for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 40; pos[i * 3 + 1] = Math.random() * 12; pos[i * 3 + 2] = 20 - Math.random() * 60; }
   pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -309,7 +329,12 @@ async function boot() {
     if (aq && aq.isPaused()) return; // F5: IntersectionObserver + visibilitychange pause
     /* F4 — frame loop damps current -> target; scroll never moves the camera directly. */
     currentProgress = THREE.MathUtils.damp(currentProgress, targetProgress, 4.5, dt);
-    rings.forEach((r, i) => { r.rotation.x = t * 0.6; r.rotation.y = t * 0.4; });
+    for (let i = 0; i < stations.length; i++) {
+      dummy.position.set(...stations[i].p);
+      dummy.rotation.set(t * 0.6, t * 0.4, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+      ringMesh.setMatrixAt(i, dummy.matrix);
+    }
+    ringMesh.instanceMatrix.needsUpdate = true;
     renderFrame(currentProgress);
     /* F5 + F2 — feed the adaptive scaler + HUD (EMA, alpha 0.12 inside the module). */
     const ms = dt * 1000;
@@ -324,7 +349,7 @@ async function boot() {
         'frame EMA ' + emaMs.toFixed(1) + 'ms  dpr ' + renderer.getPixelRatio().toFixed(2) +
         (aq ? '  tier ' + aq.getTierName() + '  phase ' + aq.getPhase() : '') + '\n' +
         'backend ' + backend + '\n' +
-        'progress ' + currentProgress.toFixed(2) + '  budget: <=25 calls / <=25k tris';
+        'progress ' + currentProgress.toFixed(2) + '  budget: <=20 calls desktop / <=12 mobile / <=25k tris';
     }
   });
 
