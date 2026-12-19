@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- LANE 4 fixed sitemap (19 Dec 2026 audit) as merged by LANE 1 (19 Dec 2026):
-     ADDED vs live: blutui-demo/ (was missing) + clinic-bot-v4/ (live page, was missing).
-     REMOVED vs live: innovator/slot-saver.html, innovator/chaser-clock.html,
-     innovator/front-desk-twin.html (no such files in the repo — dead sitemap URLs).
-     REMOVED vs lane4 draft: clinic-bot-demo-v4/ — it is now a meta-refresh redirect
-     to clinic-bot-v4/ (duplicate retired) and must not be listed.
-     DELIBERATELY EXCLUDED (do NOT add): the 10 *-demo stub pages (noindex by design)
-     and innovator/configurator-spline-prototype.html — prototype only, placeholder
-     Spline URL, noindex + out of sitemap until a Boss decision.
-     Total: 40 URLs. Re-submit in Search Console after deploy (open follow-up). -->
+<!-- REPAIR (19 Dec 2026): re-applied Lane 2 copy + restored Lane 6 entries lost
+     in the Lane 1 overwrite. ADDED vs previous live sitemap: ppbo/ (Lane 2 offer
+     page) + innovator/slot-saver.html, innovator/chaser-clock.html,
+     innovator/front-desk-twin.html (Lane 6 inventions — live files, wrongly
+     removed as "dead URLs" by Lane 1's stale-base rebuild).
+     KEPT: clinic-bot-v4/ + blutui-demo/ (Lane 1 additions).
+     DELIBERATELY EXCLUDED (do NOT add): clinic-bot-demo-v4/ — meta-refresh
+     redirect to clinic-bot-v4/; innovator/configurator-spline-prototype.html —
+     prototype only, noindex; the 10 *-demo stub pages — noindex by design;
+     404.html — error page.
+     Total: 44 URLs. Re-submit in Search Console after deploy (open follow-up). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/ppbo/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
@@ -164,6 +169,18 @@
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/innovator/scroll-journey.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/innovator/slot-saver.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/innovator/chaser-clock.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/innovator/front-desk-twin.html</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>

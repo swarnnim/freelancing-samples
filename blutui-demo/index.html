@@ -189,6 +189,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
   <section class="hero">
     <h1>Homes built around the way you live.</h1>
     <p>Boutique builder, six current listings. Every home below is structured content — one record per home — so the sales team can edit price, status or photos without touching the design. That is the whole point of this demo.</p>
+    <p>Six fictional listings. Filter by budget and bedrooms, compare two homes side by side, and enquire on WhatsApp — the way a real buyer shops. Sample data throughout; built to port straight into a CMS.</p>
     <div class="stats" role="list">
       <div class="stat" role="listitem"><b>6</b><span>current listings</span></div>
       <div class="stat" role="listitem"><b>2–4 BHK</b><span>across 4 neighbourhoods</span></div>
@@ -267,7 +268,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
     <select id="f-home" name="home"></select>
     <label for="f-notes">Anything we should know? (optional)</label>
     <textarea id="f-notes" name="notes" rows="3"></textarea>
-    <button class="cta" type="submit">Send enquiry (sample)</button>
+    <button class="cta" type="submit">Send enquiry — sample, nothing is sent</button>
     <p id="form-note" class="small muted" role="status" aria-live="polite"></p>
   </form>
 
@@ -358,7 +359,7 @@ function card(h){
 }
 function render(){
   var list=filtered();
-  document.getElementById('cards').innerHTML=list.map(card).join('')||'<p>No homes match those filters. <button type="button" class="btn ghost" id="reset-filters">Clear filters</button></p>';
+  document.getElementById('cards').innerHTML=list.map(card).join('')||'<p>No homes match those filters — try widening the budget or clearing a filter. <button type="button" class="btn ghost" id="reset-filters">Clear filters</button></p>';
   document.getElementById('count').textContent='Showing '+list.length+' of '+DATA.length+' homes.';
   var rf=document.getElementById('reset-filters');
   if(rf)rf.addEventListener('click',function(){state={status:'all',bhk:'all',area:'all',sort:'featured'};
