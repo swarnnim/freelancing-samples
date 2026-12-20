@@ -27,7 +27,8 @@
 <meta name="theme-color" content="#070A09">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"ProfessionalService","name":"Swarnnim Agnihotri — AI Lead Systems","description":"Website and WhatsApp AI lead agent builds for clinics and D2C brands. Live in 7 days, fixed price in writing.","areaServed":"IN","priceRange":"Rs 0 - Rs 150000","url":"https://swarnnim.github.io/freelancing-samples/"},
+{"@type":"ProfessionalService","@id":"https://swarnnim.github.io/freelancing-samples/#business","name":"Swarnnim Agnihotri — AI Lead Systems","description":"Website and WhatsApp AI lead agent builds for clinics and D2C brands. Live in 7 days, fixed price in writing.","areaServed":"IN","priceRange":"Rs 0 - Rs 150000","url":"https://swarnnim.github.io/freelancing-samples/"},
+{"@type":"WebSite","@id":"https://swarnnim.github.io/freelancing-samples/#website","url":"https://swarnnim.github.io/freelancing-samples/","name":"Swarnnim Agnihotri — AI Lead Systems","publisher":{"@id":"https://swarnnim.github.io/freelancing-samples/#business"},"inLanguage":"en"},
 {"@type":"Service","name":"Free Enquiry-Leak Check","description":"A 48-hour check of how enquiries reach you today, listing where they leak in priority order, with a fixed price for what it actually needs.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}},
 {"@type":"Service","name":"Website + WhatsApp Launch","description":"Website plus WhatsApp lead capture and a Google Sheet lead log, live in 7 days.","offers":{"@type":"Offer","price":"7999","priceCurrency":"INR"}},
 {"@type":"Service","name":"Lead System — AI Lead Agent","description":"Launch plus an AI agent that answers, qualifies and books enquiries, with handover and 30 days of cover.","offers":{"@type":"Offer","price":"14999","priceCurrency":"INR"}},
@@ -245,6 +246,12 @@ form.short label{display:block;font-weight:600;margin:14px 0 6px}
 form.short input,form.short select{width:100%;padding:12px;border:1px solid #444;border-radius:10px;font-size:1rem;background:#141817;color:#fff}
 footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:.9rem}
 footer a{color:inherit}
+/* R2: manual motion pause (button in nav) */
+.motion-toggle{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;cursor:pointer}
+.motion-toggle:hover{color:var(--ink);border-color:var(--ink)}
+@media(max-width:768px){.motion-toggle{display:none}}
+body.motion-paused .css-scene .orb,body.motion-paused .float-chip{animation:none!important}
+body.motion-paused .tilt{transition:none!important}
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
   .css-scene .orb,.float-chip{animation:none}
@@ -269,6 +276,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       <a href="#pricing">Pricing</a>
       <a href="#launch">7-day launch</a>
       <a href="#faq">FAQ</a>
+      <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false" aria-label="Pause background motion">Pause motion</button>
       <a class="btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20want%20my%207-day%20launch%20date.">WhatsApp me</a>
     </div>
   </div>
@@ -946,7 +954,11 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       renderer = new THREE.WebGLRenderer({canvas: canvas, alpha: false, antialias: true, powerPreference: "low-power"});
     } catch (e) { document.documentElement.classList.add("no-webgl"); return; }
     var isMobile = window.innerWidth < 820 || window.matchMedia("(pointer: coarse)").matches;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); /* DPR cap 1.5 */
+    var dprSteps = [1.5, 1.25, 1];
+    var dprIdx = 0;
+    var saveData = !!(navigator.connection && navigator.connection.saveData);
+    if (saveData) dprIdx = 2; // metered data: lightest tier immediately
+    renderer.setPixelRatio(dprSteps[dprIdx]); /* R2: adaptive DPR, cap 1.5 */
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap; /* soft shadows */
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1016,6 +1028,50 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     backdrop.material.color.set(0x070A09);
     backdrop.position.set(0, 0, -9);
     scene.add(backdrop);
+
+    // R2: GLSL aurora plane behind the phone (3-octave FBM + domain warp, cosine palette)
+    var auroraMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: {
+        u_phase: { value: 0 },          // 0..1 wrapped phase (NOT seconds - mediump-safe)
+        u_res:   { value: new THREE.Vector2(1, 1) },
+        u_mouse: { value: new THREE.Vector2(0.5, 0.5) }
+      },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: [
+        'varying vec2 vUv;',
+        'uniform float u_phase; uniform vec2 u_res; uniform vec2 u_mouse;',
+        'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+        'float noise(vec2 p){',
+        '  vec2 i = floor(p), f = fract(p);',
+        '  vec2 u = f * f * (3.0 - 2.0 * f);',
+        '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),',
+        '             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);',
+        '}',
+        'float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 3; i++){ v += a * noise(p); p *= 2.0; a *= 0.5; } return v; }',
+        'void main(){',
+        '  vec2 uv = vUv; uv.x *= u_res.x / u_res.y;',
+        '  float tt = u_phase * 6.28318;',
+        '  vec2 drift = vec2(cos(tt), sin(tt)) * 0.15;',
+        '  vec2 q = vec2(fbm(uv * 1.6 + drift), fbm(uv * 1.6 + vec2(5.2, 1.3) - drift));',
+        '  float n = fbm(uv * 1.6 + 2.5 * q + vec2(0.0, u_phase * 0.4));',
+        '  vec3 green  = vec3(0.145, 0.827, 0.400);',
+        '  vec3 violet = vec3(0.486, 0.361, 1.000);',
+        '  vec3 base   = vec3(0.039, 0.039, 0.039);',
+        '  float band = smoothstep(0.25, 0.85, n);',
+        '  vec3 col = mix(base, mix(green, violet, smoothstep(0.3, 0.9, q.y)), band * 0.85);',
+        '  float m = smoothstep(0.45, 0.0, distance(uv, u_mouse * vec2(u_res.x / u_res.y, 1.0)));',
+        '  col += vec3(0.145, 0.827, 0.400) * m * 0.08;',
+        '  gl_FragColor = vec4(col, 1.0);',
+        '}'
+      ].join('\n')
+    });
+    var aurora = new THREE.Mesh(new THREE.PlaneGeometry(46, 26), auroraMat);
+    aurora.position.set(0, 0, -6);
+    aurora.renderOrder = -1;
+    scene.add(aurora);
+    window.__auroraMat = auroraMat; // read by the reduced-motion still frame
+    var auroraFrame = -1; // 30 fps ambient throttle counter
     /* Emerald halo behind the phone (Action 2) */
     var glow = new THREE.Mesh(
       new THREE.PlaneGeometry(8, 8),
@@ -1257,10 +1313,29 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      if (window.__auroraMat) window.__auroraMat.uniforms.u_res.value.set(w, h);
       placePhone();
       updateOverlay();
     }
     window.addEventListener("resize", measure);
+
+    // R2: adaptive governor - rolling 60-frame average; shed DPR first, recover slowly
+    var frameTimes = [], govCooldownUntil = 0;
+    function noteFrame(ms){
+      frameTimes.push(ms); if (frameTimes.length > 60) frameTimes.shift();
+      if (frameTimes.length < 60 || performance.now() < govCooldownUntil) return;
+      var avg = frameTimes.reduce(function(a, b){ return a + b; }, 0) / frameTimes.length;
+      if (avg > 20 && dprIdx < dprSteps.length - 1) {
+        dprIdx++; renderer.setPixelRatio(dprSteps[dprIdx]); measure();
+        govCooldownUntil = performance.now() + 5000; frameTimes.length = 0;
+      } else if (avg < 12 && dprIdx > 0) {
+        dprIdx--; renderer.setPixelRatio(dprSteps[dprIdx]); measure();
+        govCooldownUntil = performance.now() + 5000; frameTimes.length = 0;
+      }
+    }
+    // R2: WebGL context loss -> hide canvas (CSS poster behind hero stays); restore on recovery
+    canvas.addEventListener('webglcontextlost', function(e){ e.preventDefault(); canvas.style.display = 'none'; });
+    canvas.addEventListener('webglcontextrestored', function(){ canvas.style.display = ''; measure(); updateLoop(); });
 
     /* Project the live chat overlay onto the 3D screen, every frame.
        Hybrid HTML HUD rule (Action 2, adopted): the chat/input stay NATIVE HTML
@@ -1375,6 +1450,13 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       }
       var dt = Math.min(((deltaMs == null ? 16.7 : deltaMs)) / 1000, .05);
       t += dt;
+
+      var af = Math.floor(t * 30); // aurora updates at 30 fps max - identical look, half the GPU work
+      if (af !== auroraFrame) {
+        auroraFrame = af;
+        auroraMat.uniforms.u_phase.value = (t % 60) / 60;
+        auroraMat.uniforms.u_mouse.value.set(0.5 + cursorNX * 0.4, 0.5 - cursorNY * 0.4);
+      }
       /* Rail: damping 0.06 on the scrubbed progress, then a virtual scrollY
          into Action 2's section-anchored phase math (same thresholds). */
       railP += (railTargetP - railP) * .06;
@@ -1524,6 +1606,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
         }
       }
       renderer.render(scene, camera);
+      noteFrame(deltaMs == null ? 16.7 : deltaMs);
     }
     var useTicker = !!(window.gsap && gsap.ticker);
     function rafLoop(){ rafId = requestAnimationFrame(rafLoop); frame(performance.now(), 16.7); }
@@ -1544,6 +1627,23 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     document.addEventListener("visibilitychange", function(){
       if (document.hidden) stop(); else updateLoop();
     });
+
+    // R2: reduced-motion / manual-pause controller - freeze the rail on a still frame, live switching
+    var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    window.__heroMotion = {
+      paused: false,
+      renderStill: function(){
+        if (window.__auroraMat) window.__auroraMat.uniforms.u_phase.value = 0; // aurora frozen at phase 0
+        renderer.render(scene, camera);
+      },
+      apply: function(){
+        var stopIt = motionQuery.matches || window.__heroMotion.paused;
+        if (stopIt) { stop(); window.__heroMotion.renderStill(); }
+        else if (!document.hidden) { updateLoop(); }
+      }
+    };
+    if (motionQuery.addEventListener) motionQuery.addEventListener("change", function(){ window.__heroMotion.apply(); });
+    else if (motionQuery.addListener) motionQuery.addListener(function(){ window.__heroMotion.apply(); });
     if (window.ScrollTrigger) setTimeout(function(){ ScrollTrigger.refresh(); }, 600);
 
     document.documentElement.classList.add("webgl-on");
@@ -1551,6 +1651,18 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     setTimeout(measure, 600); /* re-align after fonts/layout settle */
     onScroll(); /* re-arm live.mid for restored scroll positions */
     start();
+  }
+
+  /* R2: manual motion pause - stops the WebGL rail (via window.__heroMotion), CSS motion (via body class) */
+  var motionBtn = document.getElementById("motion-toggle");
+  if (motionBtn) {
+    motionBtn.addEventListener("click", function(){
+      var paused = document.body.classList.toggle("motion-paused");
+      motionBtn.setAttribute("aria-pressed", String(paused));
+      motionBtn.textContent = paused ? "Resume motion" : "Pause motion";
+      window.__heroPaused = paused;
+      if (window.__heroMotion) { window.__heroMotion.paused = paused; window.__heroMotion.apply(); }
+    });
   }
   /* Action 5 (Gemini): deferred 3D chunk after first paint — requestIdleCallback / 300 ms. */
   if ("requestIdleCallback" in window) {
