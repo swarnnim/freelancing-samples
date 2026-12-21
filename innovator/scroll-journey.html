@@ -61,8 +61,8 @@
 #gl{position:fixed;inset:0;z-index:0}#gl canvas{display:block;width:100%;height:100%}
 /* F6 poster: visible by default (first paint, JS-off safe), hidden only after first 3D frame */
 #poster{position:fixed;inset:0;z-index:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px;background:radial-gradient(900px 500px at 80% -10%,#16204a,#070A09),radial-gradient(700px 420px at 8% 110%,#1d3a2a,#070A09)}
-#poster h1{font-size:clamp(34px,8vw,76px);line-height:.92;letter-spacing:-.03em;margin:8px 0}
-#poster h1 em{font-style:normal;color:#4ade80}
+#poster h1, #poster .poster-title{font-size:clamp(34px,8vw,76px);line-height:.92;letter-spacing:-.03em;margin:8px 0}
+#poster h1 em, #poster .poster-title em{font-style:normal;color:#4ade80}
 #poster p{max-width:560px;color:#c6cdea;font-size:clamp(15px,2.5vw,18px);line-height:1.55}
 html.gl-live #poster{display:none}
 html.no-webgl #gl canvas{display:none}
@@ -99,7 +99,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 </head><body>
 <div class="progress" id="bar"></div>
-<div id="poster" data-tilt aria-hidden="true"><span class="badge">SCROLL-DRIVEN 3D — ILLUSTRATIVE DEMO</span><h1>Missed call.<br><em>Booked appointment.</em></h1><p>Keep scrolling. The camera flies the exact journey your prospect takes — from the call you never answered to the appointment already in your calendar.</p></div>
+<div id="poster" data-tilt aria-hidden="true"><span class="badge">SCROLL-DRIVEN 3D — ILLUSTRATIVE DEMO</span><p class="poster-title">Missed call.<br><em>Booked appointment.</em></p><p>Keep scrolling. The camera flies the exact journey your prospect takes — from the call you never answered to the appointment already in your calendar.</p></div>
 <div id="gl"></div>
 <div id="perfHud" aria-hidden="true"></div>
 <noscript><p style="position:relative;z-index:3;padding:24px">This page is a scroll story: missed call → instant reply → qualify → book → paid. Enable JavaScript for the 3D flight; the story above reads the same without it.</p></noscript>

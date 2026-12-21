@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v6</title>
-<meta name="description" content="Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, contact info, emergency handoff, reload-safe chat. All data is sample data.">
-<meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v6">
+<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v4 | Swarnnim Agnihotri</title>
+<meta name="description" content="Sample demo (v4) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff. All data is sample data.">
+<meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v4">
 <meta property="og:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/clinic-bot-v4/">
 <meta name="robots" content="index, follow">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="WhatsApp AI agent by Swarnnim Agnihotri — sample first, fixed price">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v6">
+<meta name="twitter:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v4">
 <meta name="twitter:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <meta name="theme-color" content="#0b141a">
@@ -39,7 +39,7 @@
   /* ---------- top bar ---------- */
   .topbar{max-width:1180px;margin:0 auto;padding:18px 20px 4px;display:flex;flex-wrap:wrap;
     gap:10px;align-items:center;justify-content:space-between}
-  .topbar h1{font-size:20px;letter-spacing:-.02em}
+  .topbar h1, .topbar .app-title{font-size:20px;letter-spacing:-.02em}
   .topbar h1 small{display:block;font-size:13px;color:#8696a0;font-weight:400;margin-top:2px}
   .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;
     background:#fde68a;color:#78350f;border-radius:999px;padding:5px 12px}
@@ -223,9 +223,9 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Sunrise Clinic — WhatsApp Booking Bot · Demo v6",
+  "name": "Sunrise Clinic — WhatsApp Booking Bot · Demo v4",
   "url": "https://swarnnim.github.io/freelancing-samples/clinic-bot-v4/",
-  "description": "Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, contact info, emergency handoff, reload-safe chat. All data is sample data.",
+  "description": "Sample demo (v4) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff. All data is sample data.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires a modern web browser with JavaScript enabled",
@@ -241,7 +241,7 @@
 <body>
 <noscript><p style="max-width:1180px;margin:0 auto;padding:16px 20px;color:#e9edef">This demo needs JavaScript enabled — the booking bot runs entirely in your browser.</p></noscript>
 <header class="demo-bar">
-  <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v6</p>
+  <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v4</p>
   <h1>Book an appointment in under a minute — inside WhatsApp.</h1>
   <p>Try it: pick a service, a doctor and a slot, then confirm. The bot holds your slot for 5 minutes, sends a calendar file, and reminds you 24&nbsp;hrs and 2&nbsp;hrs before the visit. Reschedule, cancel, check your booking or trigger an emergency handoff — anything sensitive goes to a human; the bot never gives medical advice and never invents a price or a time. Reload the page mid-booking and the chat picks up where you left off — your conversation, slot hold and booking are saved in this browser only.</p>
   <div class="proof-strip" aria-label="Measured results">
@@ -269,8 +269,8 @@
   </section>
 </header>
 <div class="topbar">
-  <h1>Sunrise Clinic — WhatsApp Booking Bot <span class="badge">SAMPLE DATA · DEMO ONLY</span>
-    <small>Demo v6 · booking · reschedule · cancel · my booking · fees · doctors · hours · location · contact info · emergency handoff · 5-min slot hold · reload-safe chat</small></h1>
+  <p class="app-title">Sunrise Clinic — WhatsApp Booking Bot <span class="badge">SAMPLE DATA · DEMO ONLY</span>
+    <small>Demo v4 · booking · reschedule · cancel · my booking · fees · doctors · hours · location · contact info · emergency handoff · 5-min slot hold · reload-safe chat</small></p>
   <div class="top-actions">
     <button class="tbtn" id="debugToggle" aria-pressed="true" title="Show or hide the intent + confidence strip">Debug strip: on</button>
     <button class="tbtn" id="voiceToggle" aria-pressed="false" title="Read bot replies aloud (browser speech synthesis)">Voice replies: off</button>

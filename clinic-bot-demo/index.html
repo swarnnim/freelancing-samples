@@ -152,6 +152,10 @@
     font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent)}
   .round.mic{background:#fff;color:#54656f;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .round.mic.listening{background:#d92d20;color:#fff;animation:pulse 1s infinite}
+  .offline-bar{padding:8px 12px;background:#fef3c7;color:#92400e;font-size:13px;border-bottom:1px solid #fcd34d}
+  .offline-bar[hidden]{display:none}
+  .err-bubble{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+  .round.mic[aria-pressed="true"]{outline:2px solid #d92d20;outline-offset:2px}
   @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,45,32,.25)}}
   .debug{font-size:11px;color:var(--muted);padding:2px 12px 6px;background:var(--wa-bg)}
   /* language toggle in header */
@@ -294,8 +298,9 @@
     <button type="button" onclick="simulateReminder('noshow')">Missed appointment</button>
     <span style="color:#78716c">Templates are samples — real sends need Meta approval + the WhatsApp Business API.</span>
   </div>
+  <div class="offline-bar" id="offlineBar" role="status" hidden>📶 You're offline — booking still works in this demo (it runs on your device), but voice input needs the internet. Your typed messages are saved as drafts.</div>
   <div class="composer">
-    <button class="round mic" id="micBtn" title="Voice input" aria-label="Voice input">🎙️</button>
+    <button class="round mic" id="micBtn" title="Voice input — uses your browser's speech service (in Chrome/Safari, audio is sent to the vendor's servers). Chrome, Edge and Safari only." aria-label="Voice input">🎙️</button>
     <input id="input" type="text" placeholder="Type a message…" autocomplete="off"
       aria-label="Type a message. Press Enter to send." enterkeyhint="send">
     <button class="round" id="sendBtn" title="Send" aria-label="Send">➤</button>
@@ -352,7 +357,7 @@ const state = { step:'greet', service:null, doctor:null, dayIdx:0, time:null, na
 let LANG = localStorage.getItem('sc-lang') || 'en';   // 'en' | 'hinglish' | 'hi'
 const STR = {
   en: {
-    greet: "Hello! 👋 Welcome to Sunrise Clinic. I can book your appointment in under a minute.",
+    greet: "Hello! 👋 Welcome to Sunrise Clinic. I can book your appointment in under a minute. I can't give medical advice or look up someone else's booking — for those, I'll connect you straight to our front desk.",
     askService: "Sure! Which service do you need? 👇",
     askDoctor: s => `Great — ${s}. Pick a doctor:`,
     askDay: d => `Excellent choice — ${d.name} (${d.spec}, ₹${d.fee}). Pick a day:`,
@@ -366,7 +371,7 @@ const STR = {
     confirmTitle: "✅ Appointment Confirmed", resume: "Continuing your booking — where were we? 👇",
   },
   hinglish: {
-    greet: "Namaste! 👋 Sunrise Clinic mein swagat hai. Main aapki appointment 1 minute mein book kar deta/deti hoon.",
+    greet: "Namaste! 👋 Sunrise Clinic mein swagat hai. Main aapki appointment 1 minute mein book kar deta/deti hoon. Main medical advice nahi de sakta/sakti aur kisi aur ki booking nahi dekh sakta/sakti — uske liye main aapko seedha front desk se jod dunga/dungi.",
     askService: "Zaroor! Kaunsi service chahiye? 👇",
     askDoctor: s => `Badhaai — ${s}. Doctor choose kijiye:`,
     askDay: d => `Bahut badhiya — ${d.name} (${d.spec}, ₹${d.fee}). Din choose kijiye:`,
@@ -380,7 +385,7 @@ const STR = {
     confirmTitle: "✅ Appointment Confirm ho gayi", resume: "Aapki booking continue karte hain — hum kahan the? 👇",
   },
   hi: {
-    greet: "नमस्ते! 👋 सनराइज़ क्लिनिक में स्वागत है। मैं आपकी अपॉइंटमेंट एक मिनट में बुक कर सकता हूँ।",
+    greet: "नमस्ते! 👋 सनराइज़ क्लिनिक में स्वागत है। मैं आपकी अपॉइंटमेंट एक मिनट में बुक कर सकता हूँ। मैं चिकित्सा सलाह नहीं दे सकता/सकती और किसी और की बुकिंग नहीं देख सकता/सकती — उसके लिए मैं आपको सीधे फ्रंट डेस्क से जोड़ दूँगा/दूँगी।",
     askService: "ज़रूर! आपको कौन सी सेवा चाहिए? 👇",
     askDoctor: s => `बहुत अच्छा — ${s}। डॉक्टर चुनें:`,
     askDay: d => `बढ़िया चुनाव — ${d.name} (${d.spec}, ₹${d.fee})। दिन चुनें:`,
@@ -441,8 +446,18 @@ function showTyping(ms=1100){
     setTimeout(()=>{ t.remove(); res(); }, ms);
   });
 }
-async function botSay(text, delay=1100){
-  await showTyping(delay); addMsg(text,'bot');
+/* Simulated typing delay, scaled to reply complexity — CHI 2026: instant
+   answers read as careless, a pause scaled to complexity reads as care;
+   a long fake wait reads as broken. Short confirmations ~600 ms, ordinary
+   replies ~0.9–1.6 s, long/complex replies up to 2.4 s. Hard cap 2400 ms:
+   this is a demo, there is no model call. Explicit `delay` args still win. */
+function typingDelay(text){
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+  const complexity = /₹|\n|•|\d{1,2}:\d{2}|tomorrow|confirm/i.test(text || '') ? 1.25 : 1;
+  return Math.min(2400, Math.max(600, Math.round(500 + words * 35) * complexity));
+}
+async function botSay(text, delay){
+  await showTyping(delay == null ? typingDelay(text) : delay); addMsg(text,'bot');
 }
 function setChips(list){
   chipsEl.innerHTML='';
@@ -775,13 +790,44 @@ window.cancelBooking = async function(){
   setChips([{label:'Book again', act:startBooking},{label:'Timings', act:()=>botSay('We are open Mon–Sat, 9 AM–1 PM and 4 PM–8 PM. Sundays 10 AM–12 PM.', 800)}]);
   Object.assign(state,{step:'greet',service:null,doctor:null,time:null,name:null,phone:null,bookingId:null});
 };
-async function handoff(){
+/* Handoff brief: the structured package the receiving human reads before their
+   first reply — GOAL / STATE / BLOCKER / DO NOT REPEAT / NEXT STEP, under 120
+   words, built only from live demo state. The wait figure is a SAMPLE —
+   production shows the live queue position. */
+function handoffBrief(context){
+  const goal = state.bookingId ? 'Help with booking ' + state.bookingId + ' (' + (state.service ? state.service.name : '—') + ')'
+    : (state.service ? 'Book ' + state.service.name : 'Help with a clinic question');
+  const tried = [];
+  if (state.service) tried.push('picked ' + state.service.name);
+  if (state.doctor) tried.push('chose ' + state.doctor.name);
+  if (state.name) tried.push('gave name ' + state.name);
+  if (state.strikes > 0) tried.push(state.strikes + ' unclear message(s)');
+  const dontRepeat = [];
+  if (state.name) dontRepeat.push('name (' + state.name + ')');
+  if (state.service) dontRepeat.push('service (' + state.service.name + ')');
+  if (state.doctor) dontRepeat.push('doctor (' + state.doctor.name + ')');
+  if (state.bookingId) dontRepeat.push('booking ' + state.bookingId);
+  return { goal,
+    state: tried.length ? tried.join('; ') : 'nothing yet — first message',
+    blocker: context || 'general',
+    dontRepeat: dontRepeat.length ? dontRepeat.join('; ') : '—',
+    next: context === 'emergency' ? 'Treat as urgent; call the patient first.'
+      : context === 'fallback after 2 unclear messages' ? 'Ask in plain words what they need.'
+      : 'Pick up from the goal below.' };
+}
+async function handoff(context){
   $('#presence').textContent = 'connecting you to the front desk…';
   await botSay('Connecting you to our front desk — no need to repeat anything, I have passed on your details. 🙏', 1100);
-  addHtml(`<div class="card"><div class="card-head">👩‍💼 Human handoff</div>
-    <div class="card-body"><b>Passed to agent:</b> ${state.service||'—'} · ${state.doctor?state.doctor.name:'—'} · ${state.name||'—'}<br>
-    Expected wait: <b>under 5 minutes</b> · Team hours: 9 AM – 9 PM<br>
-    <small style="color:#667781">Demo — in production this opens a live-agent queue.</small></div></div>`);
+  const brief = handoffBrief(context);
+  const bLine = state.bookingId ? '<b>Booking:</b> ' + escapeHtml(state.bookingId) + ' · ' + slotLabel() + ' at ' + state.time + '<br>' : '';
+  addHtml(`<div class="card"><div class="card-head">👩‍💼 Human handoff — brief for the front desk</div>
+    <div class="card-body"><b>Goal:</b> ${escapeHtml(brief.goal)}<br>
+    <b>Already done:</b> ${escapeHtml(brief.state)}<br>
+    <b>Why now:</b> ${escapeHtml(brief.blocker)}<br>
+    <b>Do not ask again:</b> ${escapeHtml(brief.dontRepeat)}<br>
+    <b>Suggested next step:</b> ${escapeHtml(brief.next)}<br>
+    ${bLine}Expected wait: <b>under 5 minutes (sample — production shows the live queue)</b> · Team hours: 9 AM – 9 PM<br>
+    <small style="color:#667781">Demo — in production this opens a live-agent queue and the brief above is what the agent reads first.</small></div></div>`);
   setChips([{label:'← Back to bot', act:()=>botSay('Back with me! How can I help?', 700)}]);
   $('#presence').textContent = 'online · replies instantly';
 }
@@ -925,31 +971,110 @@ async function handoffSmart(){
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SR) $('#micBtn').style.display='none';
 let rec=null;
+/* v3 follows the language toggle — recognition is en-IN or hi-IN by LANG.
+   Interim text is shown for the user to edit; the transcript is NOT auto-sent
+   on final, so a mis-hearing can be fixed before sending. */
+const VOICE_ERRORS = {
+  'not-allowed': 'Microphone access was blocked — allow the mic in your browser settings, then tap 🎙️ again.',
+  'service-not-allowed': 'Microphone access was blocked — allow the mic in your browser settings, then tap 🎙️ again.',
+  'no-speech': 'I didn\'t hear anything — try speaking a little louder, or type instead.',
+  'audio-capture': 'No microphone was found on this device — typing works fine.',
+  'network': 'Voice input needs the internet (your browser sends the audio to its speech service) — you\'re offline or the service is unreachable. Typing still works.',
+  'language-not-supported': 'This browser can\'t recognise speech in the selected language — typing works fine.',
+  'aborted': null /* user stopped it; stay silent */
+};
 $('#micBtn').onclick = ()=>{
+  if (!SR) return;
   if (rec){ rec.stop(); return; }
   rec = new SR(); rec.lang = (LANG === 'en') ? 'en-IN' : 'hi-IN'; window.__rec = rec; rec.interimResults=true;
   rec.onresult = e=>{
     const t=[...e.results].map(r=>r[0].transcript).join('');
     input.value=t;
-    if (e.results[e.results.length-1].isFinal){ rec.stop(); send(); }
+    if (e.results[e.results.length-1].isFinal){
+      rec.stop();
+      input.focus();
+      input.setAttribute('aria-label', 'Heard: ' + t + '. Edit if needed, then send.');
+    }
   };
-  rec.onend = ()=>{ rec=null; $('#micBtn').classList.remove('listening'); };
-  rec.onerror = ()=>{ rec=null; $('#micBtn').classList.remove('listening'); };
-  rec.start(); $('#micBtn').classList.add('listening');
+  rec.onend = ()=>{
+    rec=null; $('#micBtn').classList.remove('listening');
+    $('#micBtn').setAttribute('aria-pressed', 'false');
+    $('#presence').textContent = 'online · replies instantly';
+  };
+  rec.onerror = e=>{
+    rec=null; $('#micBtn').classList.remove('listening');
+    $('#micBtn').setAttribute('aria-pressed', 'false');
+    $('#presence').textContent = 'online · replies instantly';
+    const msg = VOICE_ERRORS[e.error];
+    if (msg) addMsg(msg, 'bot');
+  };
+  try {
+    rec.start();
+    $('#micBtn').classList.add('listening');
+    $('#micBtn').setAttribute('aria-pressed', 'true');
+    $('#presence').textContent = 'listening… tap 🎙️ to stop';
+    input.setAttribute('aria-label', 'Listening — speak now, or type a message');
+  } catch (err) {
+    rec = null;
+    addMsg('Voice input could not start in this browser — typing works fine.', 'bot');
+  }
 };
 window.speak = function(btn){
   const text = btn.closest('.bubble').textContent.replace(/🔊|✓✓|\d{2}:\d{2}/g,'').trim();
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = (LANG === 'en') ? 'en-IN' : 'hi-IN'; u.rate=1;
-  speechSynthesis.speak(u);
+  /* chunk on sentence boundaries so no single utterance hits the ~15 s
+     network-voice truncation; keep each chunk short enough to survive it */
+  const chunks = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [text];
+  let buf = '';
+  const queue = [];
+  chunks.forEach(c => {
+    if ((buf + c).length > 180 && buf) { queue.push(buf.trim()); buf = c; }
+    else buf += c;
+  });
+  if (buf.trim()) queue.push(buf.trim());
+  queue.forEach(part => {
+    const u = new SpeechSynthesisUtterance(part);
+    u.lang = (LANG === 'en') ? 'en-IN' : 'hi-IN'; u.rate = 1;
+    speechSynthesis.speak(u);
+  });
 };
 
 /* ================= send + boot ================= */
+/* Draft-safe send: the user's text is never thrown away. If handling fails,
+   the message stays visible with a Retry button instead of vanishing. */
 function send(){
   const v=input.value.trim(); if(!v) return;
-  input.value=''; addMsg(v,'user'); handleText(v);
+  input.value=''; addMsg(v,'user');
+  try {
+    const r=handleText(v);
+    if (r && typeof r.catch==='function') r.catch(err=>sendFailed(v,err));
+  } catch (err){ sendFailed(v,err); }
 }
+function sendFailed(text, err){
+  console.error('send failed', err);
+  const row=addMsg("That message didn't go through — nothing was lost. Your text is below; tap Retry to send it again, or talk to a human.",'bot');
+  row.querySelector('.bubble').classList.add('err-bubble');
+  setChips([
+    {label:'↻ Retry', act:()=>{ addMsg(text,'user'); handleText(text); }},
+    {label:'Talk to human', act:()=>handoffSmart()},
+  ]);
+}
+
+/* Offline is a capability matrix, not one boolean: this demo runs locally, so
+   booking, reschedule and cancel keep working offline — only voice input
+   (server-side transcription) and the .ics download need the network. The
+   banner says so; nothing is disabled that still works. */
+function updateOnlineState(){
+  const off = !navigator.onLine;
+  document.getElementById('offlineBar').hidden = !off;
+  const mic = document.getElementById('micBtn');
+  if (mic) mic.disabled = off;
+  if (off) $('#presence').textContent = 'offline — booking still works in this demo';
+  else if (!rec) $('#presence').textContent = 'online · replies instantly';
+}
+window.addEventListener('online', ()=>{ updateOnlineState(); addMsg('Back online — voice input works again. Your booking is safe.', 'bot'); });
+window.addEventListener('offline', updateOnlineState);
+updateOnlineState();
 
 /* ================= accessibility: focus + announcements (WCAG 2.2 AA) ================= */
 const srStatus = document.getElementById('sr-status');
@@ -1029,15 +1154,27 @@ debugEl.setAttribute('aria-hidden', 'true');
    rule above + relative units in bubbles/chips. No fixed pixel heights on text. */
 $('#sendBtn').onclick=send;
 input.addEventListener('keydown',e=>{ if(e.key==='Enter') send(); });
+/* Quick replies: max 3 per turn + "More ▾" (progressive disclosure) — same
+   split as v5/v6; handoff last, never first. "More ▾" / "← Fewer" stay in
+   English (no translated labels supplied); the functional chips use STR. */
+function bootChips(){
+  setChips([
+    {label:t('book'), act:startBooking},
+    {label:t('feesChip'), act:()=>botSay(t('fees'), 800)},
+    {label:'More ▾', act:moreChips},
+  ]);
+}
+function moreChips(){
+  setChips([
+    {label:t('timingsChip'), act:()=>botSay(t('timings'), 800)},
+    {label:t('human'), act:()=>handoffSmart()},
+    {label:'← Fewer', act:bootChips},
+  ]);
+}
 (async function boot(){
   setStep('service');
   await botSay(t('greet'), 1200);
-  setChips([
-    {label:t('book'), act:startBooking},
-    {label:t('timingsChip'), act:()=>botSay(t('timings'), 800)},
-    {label:t('feesChip'), act:()=>botSay(t('fees'), 800)},
-    {label:t('human'), act:()=>handoffSmart()},
-  ]);
+  bootChips();
 })();
 </script>
 </body>

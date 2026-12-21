@@ -54,8 +54,8 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#070A09;color:#eef2ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
 #scene{position:fixed;inset:0}#scene canvas{display:block;width:100%;height:100%}
 #poster{position:fixed;inset:0;z-index:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:radial-gradient(900px 500px at 80% -10%,#3a1620,#070A09),radial-gradient(700px 420px at 8% 110%,#16204a,#070A09)}
-#poster h1{margin:10px 0 6px;font-size:clamp(28px,6vw,58px);line-height:.95;letter-spacing:-.03em;max-width:640px}
-#poster h1 span{color:#ff5c73}#poster p{margin:0;max-width:520px;color:#c6cdea;font-size:clamp(14px,2.4vw,17px);line-height:1.5}
+#poster h1, #poster .poster-title{margin:10px 0 6px;font-size:clamp(28px,6vw,58px);line-height:.95;letter-spacing:-.03em;max-width:640px}
+#poster h1 span, #poster .poster-title span{color:#ff5c73}#poster p{margin:0;max-width:520px;color:#c6cdea;font-size:clamp(14px,2.4vw,17px);line-height:1.5}
 html.gl-live #poster{display:none}
 html.no-webgl #scene canvas{display:none}
 html.no-webgl #poster{display:flex}
@@ -87,7 +87,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
 </head><body>
 <div id="scene" aria-label="3D Leak City interactive demo"></div>
 <div id="poster" data-tilt aria-hidden="true"><span class="badge">● LIVE 3D DEMO — ILLUSTRATIVE, NOT REAL CLIENT DATA</span>
-<h1>Fly through<br><span>the leads</span><br>you're losing.</h1>
+<p class="poster-title">Fly through<br><span>the leads</span><br>you're losing.</p>
 <p>Every red tower is a missed call, an unanswered WhatsApp, a booking that never happened. Drag to fly. Tap a tower to plug its leak.</p></div>
 <div id="perfHud" aria-hidden="true"></div>
 <div class="hud"><div class="top"><div><span class="badge">● LIVE 3D DEMO — ILLUSTRATIVE, NOT REAL CLIENT DATA</span>

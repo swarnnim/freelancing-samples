@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v6</title>
-<meta name="description" content="Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, contact info, emergency handoff, reload-safe chat. All data is sample data.">
-<meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v6">
+<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v5 | Swarnnim Agnihotri</title>
+<meta name="description" content="Sample demo (v5) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff, 5-min slot hold. All data is sample data.">
+<meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v5">
 <meta property="og:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/">
 <meta name="robots" content="index, follow">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="WhatsApp AI agent by Swarnnim Agnihotri — sample first, fixed price">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v6">
+<meta name="twitter:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v5">
 <meta name="twitter:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <meta name="theme-color" content="#0b141a">
@@ -39,7 +39,7 @@
   /* ---------- top bar ---------- */
   .topbar{max-width:1180px;margin:0 auto;padding:18px 20px 4px;display:flex;flex-wrap:wrap;
     gap:10px;align-items:center;justify-content:space-between}
-  .topbar h1{font-size:20px;letter-spacing:-.02em}
+  .topbar h1, .topbar .app-title{font-size:20px;letter-spacing:-.02em}
   .topbar h1 small{display:block;font-size:13px;color:#8696a0;font-weight:400;margin-top:2px}
   .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;
     background:#fde68a;color:#78350f;border-radius:999px;padding:5px 12px}
@@ -152,6 +152,10 @@
     font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent)}
   .round.mic{background:#fff;color:#54656f;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .round.mic.listening{background:var(--danger);color:#fff;animation:pulse 1s infinite}
+  .offline-bar{padding:8px 12px;background:#fef3c7;color:#92400e;font-size:13px;border-bottom:1px solid #fcd34d}
+  .offline-bar[hidden]{display:none}
+  .err-bubble{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+  .round.mic[aria-pressed="true"]{outline:2px solid var(--danger);outline-offset:2px}
   @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,45,32,.25)}}
   /* ---------- debug strip ---------- */
   .debug{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11px;color:var(--muted);
@@ -223,9 +227,9 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Sunrise Clinic — WhatsApp Booking Bot · Demo v6",
+  "name": "Sunrise Clinic — WhatsApp Booking Bot · Demo v5",
   "url": "https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/",
-  "description": "Sample demo of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, location, contact info, emergency handoff, reload-safe chat. All data is sample data.",
+  "description": "Sample demo (v5) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff, 5-min slot hold. All data is sample data.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires a modern web browser with JavaScript enabled",
@@ -241,7 +245,7 @@
 <body>
 <noscript><p style="max-width:1180px;margin:0 auto;padding:16px 20px;color:#e9edef">This demo needs JavaScript enabled — the booking bot runs entirely in your browser.</p></noscript>
 <header class="demo-bar">
-  <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v6</p>
+  <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v5</p>
   <h1>Book an appointment in under a minute — inside WhatsApp.</h1>
   <p>Try it: pick a service, a doctor and a slot, then confirm. The bot holds your slot for 5 minutes, sends a calendar file, and reminds you 24&nbsp;hrs and 2&nbsp;hrs before the visit. Reschedule, cancel, check your booking or trigger an emergency handoff — anything sensitive goes to a human; the bot never gives medical advice and never invents a price or a time. Reload the page mid-booking and the chat picks up where you left off — your conversation, slot hold and booking are saved in this browser only.</p>
   <div class="proof-strip" aria-label="Measured results">
@@ -269,8 +273,8 @@
   </section>
 </header>
 <div class="topbar">
-  <h1>Sunrise Clinic — WhatsApp Booking Bot <span class="badge">SAMPLE DATA · DEMO ONLY</span>
-    <small>Demo v6 · booking · reschedule · cancel · my booking · fees · doctors · hours · location · contact info · emergency handoff · 5-min slot hold · reload-safe chat</small></h1>
+  <p class="app-title">Sunrise Clinic — WhatsApp Booking Bot <span class="badge">SAMPLE DATA · DEMO ONLY</span>
+    <small>Demo v5 · booking · reschedule · cancel · my booking · fees · doctors · hours · location · contact info · emergency handoff · 5-min slot hold · reload-safe chat</small></p>
   <div class="top-actions">
     <button class="tbtn" id="debugToggle" aria-pressed="true" title="Show or hide the intent + confidence strip">Debug strip: on</button>
     <button class="tbtn" id="voiceToggle" aria-pressed="false" title="Read bot replies aloud (browser speech synthesis)">Voice replies: off</button>
@@ -311,8 +315,9 @@
     <div class="debug" id="debug">intent: — · confidence: — · entities: — · step: greet</div>
     <div class="debug-cap" id="debugCap">Router scores are the demo’s own per-rule scores, for transparency — not measured accuracy. Measured figures are in the proof strip above (HOLDOUT10).</div>
 
+    <div class="offline-bar" id="offlineBar" role="status" hidden>📶 You're offline — booking still works in this demo (it runs on your device), but voice input needs the internet. Your typed messages are saved as drafts.</div>
     <div class="composer">
-      <button class="round mic" id="micBtn" title="Voice input (browser Web Speech)" aria-label="Voice input">🎙️</button>
+      <button class="round mic" id="micBtn" title="Voice input — uses your browser's speech service (in Chrome/Safari, audio is sent to the vendor's servers). Chrome, Edge and Safari only." aria-label="Voice input">🎙️</button>
       <input id="input" type="text" placeholder="Type a message…" autocomplete="off" aria-label="Type a message">
       <button class="round" id="sendBtn" title="Send" aria-label="Send">➤</button>
     </div>
@@ -494,9 +499,21 @@ function showTyping(ms) {
     setTimeout(() => { t.remove(); res(); }, ms);
   });
 }
+/* Simulated typing delay, scaled to reply complexity — CHI 2026: instant
+   answers read as careless, a pause scaled to complexity reads as care;
+   a long fake wait reads as broken. Short confirmations ~600 ms, ordinary
+   replies ~0.9–1.6 s, long/complex replies (cards, fee lists) up to 2.4 s.
+   Hard cap 2400 ms: this is a demo, there is no model call, and the delay
+   must never exceed real processing time in production. Explicit `delay`
+   arguments from callers still win. */
+function typingDelay(text) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+  const complexity = /₹|\n|•|\d{1,2}:\d{2}|tomorrow|confirm/i.test(text || '') ? 1.25 : 1;
+  return Math.min(2400, Math.max(600, Math.round(500 + words * 35) * complexity));
+}
 async function botSay(text, delay, opts) {
   const t0 = performance.now();
-  await showTyping(delay == null ? 1100 : delay);
+  await showTyping(delay == null ? typingDelay(text) : delay);
   addMsg(text, 'bot', opts || {});
   if (state.voiceReplies) speakTextEl(text);
   return Math.round(performance.now() - t0);
@@ -827,15 +844,24 @@ function startHold(seconds) {
   tick(); holdTimer = setInterval(tick, 1000);
 }
 function clearHold() { clearInterval(holdTimer); holdEl.classList.remove('show'); holdUntil = 0; saveSession(); }
+/* Quick replies: max 3 per turn + "More ▾" (progressive disclosure). Order:
+   primary task first, then the most-asked info, handoff last — never first,
+   or users learn to skip the bot. Matches WhatsApp's ≤3 reply-button limit. */
 function mainChips() {
   setChips([
     { label: '📅 Book appointment', act: startBooking },
+    { label: '💰 Fees', act: () => botSay(feeText(), 800) },
+    { label: 'More ▾', act: moreChips }
+  ]);
+}
+function moreChips() {
+  setChips([
     { label: '↻ Reschedule', act: startReschedule },
     { label: '✕ Cancel', act: startCancel },
-    { label: '💰 Fees', act: () => botSay(feeText(), 800) },
     { label: '🕘 Timings', act: () => botSay('🕘 ' + CLINIC.hours + '.', 800) },
     { label: '📍 Location', act: showLocation },
-    { label: 'Talk to human', act: () => handoff('general') }
+    { label: 'Talk to human', act: () => handoff('general') },
+    { label: '← Fewer', act: mainChips }
   ]);
 }
 
@@ -1334,18 +1360,48 @@ window.startCancel = startCancel;
 window.startBooking = startBooking;
 
 /* ================= human handoff ================= */
+/* Handoff brief: the structured package the receiving human reads before their
+   first reply — GOAL / STATE / BLOCKER / DO NOT REPEAT / NEXT STEP, under 120
+   words, built only from live demo state. The user sees one line promising
+   they will not repeat themselves. The wait figure is a SAMPLE — production
+   shows the live queue position. */
+function handoffBrief(context) {
+  const b = state.booking;
+  const goal = b ? 'Help with booking ' + b.id + ' (' + (state.service ? state.service.name : '—') + ')'
+    : (state.service ? 'Book ' + state.service.name : 'Help with a clinic question');
+  const tried = [];
+  if (state.service) tried.push('picked ' + state.service.name);
+  if (state.doctor) tried.push('chose ' + state.doctor.name);
+  if (state.name) tried.push('gave name ' + state.name);
+  if (state.strikes > 0) tried.push(state.strikes + ' unclear message(s)');
+  const dontRepeat = [];
+  if (state.name) dontRepeat.push('name (' + state.name + ')');
+  if (state.service) dontRepeat.push('service (' + state.service.name + ')');
+  if (state.doctor) dontRepeat.push('doctor (' + state.doctor.name + ')');
+  if (b) dontRepeat.push('booking ' + b.id);
+  return { goal,
+    state: tried.length ? tried.join('; ') : 'nothing yet — first message',
+    blocker: context || 'general',
+    dontRepeat: dontRepeat.length ? dontRepeat.join('; ') : '—',
+    next: context === 'emergency' ? 'Treat as urgent; call the patient first.'
+      : context === 'fallback after 2 unclear messages' ? 'Ask in plain words what they need.'
+      : 'Pick up from the goal below.' };
+}
 async function handoff(context) {
   $('#presence').textContent = 'connecting you to the front desk…';
   await botSay('Connecting you to our front desk — no need to repeat anything, I have passed on your details. 🙏', 1100);
   const b = state.booking;
-  addHtml('<div class="card"><div class="card-head">👩‍💼 Human handoff</div><div class="card-body">' +
-    '<b>Context:</b> ' + escapeHtml(context || 'general') + '<br>' +
-    '<b>Passed to agent:</b> ' + (state.service ? escapeHtml(state.service.name) : '—') + ' · ' +
-    (state.doctor ? escapeHtml(state.doctor.name) : '—') + ' · ' + (state.name || '—') + '<br>' +
+  const brief = handoffBrief(context);
+  addHtml('<div class="card"><div class="card-head">👩‍💼 Human handoff — brief for the front desk</div><div class="card-body">' +
+    '<b>Goal:</b> ' + escapeHtml(brief.goal) + '<br>' +
+    '<b>Already done:</b> ' + escapeHtml(brief.state) + '<br>' +
+    '<b>Why now:</b> ' + escapeHtml(brief.blocker) + '<br>' +
+    '<b>Do not ask again:</b> ' + escapeHtml(brief.dontRepeat) + '<br>' +
+    '<b>Suggested next step:</b> ' + escapeHtml(brief.next) + '<br>' +
     (b ? '<b>Booking:</b> ' + escapeHtml(b.id) + ' · ' + slotLabel() + ' at ' + b.time + '<br>' : '') +
-    'Expected wait: <b>under 5 minutes</b> · Team hours: 9 AM – 9 PM<br>' +
+    'Expected wait: <b>under 5 minutes (sample — production shows the live queue)</b> · Team hours: 9 AM – 9 PM<br>' +
     'Policy Agent: grounded-only reply — no invented fees or times; transcript + slots passed to staff.<br>' +
-    '<small style="color:#667781">Demo — in production this opens a live-agent queue.</small></div></div>');
+    '<small style="color:#667781">Demo — in production this opens a live-agent queue and the brief above is what the agent reads first.</small></div></div>');
   setChips([{ label: '← Back to bot', act: () => botSay('Back with me! How can I help?', 700) }]);
   $('#presence').textContent = 'online · replies instantly';
 }
@@ -1437,10 +1493,27 @@ async function handleText(text) {
   void t0;
 }
 
-/* ================= voice in / out (Web Speech API — free, no key) ================= */
+/* ================= voice in / out (Web Speech API — free, no key) =================
+   Honest limits: recognition is Chrome/Edge/Safari only (Firefox hides the mic
+   button); in Chromium the audio is transcribed server-side, so it needs the
+   internet and the audio leaves the device. Interim text is shown for the user
+   to edit — the transcript is NOT auto-sent on final, so a mis-hearing can be
+   fixed before sending. Long replies are spoken in sentence chunks: Chrome
+   network voices stop after ~15 s of continuous speech. */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SR) $('#micBtn').style.display = 'none';
 let rec = null;
+/* v6 has no language toggle (v3 does); recognition stays en-IN here. If a
+   toggle is ever added, set rec.lang from it the way v3 does via LANG. */
+const VOICE_ERRORS = {
+  'not-allowed': 'Microphone access was blocked — allow the mic in your browser settings, then tap 🎙️ again.',
+  'service-not-allowed': 'Microphone access was blocked — allow the mic in your browser settings, then tap 🎙️ again.',
+  'no-speech': 'I didn\'t hear anything — try speaking a little louder, or type instead.',
+  'audio-capture': 'No microphone was found on this device — typing works fine.',
+  'network': 'Voice input needs the internet (your browser sends the audio to its speech service) — you\'re offline or the service is unreachable. Typing still works.',
+  'language-not-supported': 'This browser can\'t recognise English (India) speech — typing works fine.',
+  'aborted': null /* user stopped it; stay silent */
+};
 $('#micBtn').onclick = () => {
   if (!SR) return;
   if (rec) { rec.stop(); return; }
@@ -1448,18 +1521,64 @@ $('#micBtn').onclick = () => {
   rec.onresult = e => {
     const t = Array.from(e.results).map(r => r[0].transcript).join('');
     input.value = t;
-    if (e.results[e.results.length - 1].isFinal) { rec.stop(); send(); }
+    if (e.results[e.results.length - 1].isFinal) {
+      rec.stop();
+      input.focus();
+      input.setAttribute('aria-label', 'Heard: ' + t + '. Edit if needed, then send.');
+    }
   };
-  rec.onend = () => { rec = null; $('#micBtn').classList.remove('listening'); };
-  rec.onerror = () => { rec = null; $('#micBtn').classList.remove('listening'); };
-  rec.start(); $('#micBtn').classList.add('listening');
+  rec.onend = () => {
+    rec = null;
+    $('#micBtn').classList.remove('listening');
+    $('#micBtn').setAttribute('aria-pressed', 'false');
+    $('#presence').textContent = 'online · replies instantly';
+  };
+  rec.onerror = e => {
+    rec = null;
+    $('#micBtn').classList.remove('listening');
+    $('#micBtn').setAttribute('aria-pressed', 'false');
+    $('#presence').textContent = 'online · replies instantly';
+    const msg = VOICE_ERRORS[e.error];
+    if (msg) addMsg(msg, 'bot');
+  };
+  try {
+    rec.start();
+    $('#micBtn').classList.add('listening');
+    $('#micBtn').setAttribute('aria-pressed', 'true');
+    $('#presence').textContent = 'listening… tap 🎙️ to stop';
+    input.setAttribute('aria-label', 'Listening — speak now, or type a message');
+  } catch (err) {
+    rec = null;
+    addMsg('Voice input could not start in this browser — typing works fine.', 'bot');
+  }
 };
+let _voices = [];
+if ('speechSynthesis' in window) {
+  const loadVoices = () => { _voices = speechSynthesis.getVoices(); };
+  speechSynthesis.addEventListener('voiceschanged', loadVoices);
+  loadVoices();
+}
 function speakTextEl(text) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-IN'; u.rate = 1;
-  speechSynthesis.speak(u);
+  /* chunk on sentence boundaries so no single utterance hits the ~15 s
+     network-voice truncation; keep each chunk short enough to survive it */
+  const chunks = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [text];
+  let buf = '';
+  const queue = [];
+  chunks.forEach(c => {
+    if ((buf + c).length > 180 && buf) { queue.push(buf.trim()); buf = c; }
+    else buf += c;
+  });
+  if (buf.trim()) queue.push(buf.trim());
+  queue.forEach(part => {
+    const u = new SpeechSynthesisUtterance(part);
+    u.lang = 'en-IN'; u.rate = 1;
+    const v = _voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-in'))
+      || _voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  });
 }
 window.speakText = function (btn) {
   const bubble = btn.closest('.bubble');
@@ -1468,9 +1587,24 @@ window.speakText = function (btn) {
 };
 
 /* ================= send + top bar + try-it list + boot ================= */
+/* Draft-safe send: the user's text is never thrown away. If handling fails,
+   the message stays visible with a Retry button instead of vanishing. */
 function send() {
   const v = input.value.trim(); if (!v) return;
-  input.value = ''; addMsg(v, 'user'); handleText(v);
+  input.value = ''; addMsg(v, 'user');
+  try {
+    const r = handleText(v);
+    if (r && typeof r.catch === 'function') r.catch(err => sendFailed(v, err));
+  } catch (err) { sendFailed(v, err); }
+}
+function sendFailed(text, err) {
+  console.error('send failed', err);
+  const row = addMsg('That message didn\'t go through — nothing was lost. Your text is below; tap Retry to send it again, or talk to a human.', 'bot');
+  row.querySelector('.bubble').classList.add('err-bubble');
+  setChips([
+    { label: '↻ Retry', act: () => { addMsg(text, 'user'); handleText(text); } },
+    { label: 'Talk to human', act: () => handoff('send failure') }
+  ]);
 }
 $('#sendBtn').onclick = send;
 input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
@@ -1495,6 +1629,21 @@ $('#resetBtn').onclick = () => { clearSession(); location.reload(); }; /* v5: re
 input.addEventListener('input', saveSoon); /* v5: save the unsent draft, debounced */
 window.addEventListener('pagehide', saveSession); /* v5: last-chance save on close/reload */
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(); });
+/* Offline is a capability matrix, not one boolean: this demo runs locally, so
+   booking, reschedule and cancel keep working offline — only voice input
+   (server-side transcription) and the .ics download need the network. The
+   banner says so; nothing is disabled that still works. */
+function updateOnlineState() {
+  const off = !navigator.onLine;
+  document.getElementById('offlineBar').hidden = !off;
+  const mic = document.getElementById('micBtn');
+  if (mic) mic.disabled = off;
+  if (off) $('#presence').textContent = 'offline — booking still works in this demo';
+  else if (!rec) $('#presence').textContent = 'online · replies instantly';
+}
+window.addEventListener('online', () => { updateOnlineState(); addMsg('Back online — voice input works again. Your booking is safe.', 'bot'); });
+window.addEventListener('offline', updateOnlineState);
+updateOnlineState();
 
 const TRY_PROMPTS = [
   'Book an appointment', 'I want to see the dentist', 'What are your fees?',
@@ -1513,8 +1662,15 @@ TRY_PROMPTS.forEach(p => {
 (async function boot() {
   /* v5: a saved chat from today resumes mid-flow instead of starting over */
   if (await restoreSession()) return;
-  await botSay('Hello! 👋 Welcome to Sunrise Clinic. I can book your appointment in under a minute — or answer timings, fees, doctors and directions.', 1200);
-  mainChips();
+  await botSay('Hello! 👋 Welcome to Sunrise Clinic. I can book your appointment in under a minute — or answer timings, fees, doctors and directions. I can\'t give medical advice or look up someone else\'s booking — for those, I\'ll connect you straight to our front desk.', 1200);
+  /* empty-state starters: 3 prompts, one per kind of task, phrased like a real
+     user — they teach what the bot does before anyone types. Shown only here;
+     mid-conversation the chips follow the last answer instead. */
+  setChips([
+    { label: '📅 Book an appointment', act: startBooking },
+    { label: '💰 What are the fees?', act: () => botSay(feeText(), 800) },
+    { label: '🕘 What time do you open?', act: () => botSay('🕘 ' + CLINIC.hours + '.', 800) }
+  ]);
 })();
 </script>
 </body>

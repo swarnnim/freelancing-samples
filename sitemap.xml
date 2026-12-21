@@ -187,4 +187,46 @@
     <loc>https://swarnnim.github.io/freelancing-samples/blutui-demo/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
+  <!-- ADDED 21 Dec 2026 (Lane 5 R3 audit): 10 live demo pages linked from the
+       homepage, all HTTP 200, previously missing from the sitemap. -->
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/assetzpro-koregaon-park-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/astha-physiotherapy-udhna-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/cafe-bowledout-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/dhanvantari-ayurvedic-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/dr-heena-physiotherapy-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/dr-shah-clinic-wellness-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/kara-salon-wakad-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/lavish-unisex-salon-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/sai-physiotherapy-indore-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://swarnnim.github.io/freelancing-samples/sindh-craft-realty-demo/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
 </urlset>
