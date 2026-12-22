@@ -116,7 +116,7 @@
   .card .card-actions{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
   .btn{border:1px solid var(--accent-dark);background:#fff;color:var(--accent-dark);
     border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
   .btn:hover{filter:brightness(.96)}
   /* doctor carousel */
   .carousel{display:flex;gap:10px;overflow-x:auto;padding:4px 2px;scroll-snap-type:x mandatory}
@@ -135,13 +135,14 @@
   .slot.booked{background:#f0f2f5;border-color:#e0e0e0;color:#8696a0;cursor:not-allowed;
     text-decoration:line-through}
   .day-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
-  .day{flex:0 0 auto;border:1.5px solid #d1d7db;background:#fff;border-radius:12px;
+  .day{flex:0 0 auto;border:1.5px solid #667781;background:#fff;border-radius:12px;
     padding:8px 12px;text-align:center;cursor:pointer;min-width:56px}
   .day.sel{border-color:var(--accent-dark);background:var(--accent-dark);color:#fff}
   .day b{display:block;font-size:14px}.day span{font-size:11.5px;opacity:.8}
+  .day.sel span{opacity:1}
   /* ---------- quick replies + composer ---------- */
   .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
-  .chip{flex:0 0 auto;border:1.5px solid var(--accent);color:var(--accent-dark);background:#fff;
+  .chip{flex:0 0 auto;border:1.5px solid var(--accent-dark);color:var(--accent-dark);background:#fff;
     border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;
     min-height:40px}
   .chip:hover{background:#e7f8f3}
@@ -149,7 +150,7 @@
   .composer input{flex:1;border:none;outline:none;border-radius:24px;padding:12px 16px;
     font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
   .round{width:46px;height:46px;flex:none;border:none;border-radius:50%;cursor:pointer;
-    font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent)}
+    font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent-dark)}
   .round.mic{background:#fff;color:#54656f;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .round.mic.listening{background:#d92d20;color:#fff;animation:pulse 1s infinite}
   .offline-bar{padding:8px 12px;background:#fef3c7;color:#92400e;font-size:13px;border-bottom:1px solid #fcd34d}
@@ -180,7 +181,7 @@
     overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   /* visible focus on EVERY interactive control - never remove the outline without a replacement */
   button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
-    outline:3px solid #00a884; outline-offset:2px; border-radius:8px}
+    outline:3px solid #008069; outline-offset:2px; border-radius:8px}
   .phone:focus-within .composer input{box-shadow:0 0 0 3px rgba(0,168,132,.35)}
   /* slot grid as a radio group: selected slot is announced, booked slots are disabled + labelled */
   .slot[aria-checked="true"]{background:var(--accent-dark);color:#fff}
@@ -263,12 +264,13 @@
     <button class="icon-btn" aria-label="Back">‹</button>
     <div class="avatar" aria-hidden="true">✚</div>
     <div class="who"><b>Sunrise Clinic <span class="tick" title="Verified">✔</span></b>
-      <span id="presence">online · replies instantly</span></div>
+      <span id="presence" role="status">online · replies instantly</span></div>
     <div class="lang-toggle" role="group" aria-label="Language / भाषा">
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="hinglish" aria-pressed="false">Hinglish</button>
       <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
     </div>
+    <button class="icon-btn" aria-label="Restart demo" title="Clear the chat and restart the demo" onclick="resetDemo()">↺</button>
     <button class="icon-btn" aria-label="Voice call">📞</button>
     <button class="icon-btn" aria-label="Video call">🎥</button>
   </header>
@@ -368,6 +370,7 @@ const STR = {
     timings: "🕘 We are open Mon–Sat: 9 AM–1 PM and 4 PM–8 PM. Sundays: 10 AM–12 PM.",
     fees: "Consultation fees: General ₹500 · Dental ₹700 · Skin ₹800 · Eye ₹600. Pay at the clinic.",
     book: "📅 Book appointment", timingsChip: "🕘 Timings", feesChip: "💰 Fees", human: "Talk to human",
+    more: "More ▾", fewer: "← Fewer",
     confirmTitle: "✅ Appointment Confirmed", resume: "Continuing your booking — where were we? 👇",
   },
   hinglish: {
@@ -382,6 +385,7 @@ const STR = {
     timings: "🕘 Hum Mon–Sat khule hain: subah 9–1 aur shaam 4–8. Sunday: subah 10–12.",
     fees: "Consultation fees: General ₹500 · Dental ₹700 · Skin ₹800 · Eye ₹600. Clinic mein pay kijiye.",
     book: "📅 Appointment book karein", timingsChip: "🕘 Timings", feesChip: "💰 Fees", human: "Kisi se baat karein",
+    more: "Aur dekhein ▾", fewer: "← Kam dekhein",
     confirmTitle: "✅ Appointment Confirm ho gayi", resume: "Aapki booking continue karte hain — hum kahan the? 👇",
   },
   hi: {
@@ -396,6 +400,7 @@ const STR = {
     timings: "🕘 हम सोम–शनि खुले हैं: सुबह 9–1 और शाम 4–8। रविवार: सुबह 10–12।",
     fees: "परामर्श शुल्क: जनरल ₹500 · डेंटल ₹700 · त्वचा ₹800 · आँख ₹600। क्लिनिक में भुगतान करें।",
     book: "📅 अपॉइंटमेंट बुक करें", timingsChip: "🕘 समय", feesChip: "💰 शुल्क", human: "किसी से बात करें",
+    more: "और देखें ▾", fewer: "← कम देखें",
     confirmTitle: "✅ अपॉइंटमेंट कन्फर्म हो गई", resume: "आपकी बुकिंग जारी रखते हैं — हम कहाँ थे? 👇",
   },
 };
@@ -467,6 +472,7 @@ function setChips(list){
     b.onclick=()=>{ addMsg(c.label,'user'); handleChip(c); };
     chipsEl.appendChild(b);
   });
+  if (!window.__restoring) announce(list.length ? 'Quick replies: ' + list.map(c=>c.label).join(', ') : '');
 }
 function setDebug(intent, conf){ debugEl.textContent = `intent: ${intent} · confidence: ${conf}`; }
 /* ---- round-3: booking progress steps ---- */
@@ -476,20 +482,25 @@ function setStep(key){
   document.querySelectorAll('#steps .st').forEach((el,i)=>{
     el.classList.toggle('done', i < idx);
     el.classList.toggle('now', i === idx);
+    /* R4: the current step was conveyed by colour + bold text only */
+    if (i === idx) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
   });
 }
 /* ---- round-3: 5-minute slot hold countdown ---- */
-let holdTimer = null, holdLeft = 0;
+let holdTimer = null, holdLeft = 0, holdUntil = 0; /* R4: epoch ms when the current 5-min hold ends, 0 = no hold */
 const holdEl = document.getElementById('hold');
-function startHold(){
+function startHold(seconds){
   clearInterval(holdTimer);
-  holdLeft = 300; // 5:00
+  holdLeft = seconds || 300; // 5:00
+  holdUntil = Date.now() + holdLeft * 1000; /* R4: the hold keeps counting across a reload */
   const tick = ()=>{
     const m = Math.floor(holdLeft/60), s = String(holdLeft%60).padStart(2,'0');
     holdEl.textContent = `⏳ Slot held for you — ${m}:${s} left. Finish your details or the slot is released.`;
     holdEl.classList.add('show');
     if (holdLeft <= 0){
       clearInterval(holdTimer); holdEl.classList.remove('show');
+      holdUntil = 0; /* R4: hold is over */
       state.time = null; state.step = 'day';
       botSay('Your 5-minute hold ran out, so that slot was released. Here are the free slots again — pick a fresh one.', 900);
       renderDayStrip(); setStep('slot');
@@ -499,7 +510,7 @@ function startHold(){
   };
   tick(); holdTimer = setInterval(tick, 1000);
 }
-function clearHold(){ clearInterval(holdTimer); holdEl.classList.remove('show'); }
+function clearHold(){ clearInterval(holdTimer); holdEl.classList.remove('show'); holdUntil = 0; saveSession(); }
 
 /* ================= tiny intent router (v3 layer plugs in here) ================= */
 function detectIntent(text){
@@ -554,7 +565,7 @@ window.pickDoctor = async function(id){
 function renderDayStrip(){
   const days=[...Array(7)].map((_,i)=>{const d=new Date(); d.setDate(d.getDate()+i);
     return {i, wd:d.toLocaleDateString('en-IN',{weekday:'short'}), md:d.getDate()+' '+d.toLocaleDateString('en-IN',{month:'short'})};});
-  const strip = days.map(d=>`<button class="day ${d.i===state.dayIdx?'sel':''}" onclick="pickDay(${d.i})"><b>${d.wd}</b><span>${d.md}</span></button>`).join('');
+  const strip = days.map(d=>`<button class="day ${d.i===state.dayIdx?'sel':''}" aria-pressed="${d.i===state.dayIdx}" onclick="pickDay(${d.i})"><b>${d.wd}</b><span>${d.md}</span></button>`).join('');
   const grid = SLOT_TIMES.map(t=>{const booked=(BOOKED[state.dayIdx]||[]).includes(t);
     return `<button class="slot ${state.time===t?'sel':''} ${booked?'booked':''}" ${booked?'disabled':''} onclick="pickSlot('${t}')">${t}${booked?' · Full':''}</button>`;}).join('');
   addHtml(`<div class="card"><div class="card-body"><div class="day-strip">${strip}</div>
@@ -974,39 +985,118 @@ let rec=null;
 /* v3 follows the language toggle — recognition is en-IN or hi-IN by LANG.
    Interim text is shown for the user to edit; the transcript is NOT auto-sent
    on final, so a mis-hearing can be fixed before sending. */
+/* R4: error strings follow the language toggle — the English strings are
+   unchanged; Hinglish/Hindi are new translations of the same messages. */
 const VOICE_ERRORS = {
-  'not-allowed': 'Microphone access was blocked — allow the mic in your browser settings, then tap 🎙️ again.',
-  'service-not-allowed': 'Microphone access was blocked — allow the mic in your browser settings, then tap 🎙️ again.',
-  'no-speech': 'I didn\'t hear anything — try speaking a little louder, or type instead.',
-  'audio-capture': 'No microphone was found on this device — typing works fine.',
-  'network': 'Voice input needs the internet (your browser sends the audio to its speech service) — you\'re offline or the service is unreachable. Typing still works.',
-  'language-not-supported': 'This browser can\'t recognise speech in the selected language — typing works fine.',
-  'aborted': null /* user stopped it; stay silent */
+  en: {
+    'not-allowed': 'Microphone access was blocked — allow the mic in your browser settings, then tap 🎙️ again.',
+    'service-not-allowed': 'Microphone access was blocked — allow the mic in your browser settings, then tap 🎙️ again.',
+    'no-speech': 'I didn\'t hear anything — try speaking a little louder, or type instead.',
+    'audio-capture': 'No microphone was found on this device — typing works fine.',
+    'network': 'Voice input needs the internet (your browser sends the audio to its speech service) — you\'re offline or the service is unreachable. Typing still works.',
+    'language-not-supported': 'This browser can\'t recognise speech in the selected language — typing works fine.',
+    'aborted': null /* user stopped it; stay silent */
+  },
+  hinglish: {
+    'not-allowed': 'Microphone ki permission block hai — browser settings mein mic allow kijiye, phir 🎙️ dobara dabayein.',
+    'service-not-allowed': 'Microphone ki permission block hai — browser settings mein mic allow kijiye, phir 🎙️ dobara dabayein.',
+    'no-speech': 'Kuch sunai nahi diya — thoda zor se bolkar dekhein, ya type kar lijiye.',
+    'audio-capture': 'Is device mein microphone nahi mila — typing se kaam chal jayega.',
+    'network': 'Voice input ke liye internet chahiye (browser aapki awaaz apni speech service ko bhejta hai) — aap offline hain ya service nahi mil rahi. Typing abhi bhi chalegi.',
+    'language-not-supported': 'Ye browser is bhasha ki speech nahi pehchan sakta — typing se kaam chal jayega.',
+    'aborted': null
+  },
+  hi: {
+    'not-allowed': 'माइक्रोफ़ोन की अनुमति बंद है — ब्राउज़र सेटिंग्स में माइक की अनुमति दें, फिर 🎙️ दोबारा दबाएँ।',
+    'service-not-allowed': 'माइक्रोफ़ोन की अनुमति बंद है — ब्राउज़र सेटिंग्स में माइक की अनुमति दें, फिर 🎙️ दोबारा दबाएँ।',
+    'no-speech': 'कुछ सुनाई नहीं दिया — थोड़ा ज़ोर से बोलकर देखें, या टाइप कर लें।',
+    'audio-capture': 'इस डिवाइस में माइक्रोफ़ोन नहीं मिला — टाइप करके काम चल जाएगा।',
+    'network': 'वॉइस इनपुट के लिए इंटरनेट चाहिए (ब्राउज़र आपकी आवाज़ अपनी स्पीच सेवा को भेजता है) — आप ऑफ़लाइन हैं या सेवा नहीं मिल रही। टाइप करना अभी भी चलेगा।',
+    'language-not-supported': 'यह ब्राउज़र इस भाषा की आवाज़ नहीं पहचान सकता — टाइप करके काम चल जाएगा।',
+    'aborted': null
+  }
 };
-$('#micBtn').onclick = ()=>{
+const voiceErr = code => (VOICE_ERRORS[LANG] && VOICE_ERRORS[LANG][code]) || VOICE_ERRORS.en[code];
+/* R4 recovery: which errors a retry can help, and which need settings first.
+   no-speech is a normal state (a few seconds of silence), not a failure —
+   retry is the right offer. not-allowed / service-not-allowed mean the mic
+   is blocked until the user changes browser settings — offering retry would
+   loop them into the same refusal. */
+const VOICE_RETRYABLE = ['no-speech', 'network', 'audio-capture'];
+let lastVoiceText = ''; /* the voice text currently in the input, if any */
+function voiceErrorChips(code) {
+  /* Recovery chips replace the current chips for one turn; the next bot reply
+     re-renders the flow chips. The mic button stays the always-visible retry. */
+  const chips = [];
+  if (VOICE_RETRYABLE.includes(code)) chips.push({ label: '🎙️ Try again', act: startVoice });
+  chips.push({ label: '⌨️ Type instead', act: () => input.focus() });
+  setChips(chips);
+}
+function startVoice() {
   if (!SR) return;
-  if (rec){ rec.stop(); return; }
-  rec = new SR(); rec.lang = (LANG === 'en') ? 'en-IN' : 'hi-IN'; window.__rec = rec; rec.interimResults=true;
-  rec.onresult = e=>{
-    const t=[...e.results].map(r=>r[0].transcript).join('');
-    input.value=t;
-    if (e.results[e.results.length-1].isFinal){
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = (LANG === 'en') ? 'en-IN' : 'hi-IN'; window.__rec = rec; rec.interimResults = true;
+  lastVoiceText = '';
+  rec.onresult = e => {
+    const last = e.results[e.results.length - 1];
+    const t = Array.from(e.results).map(r => r[0].transcript).join('');
+    /* R4: interim results used to overwrite input.value on every event,
+       wiping anything the user typed before tapping the mic. Only write
+       while the field is empty or still holds only voice text — if the user
+       typed over it, their text wins. */
+    if (input.value === '' || input.value === lastVoiceText) {
+      input.value = t;
+      lastVoiceText = t;
+    }
+    if (last.isFinal) {
       rec.stop();
       input.focus();
-      input.setAttribute('aria-label', 'Heard: ' + t + '. Edit if needed, then send.');
+      if (input.value === lastVoiceText && t) {
+        /* Confidence ladder (final results only — interim scores are
+           meaningless): >=0.6 behaves as today; 0.3–0.6 confirms what was
+           heard so a mis-hearing is caught before sending; <0.3 asks for
+           a repeat with guidance. A score of 0 means "not provided" by
+           this engine — treat it as unknown, not as failure. */
+        const conf = last[0] && typeof last[0].confidence === 'number' ? last[0].confidence : 1;
+        if (conf > 0 && conf < 0.3) {
+          addMsg('I couldn\'t catch that clearly — could you say it again, a little slower? Or type it instead.', 'bot');
+          voiceErrorChips('no-speech');
+        } else if (conf > 0 && conf < 0.6) {
+          addMsg('I heard: "' + t + '" — tap Send if that\'s right, or edit it first.', 'bot');
+        }
+        input.setAttribute('aria-label', 'Heard: ' + t + '. Edit if needed, then send.');
+      } else {
+        input.setAttribute('aria-label', 'Your typed message is kept — edit or send.');
+      }
     }
   };
-  rec.onend = ()=>{
-    rec=null; $('#micBtn').classList.remove('listening');
+  rec.onnomatch = () => {
+    /* speech was heard but no words recognised — distinct from no-speech */
+    addMsg('I heard sound but couldn\'t make out the words — try speaking a little slower, or type instead.', 'bot');
+    voiceErrorChips('no-speech');
+  };
+  rec.onend = () => {
+    rec = null;
+    $('#micBtn').classList.remove('listening');
     $('#micBtn').setAttribute('aria-pressed', 'false');
     $('#presence').textContent = 'online · replies instantly';
   };
-  rec.onerror = e=>{
-    rec=null; $('#micBtn').classList.remove('listening');
+  rec.onerror = e => {
+    rec = null;
+    $('#micBtn').classList.remove('listening');
     $('#micBtn').setAttribute('aria-pressed', 'false');
     $('#presence').textContent = 'online · replies instantly';
-    const msg = VOICE_ERRORS[e.error];
+    if (e.error === 'aborted') return; /* user stopped it; stay silent */
+    const msg = voiceErr(e.error);
     if (msg) addMsg(msg, 'bot');
+    else {
+      /* R4: unknown codes used to fail silently (the lookup returned
+         undefined and nothing was said). Name the failure generically
+         and log the code for debugging — never leave the user guessing. */
+      console.warn('Voice input error (unhandled code):', e.error);
+      addMsg('Voice input stopped unexpectedly — typing works fine. Tap 🎙️ to try again.', 'bot');
+    }
+    voiceErrorChips(e.error);
   };
   try {
     rec.start();
@@ -1018,7 +1108,8 @@ $('#micBtn').onclick = ()=>{
     rec = null;
     addMsg('Voice input could not start in this browser — typing works fine.', 'bot');
   }
-};
+}
+$('#micBtn').onclick = startVoice;
 window.speak = function(btn){
   const text = btn.closest('.bubble').textContent.replace(/🔊|✓✓|\d{2}:\d{2}/g,'').trim();
   speechSynthesis.cancel();
@@ -1044,7 +1135,12 @@ window.speak = function(btn){
    the message stays visible with a Retry button instead of vanishing. */
 function send(){
   const v=input.value.trim(); if(!v) return;
-  input.value=''; addMsg(v,'user');
+  input.value='';
+  /* R4: the voice flow overwrites this label ("Heard: …" / "Listening — …");
+     restore it on send, or it describes a transcript that is already gone. */
+  input.setAttribute('aria-label', 'Type a message. Press Enter to send.');
+  if (typeof lastVoiceText !== 'undefined') lastVoiceText = ''; /* Patch 03: voice-draft guard reset; no-op when Patch 03 is absent */
+  addMsg(v,'user');
   try {
     const r=handleText(v);
     if (r && typeof r.catch==='function') r.catch(err=>sendFailed(v,err));
@@ -1054,8 +1150,14 @@ function sendFailed(text, err){
   console.error('send failed', err);
   const row=addMsg("That message didn't go through — nothing was lost. Your text is below; tap Retry to send it again, or talk to a human.",'bot');
   row.querySelector('.bubble').classList.add('err-bubble');
+  /* R4: the failed text used to live only in the Retry chip's closure — a
+     reload lost the retry path AND the text. Put it back in the input as a
+     draft and save it (see §3): a reload restores it, never auto-sent. */
+  input.value = text;
+  input.setAttribute('aria-label', 'Your message is back in the box — tap Retry to send it again, or edit it first.');
+  saveSession();
   setChips([
-    {label:'↻ Retry', act:()=>{ addMsg(text,'user'); handleText(text); }},
+    {label:'↻ Retry', act:()=>{ input.value=''; saveSession(); addMsg(text,'user'); handleText(text); }},
     {label:'Talk to human', act:()=>handoffSmart()},
   ]);
 }
@@ -1087,7 +1189,7 @@ function announce(msg){            // one polite announcement; never moves focus
 const _addMsg = addMsg;
 addMsg = function(text, who = 'bot', opts = {}){
   const row = _addMsg(text, who, opts);
-  if (who === 'bot') announce('Sunrise Clinic: ' + text.replace(/[*_]/g, ''));
+  if (who === 'bot' && !window.__restoring) announce('Sunrise Clinic: ' + text.replace(/[*_]/g, ''));
   return row;
 };
 
@@ -1150,28 +1252,283 @@ function annotateSlots(){
 /* Debug strip: hide from screen readers (it is visual demo chrome, not conversation). */
 debugEl.setAttribute('aria-hidden', 'true');
 
+/* ================= R4: persistent chat — a reload resumes where you left off =================
+   Port of v5/v6's session store, adapted to v3's state shape (string service,
+   bookingId string, no booking object). One versioned object under one key;
+   validate everything on load and discard anything corrupt, old-versioned,
+   wrong-shaped or stale rather than crashing; save when the chat settles,
+   plus on visibilitychange-hidden and pagehide; never restore a half-finished
+   answer as if it were still running, and never auto-send a restored draft.
+   Storage is this browser only; "↺ Restart demo" (§4f) clears it. Sample data only. */
+const STORE_KEY = 'sunriseClinicDemo.v3';
+const STORE_VERSION = 1;
+const V3_SERVICES = ['General Consultation', 'Dental', 'Dermatology', 'Eye Checkup'];
+let transcriptLog = []; /* {k:'text',who,text,time} | {k:'html',html} — replayed on restore */
+window.__restoring = false; /* while replaying: don't re-log, re-save or re-announce */
+let saveTimer = null;
+
+function storageOK() { try { return typeof localStorage !== 'undefined' && localStorage !== null; } catch (e) { return false; } }
+function saveSession() {
+  if (window.__restoring || !storageOK()) return;
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      version: STORE_VERSION,
+      savedAt: Date.now(),
+      step: state.step,
+      service: state.service,
+      doctorId: state.doctor ? state.doctor.id : null,
+      dayIdx: state.dayIdx, time: state.time,
+      name: state.name, phone: state.phone,
+      bookingId: state.bookingId, strikes: state.strikes,
+      holdUntil: holdUntil, draft: input.value || '',
+      transcript: transcriptLog.slice(-200)
+    }));
+  } catch (e) { /* storage full or blocked: the demo keeps working, the chat just won't resume */ }
+}
+/* draft in the input box: save it after a short pause following the last
+   keystroke, not on every keystroke */
+function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveSession, 400); }
+
+/* stored HTML is only ever markup this page generated itself (user text is escaped
+   before it reaches the DOM), but validate anyway: reject anything carrying script,
+   embedded frames/objects, or event handlers other than the page's own onclick */
+const BAD_HTML = /<\s*(script|iframe|object|embed|form|link|meta|style)\b|javascript:|onerror\s*=|onload\s*=|onfocus\s*=/i;
+function validEntry(e) {
+  if (!e || typeof e !== 'object') return false;
+  if (e.k === 'text') {
+    return (e.who === 'bot' || e.who === 'user') && typeof e.text === 'string' && e.text.length <= 2000 &&
+      typeof e.time === 'string' && e.time.length <= 8;
+  }
+  if (e.k === 'html') {
+    return typeof e.html === 'string' && e.html.length <= 20000 && !BAD_HTML.test(e.html);
+  }
+  return false;
+}
+function loadSession() {
+  if (!storageOK()) return null;
+  let raw; try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return null; }
+  if (!raw) return null;
+  let s; try { s = JSON.parse(raw); } catch (e) { clearSession(); return null; }
+  if (!s || typeof s !== 'object' || s.version !== STORE_VERSION) { clearSession(); return null; }
+  if (typeof s.savedAt !== 'number' || isNaN(s.savedAt)) return null;
+  /* same calendar day only — dayIdx is relative ("today"), so a cross-midnight
+     restore would mislabel dates; an older session starts fresh instead */
+  if (new Date(s.savedAt).toDateString() !== new Date().toDateString()) return null;
+  const STEPS = ['greet', 'service', 'doctor', 'day', 'name', 'phone', 'confirm', 'offline_message'];
+  if (!STEPS.includes(s.step)) return null;
+  if (s.service !== null && !V3_SERVICES.includes(s.service)) return null;
+  if (s.doctorId !== null && !DOCTORS.some(d => d.id === s.doctorId)) return null;
+  if (typeof s.dayIdx !== 'number' || s.dayIdx < 0 || s.dayIdx > 6) return null;
+  if (s.time !== null && !SLOT_TIMES.includes(s.time)) return null;
+  if (['doctor', 'day', 'name', 'phone'].includes(s.step) && !s.service) return null;
+  if (['day', 'name', 'phone'].includes(s.step) && !s.doctorId) return null;
+  if (['name', 'phone'].includes(s.step) && !s.time) return null;
+  if (s.step === 'phone' && !s.name) return null;
+  if (s.step === 'confirm' && !s.bookingId) return null;
+  if (!Array.isArray(s.transcript) || s.transcript.length > 200 || !s.transcript.every(validEntry)) return null;
+  if (typeof s.holdUntil !== 'number' || isNaN(s.holdUntil)) return null;
+  if (s.draft !== undefined && (typeof s.draft !== 'string' || s.draft.length > 2000)) return null;
+  if (s.name !== undefined && s.name !== null && (typeof s.name !== 'string' || s.name.length > 100)) return null;
+  if (s.phone !== undefined && s.phone !== null && (typeof s.phone !== 'string' || s.phone.length > 15)) return null;
+  if (s.strikes !== undefined && (typeof s.strikes !== 'number' || s.strikes < 0 || s.strikes > 20)) return null;
+  if (typeof s.bookingId !== 'string' && s.bookingId !== null) return null;
+  return s;
+}
+function clearSession() { if (storageOK()) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} } }
+
+function replayEntry(e) {
+  const row = document.createElement('div');
+  if (e.k === 'text') {
+    row.className = 'row ' + e.who;
+    const av = e.who === 'bot' ? '<div class="mini-av" aria-hidden="true">✚</div>' : '';
+    const ticks = e.who === 'user' ? ' <span class="ticks" aria-label="Read">✓✓</span>' : '';
+    const speak = e.who === 'bot'
+      ? ' <button class="icon-btn" style="color:#8696a0;font-size:13px;padding:2px" onclick="speak(this)" aria-label="Read aloud">🔊</button>' : '';
+    row.innerHTML = av + '<div class="bubble ' + e.who + '">' + escapeHtml(e.text) + speak +
+      '<span class="time">' + escapeHtml(e.time) + ticks + '</span></div>';
+  } else {
+    row.className = 'row bot';
+    row.innerHTML = e.html;
+  }
+  msgs.appendChild(row);
+}
+
+/* quick replies are closures, so they can't be stored — re-derive them from the
+   restored step instead (same labels and actions as the live flow) */
+function restoreChips() {
+  switch (state.step) {
+    case 'service':
+      setChips([
+        { label: '🩺 General', act: () => pickService('General Consultation') },
+        { label: '🦷 Dental', act: () => pickService('Dental') },
+        { label: '✨ Skin', act: () => pickService('Dermatology') },
+        { label: '👁️ Eye', act: () => pickService('Eye Checkup') }
+      ]);
+      break;
+    case 'doctor':
+      setChips([{ label: '← Back', act: startBooking }, { label: 'Talk to human', act: () => handoffSmart() }]);
+      break;
+    case 'day':
+      setChips([{ label: '← Change doctor', act: () => pickService(state.service) }, { label: 'Talk to human', act: () => handoffSmart() }]);
+      break;
+    case 'name': case 'phone': case 'offline_message':
+      setChips([]);
+      break;
+    case 'confirm':
+      setChips([
+        { label: '👍 All good', act: () => botSay('Done! We will remind you 24 hrs and 2 hrs before your visit. See you soon! 🙏', 800) },
+        { label: '↻ Reschedule', act: () => rescheduleFlow() },
+        { label: 'Talk to human', act: () => handoffSmart() }
+      ]);
+      break;
+    default:
+      bootChips();
+  }
+}
+async function restoreSession() {
+  const s = loadSession();
+  if (!s) return false;
+  window.__restoring = true;
+  try {
+    state.step = s.step;
+    state.service = s.service;
+    state.doctor = s.doctorId ? DOCTORS.find(d => d.id === s.doctorId) : null;
+    state.dayIdx = s.dayIdx; state.time = s.time;
+    state.name = s.name; state.phone = s.phone;
+    state.strikes = s.strikes || 0; state.bookingId = s.bookingId || null;
+    transcriptLog = s.transcript.slice();
+    s.transcript.forEach(replayEntry);
+    msgs.scrollTop = msgs.scrollHeight;
+    const stepKey = { service: 'service', doctor: 'doctor', day: 'slot',
+      name: 'details', phone: 'details', confirm: 'done',
+      greet: 'service', offline_message: null }[s.step];
+    setStep(stepKey);
+    if (s.draft) {
+      input.value = s.draft;
+      input.setAttribute('aria-label', 'Draft restored — it was not sent. Edit if needed, then send.');
+    }
+  } finally { window.__restoring = false; }
+  /* the slot hold keeps counting while the page is closed */
+  const holdActive = (s.step === 'name' || s.step === 'phone') && s.holdUntil > 0;
+  if (holdActive && s.holdUntil - Date.now() <= 0) {
+    /* hold expired while away: release the slot, exactly as the live countdown does */
+    state.time = null; state.step = 'day';
+    await botSay('Your 5-minute hold ran out while you were away, so that slot was released. Here are the free slots again — pick a fresh one.', 900);
+    renderDayStrip(); setStep('slot');
+    saveSession();
+    return true;
+  }
+  if (holdActive) startHold(Math.ceil((s.holdUntil - Date.now()) / 1000));
+  const last = s.transcript[s.transcript.length - 1];
+  const botReplyPending = !last || (last.k === 'text' && last.who === 'user');
+  if (botReplyPending) {
+    /* the bot's reply never landed before the reload — re-issue the step's
+       prompt instead of leaving the user staring at their own unanswered
+       message. The doctor/slot cards are already in the replayed transcript
+       with working buttons, so only the text prompt is re-issued — no
+       duplicate cards. At 'confirm' the summary card is already replayed too,
+       so confirmCard() is NOT re-called (it would mint a new bookingId). */
+    if (s.step === 'service') {
+      await botSay(t('resume') + ' ' + t('askService'), 900);
+      restoreChips();
+    } else if (s.step === 'doctor') {
+      await botSay(t('resume') + ' Pick a doctor for ' + state.service + ':', 900);
+      restoreChips();
+    } else if (s.step === 'day') {
+      await botSay(t('resume') + ' Pick a day and slot:', 900);
+      restoreChips();
+    } else if (s.step === 'name') {
+      await botSay(t('resume') + ' ' + t('slotHeld')(slotLabel(), state.time), 900);
+      setChips([]);
+    } else if (s.step === 'phone') {
+      if (state.phone) {
+        await botSay(t('resume') + ' Your number is saved — here is your booking summary again:', 900);
+        restoreChips();
+      } else {
+        await botSay(t('resume') + ' ' + t('askPhone')(state.name), 900);
+        setChips([]);
+      }
+    } else if (s.step === 'confirm') {
+      await botSay(t('resume') + ' Here is your booking ' + state.bookingId + ' again:', 900);
+      restoreChips();
+    } else if (s.step === 'offline_message') {
+      await botSay(t('resume') + ' Please type your question for the morning team.', 900);
+      setChips([]);
+    } else {
+      await botSay(t('resume') + ' How can I help?', 900);
+      bootChips();
+    }
+  } else {
+    restoreChips();
+  }
+  saveSession();
+  return true;
+}
+function resetDemo() { clearSession(); location.reload(); } /* v3: restart clears the saved chat */
+
+/* log the settled message so a reload can replay it, then save — wraps the
+   already announce-wrapped addMsg/addHtml, so replay stays silent via
+   window.__restoring (see the announce guard in §4a) */
+const _logMsg = addMsg;
+addMsg = function(text, who = 'bot', opts = {}) {
+  const row = _logMsg(text, who, opts);
+  if (!window.__restoring) {
+    transcriptLog.push({ k: 'text', who: who, text: text, time: now() });
+    saveSession();
+  }
+  return row;
+};
+const _logHtml = addHtml;
+addHtml = function(html, who = 'bot') {
+  const row = _logHtml(html, who);
+  if (!window.__restoring) {
+    transcriptLog.push({ k: 'html', html: row.innerHTML });
+    saveSession();
+  }
+  return row;
+};
+
+
+
+
 /* Text scaling: the layout must survive 200% zoom — verified by the 320px reflow
    rule above + relative units in bubbles/chips. No fixed pixel heights on text. */
 $('#sendBtn').onclick=send;
 input.addEventListener('keydown',e=>{ if(e.key==='Enter') send(); });
+input.addEventListener('input', saveSoon); /* R4: save the unsent draft, debounced */
+window.addEventListener('pagehide', saveSession); /* R4: last-chance save on close/reload */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(); });
+window.addEventListener('pageshow', e => {
+  /* R4: a bfcache return never reloads, so restoreSession never runs — but
+     the 5-minute hold kept counting in wall-clock time while cached. */
+  if (e.persisted && holdUntil > 0 && holdUntil - Date.now() <= 0 &&
+      (state.step === 'name' || state.step === 'phone')) {
+    holdUntil = 0; state.time = null; state.step = 'day';
+    botSay('Your 5-minute hold ran out while you were away, so that slot was released. Here are the free slots again — pick a fresh one.', 900);
+    renderDayStrip(); setStep('slot');
+    saveSession();
+  }
+});
 /* Quick replies: max 3 per turn + "More ▾" (progressive disclosure) — same
-   split as v5/v6; handoff last, never first. "More ▾" / "← Fewer" stay in
-   English (no translated labels supplied); the functional chips use STR. */
+   split as v5/v6; handoff last, never first. "More ▾" / "← Fewer" are
+   localised through STR (R4: more/fewer keys in en/hinglish/hi). */
 function bootChips(){
   setChips([
     {label:t('book'), act:startBooking},
     {label:t('feesChip'), act:()=>botSay(t('fees'), 800)},
-    {label:'More ▾', act:moreChips},
+    {label:t('more'), act:moreChips},
   ]);
 }
 function moreChips(){
   setChips([
     {label:t('timingsChip'), act:()=>botSay(t('timings'), 800)},
     {label:t('human'), act:()=>handoffSmart()},
-    {label:'← Fewer', act:bootChips},
+    {label:t('fewer'), act:bootChips},
   ]);
 }
 (async function boot(){
+  /* R4: a saved chat from today resumes mid-flow instead of starting over */
+  if (await restoreSession()) return;
   setStep('service');
   await botSay(t('greet'), 1200);
   bootChips();

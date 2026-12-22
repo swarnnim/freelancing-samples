@@ -116,7 +116,7 @@
   .card .card-actions{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
   .btn{border:1px solid var(--accent-dark);background:#fff;color:var(--accent-dark);
     border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
   .btn.danger{color:var(--danger);border-color:var(--danger)}
   .btn:hover{filter:brightness(.96)}
   /* doctor carousel */
@@ -136,20 +136,21 @@
   .slot.booked{background:#f0f2f5;border-color:#e0e0e0;color:#8696a0;cursor:not-allowed;
     text-decoration:line-through}
   .day-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
-  .day{flex:0 0 auto;border:1.5px solid #d1d7db;background:#fff;border-radius:12px;
+  .day{flex:0 0 auto;border:1.5px solid #667781;background:#fff;border-radius:12px;
     padding:8px 12px;text-align:center;cursor:pointer;min-width:56px}
   .day.sel{border-color:var(--accent-dark);background:var(--accent-dark);color:#fff}
   .day b{display:block;font-size:14px}.day span{font-size:11.5px;opacity:.8}
+  .day.sel span{opacity:1}
   /* ---------- quick replies + composer ---------- */
   .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
-  .chip{flex:0 0 auto;border:1.5px solid var(--accent);color:var(--accent-dark);background:#fff;
+  .chip{flex:0 0 auto;border:1.5px solid var(--accent-dark);color:var(--accent-dark);background:#fff;
     border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
   .chip:hover{background:#e7f8f3}
   .composer{display:flex;gap:8px;align-items:center;padding:8px 10px 12px;background:var(--wa-bg)}
   .composer input{flex:1;border:none;outline:none;border-radius:24px;padding:12px 16px;
     font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.15);min-width:0}
   .round{width:46px;height:46px;flex:none;border:none;border-radius:50%;cursor:pointer;
-    font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent)}
+    font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent-dark)}
   .round.mic{background:#fff;color:#54656f;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .round.mic.listening{background:var(--danger);color:#fff;animation:pulse 1s infinite}
   .offline-bar{padding:8px 12px;background:#fef3c7;color:#92400e;font-size:13px;border-bottom:1px solid #fcd34d}
@@ -170,7 +171,7 @@
   .panel p{font-size:13.5px;color:#aebac1;line-height:1.6;margin:0 0 14px}
   .panel h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8696a0;margin:18px 0 8px}
   .try{display:flex;flex-wrap:wrap;gap:8px}
-  .try button{border:1px solid #2a3942;background:var(--panel2);color:#e9edef;border-radius:999px;
+  .try button{border:1px solid #8696a0;background:var(--panel2);color:#e9edef;border-radius:999px;
     padding:7px 12px;font-size:13px;cursor:pointer;text-align:left}
   .try button:hover{border-color:var(--accent)}
   .intent-table{width:100%;border-collapse:collapse;font-size:13px}
@@ -189,7 +190,7 @@
   .proof-strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   .proof-chip{background:var(--panel2);border:1px solid #2a3942;border-radius:999px;padding:7px 13px;font-size:12.5px;color:#d7e5de}
   .proof-chip b{color:#25d366}
-  .escape-btn{display:inline-block;background:var(--accent);color:#fff!important;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700;text-decoration:none}
+  .escape-btn{display:inline-block;background:var(--accent-dark);color:#fff!important;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700;text-decoration:none}
   .escape-btn:hover{filter:brightness(1.08)}
   .proves{margin-top:18px;background:var(--panel);border:1px solid #2a3942;border-radius:18px;padding:18px 20px}
   .proves h2{font-size:16px;margin-bottom:8px}
@@ -205,7 +206,7 @@
   .resched-note{display:none;margin:6px 12px 0;background:#e7f8f3;border:1px solid var(--accent);color:#075e54;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;text-align:center}
   .hold{display:none;margin:6px 12px 0;background:#fff7e6;border:1px solid #f59e0b;color:#7c4a03;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;text-align:center}
   .hold.show{display:block}
-  .debug-cap{font-size:11px;color:#8696a0;padding:0 12px 8px;background:var(--wa-bg);line-height:1.5}
+  .debug-cap{font-size:11px;color:#075e54;padding:0 12px 8px;background:var(--wa-bg);line-height:1.5}
   .debug-cap.hidden{display:none}
   .pricing{max-width:1180px;margin:0 auto;padding:0 20px 40px}
   .pricing .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
@@ -218,7 +219,8 @@
   .fee-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
   .fee-table td{padding:7px 0;border-top:1px solid #2a3942}
   .fee-table td:last-child{text-align:right;font-weight:700;color:#fff}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  :focus-visible{outline:2px solid var(--accent-dark);outline-offset:2px}
+  .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
@@ -289,7 +291,7 @@
       <button class="icon-btn" aria-label="Back">‹</button>
       <div class="avatar" aria-hidden="true">✚</div>
       <div class="who"><b>Sunrise Clinic <span class="tick" title="Verified business">✔</span></b>
-        <span id="presence">online · replies instantly</span></div>
+        <span id="presence" role="status">online · replies instantly</span></div>
       <button class="icon-btn" aria-label="Voice call">📞</button>
       <button class="icon-btn" aria-label="Video call">🎥</button>
     </header>
@@ -304,7 +306,7 @@
     <div class="resched-note" id="reschedNote" role="status">↻ Rescheduling… pick a new day and slot for your booking.</div>
     <div class="hold" id="hold" role="status"></div>
 
-    <div class="msgs" id="msgs" aria-live="polite" aria-label="Chat messages">
+    <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Chat messages">
       <div class="day-chip">Today</div>
       <div class="notice">⚠️ <b>Demo only — sample data.</b> Sunrise Clinic is a fictional clinic for this
         sample build. Doctors, fees, slots and booking IDs are invented for the demo; a production
@@ -312,8 +314,9 @@
     </div>
 
     <div class="chips" id="chips" role="group" aria-label="Quick replies"></div>
-    <div class="debug" id="debug">intent: — · confidence: — · entities: — · step: greet</div>
-    <div class="debug-cap" id="debugCap">Router scores are the demo’s own per-rule scores, for transparency — not measured accuracy. Measured figures are in the proof strip above (HOLDOUT10).</div>
+    <div id="chipLive" class="visually-hidden" role="status"></div>
+    <div class="debug" id="debug" aria-hidden="true">intent: — · confidence: — · entities: — · step: greet</div>
+    <div class="debug-cap" id="debugCap" aria-hidden="true">Router scores are the demo’s own per-rule scores, for transparency — not measured accuracy. Measured figures are in the proof strip above (HOLDOUT10).</div>
 
     <div class="offline-bar" id="offlineBar" role="status" hidden>📶 You're offline — booking still works in this demo (it runs on your device), but voice input needs the internet. Your typed messages are saved as drafts.</div>
     <div class="composer">
@@ -494,7 +497,7 @@ function showTyping(ms) {
   return new Promise(res => {
     const t = document.createElement('div');
     t.className = 'row bot';
-    t.innerHTML = '<div class="mini-av" aria-hidden="true">✚</div><div class="typing" aria-label="Assistant is typing"><i></i><i></i><i></i></div>';
+    t.innerHTML = '<div class="mini-av" aria-hidden="true">✚</div><div class="typing"><span class="visually-hidden">Assistant is typing…</span><i></i><i></i><i></i></div>';
     msgs.appendChild(t); scrollDown();
     setTimeout(() => { t.remove(); res(); }, ms);
   });
@@ -526,6 +529,9 @@ function setChips(list) {
     b.onclick = () => { addMsg(c.label, 'user'); handleChip(c); };
     chipsEl.appendChild(b);
   });
+  /* R4: announce the new quick replies politely (never moves focus). */
+  const live = document.getElementById('chipLive');
+  if (live) live.textContent = list.length ? 'Quick replies: ' + list.map(c => c.label).join(', ') : '';
   saveSession(); /* v5: chips are part of the resumable state */
 }
 function setDebug(intent, conf, entities) {
@@ -620,8 +626,8 @@ function loadSession() {
   if (!storageOK()) return null;
   let raw; try { raw = localStorage.getItem(STORE_KEY); } catch (e) { return null; }
   if (!raw) return null;
-  let s; try { s = JSON.parse(raw); } catch (e) { return null; }
-  if (!s || typeof s !== 'object' || s.version !== STORE_VERSION) return null;
+  let s; try { s = JSON.parse(raw); } catch (e) { clearSession(); return null; }
+  if (!s || typeof s !== 'object' || s.version !== STORE_VERSION) { clearSession(); return null; }
   if (typeof s.savedAt !== 'number' || isNaN(s.savedAt)) return null;
   /* same calendar day only — dayIdx is relative ("today"), so a cross-midnight
      restore would mislabel dates; an older session starts fresh instead */
@@ -646,6 +652,19 @@ function loadSession() {
       typeof b.name !== 'string' || typeof b.phone !== 'string') return null;
   }
   if (typeof s.holdUntil !== 'number' || isNaN(s.holdUntil)) return null;
+  /* R4: the fields below were trusted blindly — a tampered or corrupt entry
+     could push an unbounded draft into the input or restore nonsense state.
+     All are optional in the stored object (older saves may lack them), but
+     when present they must be the right shape. */
+  if (s.draft !== undefined && (typeof s.draft !== 'string' || s.draft.length > 2000)) return null;
+  if (s.lastDetect !== undefined && (!Array.isArray(s.lastDetect) || s.lastDetect.length !== 3 ||
+      typeof s.lastDetect[0] !== 'string' || typeof s.lastDetect[1] !== 'number' ||
+      typeof s.lastDetect[2] !== 'string')) return null;
+  if (s.name !== undefined && s.name !== null && (typeof s.name !== 'string' || s.name.length > 100)) return null;
+  if (s.phone !== undefined && s.phone !== null && (typeof s.phone !== 'string' || s.phone.length > 15)) return null;
+  if (s.strikes !== undefined && (typeof s.strikes !== 'number' || s.strikes < 0 || s.strikes > 20)) return null;
+  if (s.voiceReplies !== undefined && typeof s.voiceReplies !== 'boolean') return null;
+  if (s.debugOn !== undefined && typeof s.debugOn !== 'boolean') return null;
   return s;
 }
 function clearSession() { if (storageOK()) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} } }
@@ -745,7 +764,13 @@ async function restoreSession() {
     setStep(stepKey || null);
     syncToggles();
     refreshDebug();
-    if (s.draft) input.value = s.draft;
+    if (s.draft) {
+      input.value = s.draft;
+      /* R4: the draft used to reappear with no cue at all. Say what it is —
+         restored, not sent — so a screen-reader user is not surprised by
+         text they did not just type. The draft is never auto-sent. */
+      input.setAttribute('aria-label', 'Draft restored — it was not sent. Edit if needed, then send.');
+    }
   } finally { restoring = false; }
   /* the slot hold keeps counting while the page is closed */
   const holdActive = (s.step === 'name' || s.step === 'phone') && s.holdUntil > 0;
@@ -818,6 +843,9 @@ function setStep(key) {
   document.querySelectorAll('#steps .st').forEach((el, i) => {
     el.classList.toggle('done', idx >= 0 && i < idx);
     el.classList.toggle('now', i === idx);
+    /* R4: the current step was conveyed by colour + bold text only */
+    if (i === idx) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
   });
 }
 let holdTimer = null, holdLeft = 0;
@@ -844,6 +872,31 @@ function startHold(seconds) {
   tick(); holdTimer = setInterval(tick, 1000);
 }
 function clearHold() { clearInterval(holdTimer); holdEl.classList.remove('show'); holdUntil = 0; saveSession(); }
+/* R4 i18n: chip labels + the onboarding limits sentence in English, Hinglish
+   (Roman) and Hindi (Devanagari). v5 has no language toggle yet, so LANG is
+   'en' and English renders; porting v3's toggle means setting LANG from it —
+   one line — and every label below follows. The Hinglish/Hindi limits
+   sentences are copied verbatim from v3's shipped greet strings (same
+   product, same sentence); the more/fewer labels are new R4 copy.
+   English source for the limits sentence (boot greeting): "I can't give
+   medical advice or look up someone else's booking — for those, I'll connect
+   you straight to our front desk." */
+const LANG = 'en'; /* 'en' | 'hinglish' | 'hi' — v5 renders 'en' until a toggle lands */
+const I18N = {
+  en: {
+    more: 'More ▾', fewer: '← Fewer',
+    limits: "I can't give medical advice or look up someone else's booking — for those, I'll connect you straight to our front desk."
+  },
+  hinglish: {
+    more: 'Aur dekhein ▾', fewer: '← Kam dekhein',
+    limits: "Main medical advice nahi de sakta/sakti aur kisi aur ki booking nahi dekh sakta/sakti — uske liye main aapko seedha front desk se jod dunga/dungi."
+  },
+  hi: {
+    more: 'और देखें ▾', fewer: '← कम देखें',
+    limits: "मैं चिकित्सा सलाह नहीं दे सकता/सकती और किसी और की बुकिंग नहीं देख सकता/सकती — उसके लिए मैं आपको सीधे फ्रंट डेस्क से जोड़ दूँगा/दूँगी।"
+  }
+};
+const L = k => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k];
 /* Quick replies: max 3 per turn + "More ▾" (progressive disclosure). Order:
    primary task first, then the most-asked info, handoff last — never first,
    or users learn to skip the bot. Matches WhatsApp's ≤3 reply-button limit. */
@@ -851,7 +904,7 @@ function mainChips() {
   setChips([
     { label: '📅 Book appointment', act: startBooking },
     { label: '💰 Fees', act: () => botSay(feeText(), 800) },
-    { label: 'More ▾', act: moreChips }
+    { label: L('more'), act: moreChips }
   ]);
 }
 function moreChips() {
@@ -861,7 +914,7 @@ function moreChips() {
     { label: '🕘 Timings', act: () => botSay('🕘 ' + CLINIC.hours + '.', 800) },
     { label: '📍 Location', act: showLocation },
     { label: 'Talk to human', act: () => handoff('general') },
-    { label: '← Fewer', act: mainChips }
+    { label: L('fewer'), act: mainChips }
   ]);
 }
 
@@ -1204,7 +1257,7 @@ function dayList() {
 function renderSlotPicker() {
   const days = dayList();
   const strip = days.map(d =>
-    '<button class="day ' + (d.i === state.dayIdx ? 'sel' : '') + '" onclick="pickDay(' + d.i + ')"><b>' + d.wd + '</b><span>' + d.md + '</span></button>'
+    '<button class="day ' + (d.i === state.dayIdx ? 'sel' : '') + '" aria-pressed="' + (d.i === state.dayIdx) + '" onclick="pickDay(' + d.i + ')"><b>' + d.wd + '</b><span>' + d.md + '</span></button>'
   ).join('');
   const grid = SLOT_TIMES.map(t => {
     const booked = (BOOKED[state.dayIdx] || []).includes(t) ||
@@ -1216,6 +1269,25 @@ function renderSlotPicker() {
     '<div class="slots">' + grid + '</div>' +
     '<small style="color:#667781">Tap a green slot — greyed slots are already booked (sample data).</small></div></div>');
   slotPickerChips();
+  annotateSlots();
+}
+/* R4: slot grid semantics, ported from v3 — the selected slot is announced
+   as a radio in a radiogroup, booked slots as disabled with a plain label.
+   Arrow-key navigation is deliberately not added: the buttons stay fully
+   Tab-operable (WCAG 2.1.1); roving tabindex is a larger change for a demo. */
+function annotateSlots() {
+  const grid = document.querySelector('.slots');
+  if (!grid) return;
+  grid.setAttribute('role', 'radiogroup');
+  grid.setAttribute('aria-label', 'Available time slots');
+  grid.querySelectorAll('.slot').forEach(s => {
+    s.setAttribute('role', 'radio');
+    s.setAttribute('aria-checked', String(s.classList.contains('sel')));
+    if (s.classList.contains('booked')) {
+      s.setAttribute('aria-disabled', 'true');
+      s.setAttribute('aria-label', s.textContent.replace('· Full', '').trim() + ', fully booked');
+    }
+  });
 }
 /* v5: factored out of renderSlotPicker so a restored 'day' step can re-derive its
    chips without re-adding the picker card that is already in the transcript */
@@ -1514,18 +1586,63 @@ const VOICE_ERRORS = {
   'language-not-supported': 'This browser can\'t recognise English (India) speech — typing works fine.',
   'aborted': null /* user stopped it; stay silent */
 };
-$('#micBtn').onclick = () => {
+/* R4 recovery: which errors a retry can help, and which need settings first.
+   no-speech is a normal state (a few seconds of silence), not a failure —
+   retry is the right offer. not-allowed / service-not-allowed mean the mic
+   is blocked until the user changes browser settings — offering retry would
+   loop them into the same refusal. */
+const VOICE_RETRYABLE = ['no-speech', 'network', 'audio-capture'];
+let lastVoiceText = ''; /* the voice text currently in the input, if any */
+function voiceErrorChips(code) {
+  /* Recovery chips replace the current chips for one turn; the next bot reply
+     re-renders the flow chips. The mic button stays the always-visible retry. */
+  const chips = [];
+  if (VOICE_RETRYABLE.includes(code)) chips.push({ label: '🎙️ Try again', act: startVoice });
+  chips.push({ label: '⌨️ Type instead', act: () => input.focus() });
+  setChips(chips);
+}
+function startVoice() {
   if (!SR) return;
   if (rec) { rec.stop(); return; }
   rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = true;
+  lastVoiceText = '';
   rec.onresult = e => {
+    const last = e.results[e.results.length - 1];
     const t = Array.from(e.results).map(r => r[0].transcript).join('');
-    input.value = t;
-    if (e.results[e.results.length - 1].isFinal) {
+    /* R4: interim results used to overwrite input.value on every event,
+       wiping anything the user typed before tapping the mic. Only write
+       while the field is empty or still holds only voice text — if the user
+       typed over it, their text wins. */
+    if (input.value === '' || input.value === lastVoiceText) {
+      input.value = t;
+      lastVoiceText = t;
+    }
+    if (last.isFinal) {
       rec.stop();
       input.focus();
-      input.setAttribute('aria-label', 'Heard: ' + t + '. Edit if needed, then send.');
+      if (input.value === lastVoiceText && t) {
+        /* Confidence ladder (final results only — interim scores are
+           meaningless): >=0.6 behaves as today; 0.3–0.6 confirms what was
+           heard so a mis-hearing is caught before sending; <0.3 asks for
+           a repeat with guidance. A score of 0 means "not provided" by
+           this engine — treat it as unknown, not as failure. */
+        const conf = last[0] && typeof last[0].confidence === 'number' ? last[0].confidence : 1;
+        if (conf > 0 && conf < 0.3) {
+          addMsg('I couldn\'t catch that clearly — could you say it again, a little slower? Or type it instead.', 'bot');
+          voiceErrorChips('no-speech');
+        } else if (conf > 0 && conf < 0.6) {
+          addMsg('I heard: "' + t + '" — tap Send if that\'s right, or edit it first.', 'bot');
+        }
+        input.setAttribute('aria-label', 'Heard: ' + t + '. Edit if needed, then send.');
+      } else {
+        input.setAttribute('aria-label', 'Your typed message is kept — edit or send.');
+      }
     }
+  };
+  rec.onnomatch = () => {
+    /* speech was heard but no words recognised — distinct from no-speech */
+    addMsg('I heard sound but couldn\'t make out the words — try speaking a little slower, or type instead.', 'bot');
+    voiceErrorChips('no-speech');
   };
   rec.onend = () => {
     rec = null;
@@ -1538,8 +1655,17 @@ $('#micBtn').onclick = () => {
     $('#micBtn').classList.remove('listening');
     $('#micBtn').setAttribute('aria-pressed', 'false');
     $('#presence').textContent = 'online · replies instantly';
+    if (e.error === 'aborted') return; /* user stopped it; stay silent */
     const msg = VOICE_ERRORS[e.error];
     if (msg) addMsg(msg, 'bot');
+    else {
+      /* R4: unknown codes used to fail silently (the lookup returned
+         undefined and nothing was said). Name the failure generically
+         and log the code for debugging — never leave the user guessing. */
+      console.warn('Voice input error (unhandled code):', e.error);
+      addMsg('Voice input stopped unexpectedly — typing works fine. Tap 🎙️ to try again.', 'bot');
+    }
+    voiceErrorChips(e.error);
   };
   try {
     rec.start();
@@ -1551,7 +1677,8 @@ $('#micBtn').onclick = () => {
     rec = null;
     addMsg('Voice input could not start in this browser — typing works fine.', 'bot');
   }
-};
+}
+$('#micBtn').onclick = startVoice;
 let _voices = [];
 if ('speechSynthesis' in window) {
   const loadVoices = () => { _voices = speechSynthesis.getVoices(); };
@@ -1591,7 +1718,12 @@ window.speakText = function (btn) {
    the message stays visible with a Retry button instead of vanishing. */
 function send() {
   const v = input.value.trim(); if (!v) return;
-  input.value = ''; addMsg(v, 'user');
+  input.value = '';
+  /* R4: the voice flow overwrites this label ("Heard: …" / "Listening — …");
+     restore it on send, or it describes a transcript that is already gone. */
+  input.setAttribute('aria-label', 'Type a message');
+  if (typeof lastVoiceText !== 'undefined') lastVoiceText = ''; /* Patch 03: voice-draft guard reset; no-op when Patch 03 is absent */
+  addMsg(v, 'user');
   try {
     const r = handleText(v);
     if (r && typeof r.catch === 'function') r.catch(err => sendFailed(v, err));
@@ -1601,8 +1733,15 @@ function sendFailed(text, err) {
   console.error('send failed', err);
   const row = addMsg('That message didn\'t go through — nothing was lost. Your text is below; tap Retry to send it again, or talk to a human.', 'bot');
   row.querySelector('.bubble').classList.add('err-bubble');
+  /* R4: the failed text used to live only in the Retry chip's closure — a
+     reload lost the retry path AND the text. Put it back in the input as a
+     draft and save it: a reload restores it (never auto-sent), and Retry
+     clears it so the message cannot send twice. */
+  input.value = text;
+  input.setAttribute('aria-label', 'Your message is back in the box — tap Retry to send it again, or edit it first.');
+  saveSession();
   setChips([
-    { label: '↻ Retry', act: () => { addMsg(text, 'user'); handleText(text); } },
+    { label: '↻ Retry', act: () => { input.value = ''; saveSession(); addMsg(text, 'user'); handleText(text); } },
     { label: 'Talk to human', act: () => handoff('send failure') }
   ]);
 }
@@ -1629,6 +1768,18 @@ $('#resetBtn').onclick = () => { clearSession(); location.reload(); }; /* v5: re
 input.addEventListener('input', saveSoon); /* v5: save the unsent draft, debounced */
 window.addEventListener('pagehide', saveSession); /* v5: last-chance save on close/reload */
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(); });
+window.addEventListener('pageshow', e => {
+  /* R4: a bfcache return never reloads, so restoreSession never runs — but
+     the 5-minute hold kept counting in wall-clock time while cached. If it
+     expired while away, release the slot exactly as the live countdown does. */
+  if (e.persisted && holdUntil > 0 && holdUntil - Date.now() <= 0 &&
+      (state.step === 'name' || state.step === 'phone')) {
+    holdUntil = 0; state.time = null; state.step = 'day';
+    botSay('Your 5-minute hold ran out while you were away, so that slot was released. Here are the free slots again — pick a fresh one.', 900);
+    renderSlotPicker(); setStep('slot');
+    saveSession();
+  }
+});
 /* Offline is a capability matrix, not one boolean: this demo runs locally, so
    booking, reschedule and cancel keep working offline — only voice input
    (server-side transcription) and the .ics download need the network. The

@@ -259,6 +259,9 @@ body.motion-paused .tilt{transition:none!important}
   .fade{opacity:1;transform:none;transition:none}
   .tilt{transition:none}
   .alcove{transition:none}
+  /* R4: reduced motion removes the slide, not the content — show all three
+     alcoves stacked, in order (same treatment as the <noscript> block). */
+  .alcove{position:static;opacity:1;transform:none;pointer-events:auto;margin-bottom:16px}
 }
 /* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
 body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -807,7 +810,9 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     return Math.min(Math.max((y - top) / Math.max(h - vh, 1), 0), 1);
   }
   function onProofScroll(){
-    if (reduceMotion) { setAlcove(0); return; }
+    /* R4: under reduced motion all alcoves are statically visible (see the
+       media query above) — do not force alcove 0 and hide the other two. */
+    if (reduceMotion) { return; }
     var p = proofProgress();
     setAlcove(p < 0.34 ? 0 : p < 0.67 ? 1 : 2);
   }
@@ -970,16 +975,23 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     var launch = document.getElementById("launch");
     var showcases = document.getElementById("showcases");
     if (!canvas || !hero || !wrap || !overlay) { document.documentElement.classList.add("no-webgl"); return; }
+    /* R4: isMobile must be known before the renderer exists — antialias is
+       off on phones (MSAA is near-invisible on dense screens and costs
+       memory + fill rate on every pixel; desktop keeps it). */
+    var isMobile = window.innerWidth < 820 || window.matchMedia("(pointer: coarse)").matches;
     var renderer;
     try {
-      renderer = new THREE.WebGLRenderer({canvas: canvas, alpha: false, antialias: true, powerPreference: "low-power"});
+      renderer = new THREE.WebGLRenderer({canvas: canvas, alpha: false, antialias: !isMobile, powerPreference: "low-power"});
     } catch (e) { document.documentElement.classList.add("no-webgl"); return; }
-    var isMobile = window.innerWidth < 820 || window.matchMedia("(pointer: coarse)").matches;
     var bloomPass = null; /* R3: only set by the optional Patch 02 Part B composer; null = glow cards only */
     var dprSteps = [1.5, 1.25, 1];
     var dprIdx = 0;
     var saveData = !!(navigator.connection && navigator.connection.saveData);
     if (saveData) dprIdx = 2; // metered data: lightest tier immediately
+    else if (isMobile) dprIdx = 1; /* R4: phones start at 1.25, not 1.5 —
+      the governor needs 60 frames before its first shed, so the first
+      ~1-2 s would otherwise render at full cost (30.6% more pixels).
+      The governor can still recover to 1.5 when avg frame time < 12 ms. */
     renderer.setPixelRatio(dprSteps[dprIdx]); /* R2: adaptive DPR, cap 1.5 */
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap; /* soft shadows */
@@ -1582,6 +1594,13 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     }
     var rafId = null, t = 0;
     var curRX = 0, curRY = 0, curRoll = 0, curPhase = 0, curProof = 0, curMid = 0, curOpacity = 1, lastFrame = 0;
+    /* R4: frame-rate-independent damping. Rates preserve the tuned 60 fps
+       feel exactly: rate = -ln(1 - k) * 60, so k = 0.06 -> 3.71/s and
+       k = 0.07 -> 4.35/s. 99% settle is then 1.24 s / 1.06 s at EVERY
+       frame rate (was 2.48 s / 2.13 s at 30 fps). t = 1 - exp(-rate*dt)
+       can never exceed 1, however long a hitch frame is. */
+    var DAMP_RAIL = 3.71, DAMP_PROOF = 4.35;
+    function dampF(rate, dt){ return 1 - Math.exp(-rate * dt); }
     var wireFront = document.querySelector(".wire-front");
     function frame(time, deltaMs){
       if (document.hidden) return;
@@ -1602,17 +1621,17 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       }
       /* Rail: damping 0.06 on the scrubbed progress, then a virtual scrollY
          into Action 2's section-anchored phase math (same thresholds). */
-      railP += (railTargetP - railP) * .06;
+      railP += (railTargetP - railP) * dampF(DAMP_RAIL, dt);
       if (railHasST) onScroll(railScrollY());
       var vY = railScrollY();
       var vh = window.innerHeight || 1;
-      curPhase += (phaseTarget - curPhase) * .06;
-      curRX += (targetRX - curRX) * .06; /* pointer lerp 0.06 */
-      curRY += (targetRY - curRY) * .06;
-      curRoll += (targetRoll - curRoll) * .06;
-      curProof += (proofP - curProof) * .07;
-      curMid += (midP - curMid) * .07;
-      curOpacity += (targetOpacity - curOpacity) * .06;
+      curPhase += (phaseTarget - curPhase) * dampF(DAMP_RAIL, dt);
+      curRX += (targetRX - curRX) * dampF(DAMP_RAIL, dt); /* pointer lerp, was 0.06 */
+      curRY += (targetRY - curRY) * dampF(DAMP_RAIL, dt);
+      curRoll += (targetRoll - curRoll) * dampF(DAMP_RAIL, dt);
+      curProof += (proofP - curProof) * dampF(DAMP_PROOF, dt);
+      curMid += (midP - curMid) * dampF(DAMP_PROOF, dt);
+      curOpacity += (targetOpacity - curOpacity) * dampF(DAMP_RAIL, dt);
       canvas.style.opacity = curOpacity.toFixed(3);
       /* Shot 2B window: ReplyGap/Leak alcove (curProof 0.34–0.67). */
       var leakBump = seg(curProof, 0.34, 0.5) * (1 - seg(curProof, 0.5, 0.67));
@@ -1665,8 +1684,8 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       glow.position.x = phone.position.x;
       glow.position.y = phone.position.y;
       /* Emerald cursor light follows the pointer. */
-      cursorLight.position.x += ((cursorNX * 3) - cursorLight.position.x) * .06;
-      cursorLight.position.y += ((-cursorNY * 2 + 0.5) - cursorLight.position.y) * .06;
+      cursorLight.position.x += ((cursorNX * 3) - cursorLight.position.x) * dampF(DAMP_RAIL, dt);
+      cursorLight.position.y += ((-cursorNY * 2 + 0.5) - cursorLight.position.y) * dampF(DAMP_RAIL, dt);
       /* Glass cards: float + fan out with scroll + bot-reply spring (+0.12 Z). */
       cards.forEach(function(card, ci){
         var u = card.userData;
@@ -1676,7 +1695,9 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
         card.position.z = u.baseZ + curPhase * 0.15 + u.spring * 0.12;
       });
       /* 120 instanced pill pulses riding the 2 arcs (60 each). */
-      for (var pi2 = 0; pi2 < 120; pi2++) {
+      for (var pi2 = 0; pi2 < pulses.count; pi2++) { /* R4: honour the tier-2
+        shed — was 120 even after applyQualityTier(2) set count to 60,
+        wasting 60 getPointAt + getTangentAt + setMatrixAt calls per frame */
         var arc = pi2 < 60 ? arcA : arcB;
         var u2 = (((pi2 % 60) / 60) + t * 0.12 + (arc === arcB ? 0.5 : 0)) % 1;
         arc.getPointAt(u2, pulsePos);
@@ -1754,7 +1775,8 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       noteFrame(deltaMs == null ? 16.7 : deltaMs);
     }
     var useTicker = !!(window.gsap && gsap.ticker);
-    function rafLoop(){ rafId = requestAnimationFrame(rafLoop); frame(performance.now(), 16.7); }
+    var rafLast = 0;
+    function rafLoop(now){ var d = rafLast ? now - rafLast : 16.7; rafLast = now; rafId = requestAnimationFrame(rafLoop); frame(now, d); }
     function start(){
       if (rafId !== null) return;
       lastFrame = performance.now();
