@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tender Hunter — GeM Tender Matcher + Bid Drafter (Demo)</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 1024px; margin: 2em auto; padding: 0 1em; color: #1a1a1a; line-height: 1.45; }
+  h1 { font-size: 1.6em; margin-bottom: .2em; }
+  .sub { color: #555; margin-top: 0; }
+  .banner { background: #fff3cd; border: 1px solid #d9a400; padding: .7em 1em; border-radius: 6px; margin: 1em 0; font-size: 1.02em; }
+  .card { background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; padding: .8em 1em; margin: 1em 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th, td { border: 1px solid #ccc; padding: .45em .6em; text-align: left; font-size: .92em; vertical-align: top; }
+  th { background: #f0f0f0; }
+  .pass { color: #0a7a2e; font-weight: bold; }
+  .fail { color: #b00020; font-weight: bold; }
+  .score-ready { color: #0a7a2e; font-weight: bold; }
+  .score-near { color: #8a6d00; font-weight: bold; }
+  .score-not { color: #b00020; font-weight: bold; }
+  pre { background: #f6f6f6; padding: 1em; white-space: pre-wrap; border-radius: 6px; border: 1px solid #ddd; }
+  button, select { padding: .45em .9em; margin: .2em .5em .2em 0; font-size: .95em; }
+  h2 { margin-top: 1.6em; border-bottom: 1px solid #ddd; padding-bottom: .25em; }
+  .muted { color: #555; font-size: .9em; }
+  ul.tight li { margin-bottom: .25em; }
+</style>
+</head>
+<body>
+<h1>Tender Hunter — GeM Tender Matcher + Bid Drafter</h1>
+<p class="sub">Small firms miss tenders they could win because reading every tender document takes hours. Tender Hunter watches new tenders, reads the document, flags disqualifiers, scores bid-readiness 0–100 and drafts the bid — cover letter, compliance checklist and annexures included. Deterministic rules only: every number in an output comes from the tender text or the firm profile.</p>
+
+<div class="banner"><strong>FICTIONAL SAMPLE DATA ONLY</strong> — these are invented tenders for demo purposes, not real GeM tenders. No real tender data is used, and no real tender is ever presented as real.</div>
+
+<div class="card">
+  <label>Firm:
+    <select id="firm"></select>
+  </label>
+  <button id="btn-match" type="button">Check eligibility</button>
+  <button id="btn-report" type="button">Report</button>
+  <div id="firm-profile" class="muted" style="margin-top:.6em"></div>
+</div>
+
+<h2>Tenders</h2>
+<table id="tenders"><thead><tr><th>ID</th><th>Title</th><th>Buyer</th><th>Category</th><th>EMD</th><th>Est. value</th><th>Deadline</th></tr></thead><tbody></tbody></table>
+
+<h2>Match results</h2>
+<table id="matches"><thead><tr><th>Tender</th><th>Score</th><th>Eligible</th><th>Band</th><th>Disqualifiers / missing</th><th></th></tr></thead><tbody></tbody></table>
+
+<h2>Draft bid</h2>
+<div id="draft"><p>Pick a tender above and click &ldquo;Draft bid&rdquo;.</p></div>
+
+<h2>Report</h2>
+<div id="report"><p>Click &ldquo;Report&rdquo; for the aggregate view for the selected firm.</p></div>
+
+<h2>How the matcher works</h2>
+<ul class="tight">
+  <li><strong>Six eligibility rules</strong> per tender &times; firm: turnover, experience, category, EMD affordability, documents held, deadline open. Any failed hard rule is a disqualifier.</li>
+  <li><strong>Bid-readiness score 0–100</strong>, weighted: turnover 25, experience 20, documents 20, EMD 15, deadline buffer 20. Any disqualifier caps the score at 49.</li>
+  <li><strong>Bands:</strong> &ge;80 READY — bid now; 50–79 NEAR-READY — close gaps first; &lt;50 NOT READY — disqualified or major gaps.</li>
+  <li><strong>Draft bid:</strong> cover letter + compliance checklist + annexure list, generated from templates using only tender and firm figures.</li>
+</ul>
+<p class="muted">Demo data: 8 fictional tenders (goods / services / works) and 2 fictional firm profiles. The full matcher is Python 3 standard library only, with a 36-test automated suite (36/36 passing). This page is a self-contained static port of that matcher — no server, no network calls.</p>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ */
+/* Data — EXACT corpus from the Python MVP (8 fictional tenders,      */
+/* 2 fictional firm profiles). Do not edit the figures.               */
+/* ------------------------------------------------------------------ */
+const FICTIONAL_MARKER = "FICTIONAL SAMPLE — NOT A REAL GeM TENDER";
+
+const TENDERS = [
+  { tender_id: "GEM/FIC/2026/B/1008", title: "Catering Services for Training Institute Hostel", buyer: "Training Institute, Indore (Fictional)", category: "services", emd: 20000, estimated_value: 800000, turnover_req: 400000, experience_req: 2, deadline: "2026-12-31", location: "Indore, Madhya Pradesh", required_docs: ["GST Certificate", "PAN Card", "FSSAI Licence"], description: "Three meals a day for 150 hostel residents for six months." },
+  { tender_id: "GEM/FIC/2026/B/1004", title: "Supply of Office Stationery for One Year", buyer: "State Secretariat, Jaipur (Fictional)", category: "goods", emd: 10000, estimated_value: 450000, turnover_req: 200000, experience_req: 1, deadline: "2027-01-05", location: "Jaipur, Rajasthan", required_docs: ["GST Certificate"], description: "Monthly supply of paper, pens, files and folders." },
+  { tender_id: "GEM/FIC/2026/B/1002", title: "Annual Maintenance Contract for Air Conditioners", buyer: "Municipal Corporation, Surat (Fictional)", category: "services", emd: 25000, estimated_value: 1200000, turnover_req: 500000, experience_req: 2, deadline: "2027-01-10", location: "Surat, Gujarat", required_docs: ["GST Certificate", "PAN Card"], description: "Quarterly servicing and breakdown support for 120 split AC units." },
+  { tender_id: "GEM/FIC/2026/B/1001", title: "Supply of 500 Desktop Computers for District Offices", buyer: "District Collectorate, Ahmedabad (Fictional)", category: "goods", emd: 150000, estimated_value: 7500000, turnover_req: 3000000, experience_req: 3, deadline: "2027-01-15", location: "Ahmedabad, Gujarat", required_docs: ["GST Certificate", "PAN Card", "Past Performance Certificate"], description: "Supply, installation and one-year onsite support of 500 desktop computers." },
+  { tender_id: "GEM/FIC/2026/B/1005", title: "Housekeeping and Facility Management Services", buyer: "Public Library Board, Vadodara (Fictional)", category: "services", emd: 50000, estimated_value: 2400000, turnover_req: 1000000, experience_req: 3, deadline: "2027-01-20", location: "Vadodara, Gujarat", required_docs: ["GST Certificate", "PAN Card", "EPF Registration", "Past Performance Certificate"], description: "Daily housekeeping, security and pantry support for 3 library buildings." },
+  { tender_id: "GEM/FIC/2026/B/1006", title: "Supply of 200 Solar Street Lights", buyer: "Rural Development Agency, Rajkot (Fictional)", category: "goods", emd: 300000, estimated_value: 12000000, turnover_req: 6000000, experience_req: 4, deadline: "2027-01-25", location: "Rajkot, Gujarat", required_docs: ["GST Certificate", "PAN Card", "BIS Certificate", "Past Performance Certificate"], description: "Supply and installation of 200 solar street lights with 5-year warranty." },
+  { tender_id: "GEM/FIC/2026/B/1003", title: "Construction of Compound Wall at Primary Health Centre", buyer: "Health Department, Gandhinagar (Fictional)", category: "works", emd: 200000, estimated_value: 9500000, turnover_req: 5000000, experience_req: 5, deadline: "2027-02-01", location: "Gandhinagar, Gujarat", required_docs: ["GST Certificate", "PAN Card", "Work Experience Certificate", "Solvency Certificate"], description: "400 m compound wall with gate, drainage and painting." },
+  { tender_id: "GEM/FIC/2026/B/1007", title: "Repair and Resurfacing of Internal Roads", buyer: "Cantonment Board, Pune (Fictional)", category: "works", emd: 500000, estimated_value: 25000000, turnover_req: 10000000, experience_req: 7, deadline: "2027-02-10", location: "Pune, Maharashtra", required_docs: ["GST Certificate", "PAN Card", "Work Experience Certificate", "Solvency Certificate"], description: "Resurfacing 3 km of internal roads including drainage repair." }
+];
+
+const FIRMS = [
+  { firm_id: "FIRM-01", name: "Shree Ganesh Enterprises (Fictional)", turnover: 7500000, experience_years: 6, categories: ["goods", "services"], liquid_funds: 500000, documents: ["GST Certificate", "PAN Card", "Past Performance Certificate", "EPF Registration", "BIS Certificate", "FSSAI Licence"], location: "Ahmedabad, Gujarat" },
+  { firm_id: "FIRM-02", name: "New Dawn Traders (Fictional)", turnover: 300000, experience_years: 1, categories: ["goods"], liquid_funds: 15000, documents: ["GST Certificate"], location: "Ahmedabad, Gujarat" }
+];
+
+/* ------------------------------------------------------------------ */
+/* Matcher — faithful port of engine.py (deterministic rules only).   */
+/* `todayISO` is an optional "YYYY-MM-DD" override used by tests;     */
+/* the page itself always uses the viewer's current date, exactly     */
+/* like the Python engine's date.today().                             */
+/* ------------------------------------------------------------------ */
+function todayISO(override) {
+  if (override) return override;
+  const d = new Date();
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0"), day = String(d.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + day;
+}
+function parseISO(s) {
+  if (!s) return null;
+  const p = s.split("-");
+  if (p.length !== 3) return null;
+  const t = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+  return isNaN(t) ? null : t;
+}
+function daysBetween(fromISO, toISO) {
+  return Math.round((parseISO(toISO) - parseISO(fromISO)) / 86400000);
+}
+function inr(n) { return "₹" + Math.round(n).toLocaleString("en-US"); }
+function pyList(arr) { return "['" + arr.join("', '") + "']"; }
+
+function checkEligibility(tender, firm, today) {
+  today = todayISO(today);
+  const results = [];
+  results.push({ rule: "turnover", passed: firm.turnover >= tender.turnover_req,
+    detail: "Firm turnover " + inr(firm.turnover) + " vs required " + inr(tender.turnover_req) + "." });
+  results.push({ rule: "experience", passed: firm.experience_years >= tender.experience_req,
+    detail: "Firm experience " + firm.experience_years + " yrs vs required " + tender.experience_req + " yrs." });
+  const catOK = firm.categories.indexOf(tender.category) !== -1;
+  results.push({ rule: "category", passed: catOK,
+    detail: "Tender category '" + tender.category + "' " + (catOK ? "is" : "is NOT") + " in firm categories " + pyList(firm.categories) + "." });
+  results.push({ rule: "emd_affordability", passed: firm.liquid_funds >= tender.emd,
+    detail: "EMD " + inr(tender.emd) + " vs firm liquid funds " + inr(firm.liquid_funds) + "." });
+  const missing = tender.required_docs.filter(function (d) { return firm.documents.indexOf(d) === -1; });
+  results.push({ rule: "documents", passed: missing.length === 0,
+    detail: missing.length === 0 ? "All required documents held." : "Missing documents: " + missing.join(", ") + "." });
+  let open, detail;
+  if (tender.deadline) {
+    const dl = parseISO(tender.deadline);
+    if (dl === null) { open = false; detail = "Deadline '" + tender.deadline + "' unparseable."; }
+    else {
+      const days = daysBetween(today, tender.deadline);
+      open = days >= 0;
+      detail = open ? "Deadline " + tender.deadline + " is " + days + " day(s) away."
+                    : "Deadline " + tender.deadline + " has passed.";
+    }
+  } else { open = true; detail = "No deadline stated; treated as open."; }
+  results.push({ rule: "deadline", passed: open, detail: detail });
+  return results;
+}
+
+function flagDisqualifiers(results) {
+  return results.filter(function (r) { return !r.passed; }).map(function (r) { return r.rule; });
+}
+
+function missingItems(tender, firm, today) {
+  today = todayISO(today);
+  const items = [];
+  if (firm.turnover < tender.turnover_req)
+    items.push("Turnover shortfall " + inr(tender.turnover_req - firm.turnover));
+  if (firm.experience_years < tender.experience_req)
+    items.push("Experience shortfall " + (tender.experience_req - firm.experience_years) + " year(s)");
+  if (firm.categories.indexOf(tender.category) === -1)
+    items.push("Category '" + tender.category + "' not in firm profile");
+  if (firm.liquid_funds < tender.emd)
+    items.push("EMD shortfall " + inr(tender.emd - firm.liquid_funds));
+  tender.required_docs.forEach(function (d) {
+    if (firm.documents.indexOf(d) === -1) items.push("Missing document: " + d);
+  });
+  if (tender.deadline) {
+    const dl = parseISO(tender.deadline);
+    if (dl === null) items.push("Deadline unparseable — verify manually");
+    else if (daysBetween(today, tender.deadline) < 0) items.push("Deadline has passed");
+  }
+  return items;
+}
+
+function bidReadinessScore(tender, firm, today) {
+  today = todayISO(today);
+  const results = {};
+  checkEligibility(tender, firm, today).forEach(function (r) { results[r.rule] = r; });
+  let score = 0;
+  if (tender.turnover_req <= 0) score += 25;
+  else if (firm.turnover >= tender.turnover_req) score += 25;
+  else if (firm.turnover >= 0.5 * tender.turnover_req) score += Math.floor(25 * firm.turnover / tender.turnover_req);
+  if (tender.experience_req <= 0) score += 20;
+  else if (firm.experience_years >= tender.experience_req) score += 20;
+  else if (firm.experience_years >= tender.experience_req / 2) score += Math.floor(20 * firm.experience_years / tender.experience_req);
+  if (!tender.required_docs.length) score += 20;
+  else {
+    const held = tender.required_docs.filter(function (d) { return firm.documents.indexOf(d) !== -1; }).length;
+    score += Math.floor(20 * held / tender.required_docs.length);
+  }
+  if (tender.emd <= 0) score += 15;
+  else if (firm.liquid_funds >= tender.emd) score += 15;
+  else if (firm.liquid_funds >= 0.5 * tender.emd) score += Math.floor(15 * firm.liquid_funds / tender.emd);
+  if (tender.deadline) {
+    const dl = parseISO(tender.deadline);
+    if (dl !== null) {
+      const days = daysBetween(today, tender.deadline);
+      score += days >= 14 ? 20 : days >= 7 ? 12 : days >= 0 ? 5 : 0;
+    }
+  } else score += 5;
+  score = Math.max(0, Math.min(100, score));
+  if (flagDisqualifiers(Object.keys(results).map(function (k) { return results[k]; })).length) score = Math.min(score, 49);
+  return score;
+}
+
+function readinessBand(score) {
+  if (score >= 80) return "READY — bid now";
+  if (score >= 50) return "NEAR-READY — close gaps first";
+  return "NOT READY — disqualified or major gaps";
+}
+
+function matchSummary(tender, firm, today) {
+  today = todayISO(today);
+  const results = checkEligibility(tender, firm, today);
+  const disq = flagDisqualifiers(results);
+  const score = bidReadinessScore(tender, firm, today);
+  return {
+    tender_id: tender.tender_id, firm_id: firm.firm_id,
+    eligible: disq.length === 0, readiness_score: score,
+    readiness_band: readinessBand(score), disqualifiers: disq,
+    missing_items: missingItems(tender, firm, today),
+    rules: results.map(function (r) { return { rule: r.rule, passed: r.passed, detail: r.detail }; })
+  };
+}
+
+function generateBidDraft(tender, firm, today) {
+  today = todayISO(today);
+  const results = checkEligibility(tender, firm, today);
+  const score = bidReadinessScore(tender, firm, today);
+  const disqualifiers = flagDisqualifiers(results);
+  const cover_letter =
+    "To,\nThe Buyer — " + tender.buyer + "\n" +
+    "Re: Bid for Tender " + tender.tender_id + " — " + tender.title + "\n" +
+    "Date: " + today + "\n\n" +
+    "Dear Sir/Madam,\n\n" +
+    firm.name + " hereby submits its bid for the above tender " +
+    "(estimated value " + inr(tender.estimated_value) + ", " +
+    "EMD " + inr(tender.emd) + ").\n" +
+    "Our average annual turnover is " + inr(firm.turnover) + " " +
+    "(requirement: " + inr(tender.turnover_req) + ") and we hold " +
+    firm.experience_years + " year(s) of relevant experience " +
+    "(requirement: " + tender.experience_req + " year(s)).\n" +
+    "Bid readiness score: " + score + "/100 — " + readinessBand(score) + ".\n\n" +
+    "We confirm the enclosed documents and annexures as listed below.\n\n" +
+    "Yours faithfully,\n" + firm.name + "\n";
+  const checklist = results.map(function (r) {
+    return { rule: r.rule, status: r.passed ? "PASS" : "FAIL", detail: r.detail };
+  });
+  const annexures = [];
+  tender.required_docs.forEach(function (doc, i) {
+    annexures.push({ annexure: "Annexure " + (i + 1), document: doc,
+      status: firm.documents.indexOf(doc) !== -1 ? "Enclosed" : "MISSING" });
+  });
+  annexures.push({ annexure: "Annexure " + (tender.required_docs.length + 1),
+    document: "Cover letter (this document)", status: "Enclosed" });
+  annexures.push({ annexure: "Annexure " + (tender.required_docs.length + 2),
+    document: "EMD proof — " + inr(tender.emd),
+    status: firm.liquid_funds >= tender.emd ? "Enclosed" : "MISSING — insufficient funds" });
+  return {
+    tender_id: tender.tender_id, firm_id: firm.firm_id, firm_name: firm.name,
+    generated_on: today, fictional_notice: FICTIONAL_MARKER,
+    readiness_score: score, readiness_band: readinessBand(score),
+    eligible: disqualifiers.length === 0, disqualifiers: disqualifiers,
+    cover_letter: cover_letter, compliance_checklist: checklist,
+    annexures: annexures, missing_items: missingItems(tender, firm, today)
+  };
+}
+
+function buildReport(firm, today) {
+  const matches = TENDERS.map(function (t) { return matchSummary(t, firm, today); });
+  const eligible = matches.filter(function (m) { return m.eligible; });
+  let best = null;
+  matches.forEach(function (m) { if (!best || m.readiness_score > best.readiness_score) best = m; });
+  return {
+    firm_id: firm.firm_id, total_tenders: matches.length,
+    eligible_count: eligible.length, not_eligible_count: matches.length - eligible.length,
+    best_match: best, matches: matches, fictional_notice: FICTIONAL_MARKER
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* UI — reproduces demo.html (tender list, match table, draft view)    */
+/* plus a rendered report view. No network calls.                      */
+/* ------------------------------------------------------------------ */
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function getFirm() {
+  const id = document.getElementById("firm").value;
+  return FIRMS.find(function (f) { return f.firm_id === id; }) || FIRMS[0];
+}
+function scoreClass(score) {
+  return score >= 80 ? "score-ready" : score >= 50 ? "score-near" : "score-not";
+}
+function renderTenders() {
+  document.querySelector("#tenders tbody").innerHTML = TENDERS.map(function (t) {
+    return "<tr><td>" + esc(t.tender_id) + "</td><td>" + esc(t.title) + "</td><td>" +
+      esc(t.buyer) + "</td><td>" + esc(t.category) + "</td><td>" + inr(t.emd) +
+      "</td><td>" + inr(t.estimated_value) + "</td><td>" + esc(t.deadline || "n/a") + "</td></tr>";
+  }).join("");
+}
+function renderFirmProfile(firm) {
+  document.getElementById("firm-profile").innerHTML =
+    "<strong>" + esc(firm.name) + "</strong> — turnover " + inr(firm.turnover) +
+    ", " + firm.experience_years + " yrs experience, categories: " + esc(firm.categories.join(", ")) +
+    ", liquid funds " + inr(firm.liquid_funds) + ", documents held: " + firm.documents.length +
+    " (" + esc(firm.documents.join(", ")) + ").";
+}
+function loadMatches() {
+  const firm = getFirm();
+  renderFirmProfile(firm);
+  const matches = TENDERS.map(function (t) { return matchSummary(t, firm); });
+  document.querySelector("#matches tbody").innerHTML = matches.map(function (m) {
+    const gaps = m.disqualifiers.concat(m.missing_items).join("; ") || "—";
+    return "<tr><td>" + esc(m.tender_id) + "</td><td class=\"" + scoreClass(m.readiness_score) + "\">" +
+      m.readiness_score + "/100</td><td class=\"" + (m.eligible ? "pass" : "fail") + "\">" +
+      (m.eligible ? "ELIGIBLE" : "NOT ELIGIBLE") + "</td><td>" + esc(m.readiness_band) +
+      "</td><td>" + esc(gaps) + "</td><td><button type=\"button\" data-draft=\"" +
+      esc(m.tender_id) + "\">Draft bid</button></td></tr>";
+  }).join("");
+  document.querySelectorAll("#matches [data-draft]").forEach(function (btn) {
+    btn.addEventListener("click", function () { loadDraft(btn.getAttribute("data-draft")); });
+  });
+}
+function loadDraft(tenderId) {
+  const firm = getFirm();
+  const tender = TENDERS.find(function (t) { return t.tender_id === tenderId; });
+  if (!tender) return;
+  const d = generateBidDraft(tender, firm);
+  document.getElementById("draft").innerHTML =
+    "<h3>" + esc(d.tender_id) + " — score " + d.readiness_score + "/100 (" + esc(d.readiness_band) + ")</h3>" +
+    "<p class=\"muted\">" + esc(d.fictional_notice) + " — generated " + esc(d.generated_on) +
+    " for " + esc(d.firm_name) + ".</p>" +
+    "<pre>" + esc(d.cover_letter) + "</pre>" +
+    "<h4>Compliance checklist</h4><ul class=\"tight\">" +
+    d.compliance_checklist.map(function (c) {
+      return "<li class=\"" + (c.status === "PASS" ? "pass" : "fail") + "\">[" + c.status + "] " +
+        esc(c.rule) + ": " + esc(c.detail) + "</li>";
+    }).join("") + "</ul><h4>Annexures</h4><ul class=\"tight\">" +
+    d.annexures.map(function (a) {
+      return "<li>" + esc(a.annexure) + ": " + esc(a.document) + " — " + esc(a.status) + "</li>";
+    }).join("") + "</ul>" +
+    (d.missing_items.length ? "<h4>Missing items</h4><ul class=\"tight\">" +
+      d.missing_items.map(function (m) { return "<li class=\"fail\">" + esc(m) + "</li>"; }).join("") + "</ul>" : "");
+}
+function loadReport() {
+  const firm = getFirm();
+  const r = buildReport(firm);
+  const bands = { ready: 0, near: 0, not: 0 };
+  r.matches.forEach(function (m) {
+    if (m.readiness_score >= 80) bands.ready++;
+    else if (m.readiness_score >= 50) bands.near++;
+    else bands.not++;
+  });
+  document.getElementById("report").innerHTML =
+    "<p>Firm <strong>" + esc(r.firm_id) + "</strong> (" + esc(firm.name) + "): " +
+    "<strong>" + r.eligible_count + "/" + r.total_tenders + "</strong> tenders eligible; " +
+    r.not_eligible_count + " not eligible.</p>" +
+    "<p>Best match: <strong>" + esc(r.best_match.tender_id) + "</strong> (" +
+    r.best_match.readiness_score + "/100 — " + esc(r.best_match.readiness_band) + ").</p>" +
+    "<p>Score bands — READY: " + bands.ready + ", NEAR-READY: " + bands.near +
+    ", NOT READY: " + bands.not + ".</p>" +
+    "<p class=\"muted\">" + esc(r.fictional_notice) + "</p>";
+}
+function init() {
+  const sel = document.getElementById("firm");
+  FIRMS.forEach(function (f) {
+    const o = document.createElement("option");
+    o.value = f.firm_id; o.textContent = f.name + " (" + f.firm_id + ")";
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change", function () {
+    document.getElementById("draft").innerHTML = "<p>Pick a tender above and click &ldquo;Draft bid&rdquo;.</p>";
+    loadMatches();
+  });
+  document.getElementById("btn-match").addEventListener("click", loadMatches);
+  document.getElementById("btn-report").addEventListener("click", loadReport);
+  renderTenders();
+  loadMatches();
+}
+init();
+</script>
+</body>
+</html>
