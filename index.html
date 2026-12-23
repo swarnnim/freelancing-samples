@@ -116,7 +116,9 @@ html.no-webgl .css-scene{opacity:1}
 .hero-grid{display:grid;grid-template-columns:55% 45%;gap:48px;align-items:start}
 @media(max-width:820px){.hero-grid{grid-template-columns:1fr}.phone-wrap{order:-1}}
 .hero .eyebrow{color:#8be9b8}
-.rot{color:var(--accent);display:inline-block}
+.rot{color:var(--accent);display:inline-block;position:relative}
+.rot-sizer{visibility:hidden}
+.rot-word{position:absolute;left:0;top:0}
 .trust{font-size:.9rem;color:#b9c4be;margin-top:20px}
 .trust b{color:#fff}
 .ctas{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:28px}
@@ -316,7 +318,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     <div>
       <p class="act-num"><b>Act 01</b> · The Midnight Lead Engine</p>
       <p class="eyebrow">Website + WhatsApp lead system · For clinics &amp; D2C brands</p>
-      <h1>Missed WhatsApp enquiries become booked <span class="rot" id="rotword" aria-live="off">appointments</span>.</h1>
+      <h1>Missed WhatsApp enquiries become booked <span class="rot" id="rotword" aria-live="off"><span class="rot-sizer" aria-hidden="true">enquiries answered</span><span class="rot-word">appointments.</span></span></h1>
       <p style="font-size:1.15rem">Every enquiry answered in seconds — evenings, weekends, 11pm — captured, qualified, and waiting in your sheet by morning. Live in 7 days, at one fixed price agreed in writing before any work starts.</p>
       <p><strong>What you walk away with:</strong> a website that answers · a WhatsApp number customers can message today · a sheet where every lead lands, with the time, the service, and what they asked for.</p>
       <div class="ctas">
@@ -768,8 +770,12 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
   /* Rotating word */
   var words = ["appointments","orders","bookings","enquiries answered"], i = 0;
   var el = document.getElementById("rotword");
-  if (el && !reduceMotion) {
-    setInterval(function(){ i = (i + 1) % words.length; el.textContent = words[i]; }, 2400);
+  /* R5: the visible word lives in .rot-word; .rot-sizer (hidden, longest
+     entry) fixes the slot size so the h1 never reflows as the word
+     rotates. Fall back to the outer span if the inner span is absent. */
+  var rotText = el ? (el.querySelector(".rot-word") || el) : null;
+  if (rotText && !reduceMotion) {
+    setInterval(function(){ i = (i + 1) % words.length; rotText.textContent = words[i] + "."; }, 2400);
   }
   /* Act 01 CTA: "Try Live Bot" focuses the live demo chat input */
   var tryBot = document.getElementById("cta-try-bot");

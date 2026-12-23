@@ -94,7 +94,7 @@
   .bubble .time{font-size:10.5px;color:var(--muted);float:right;margin:8px 0 0 8px}
   .bubble .ticks{color:#53bdeb;font-size:11px}
   .bubble.emergency{background:#fdecea;border:1px solid #f5c6c2}
-  .speak-btn{background:none;border:none;color:#8696a0;font-size:13px;cursor:pointer;padding:2px}
+  .speak-btn{background:none;border:none;color:#8696a0;font-size:13px;cursor:pointer;padding:2px;min-width:24px;min-height:24px}
   @keyframes slideInL{from{opacity:0;transform:translateY(8px) translateX(-8px)}to{opacity:1;transform:none}}
   @keyframes slideInR{from{opacity:0;transform:translateY(8px) translateX(8px)}to{opacity:1;transform:none}}
   .row.bot{animation:slideInL .22s ease-out}
@@ -153,6 +153,8 @@
     font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent-dark)}
   .round.mic{background:#fff;color:#54656f;box-shadow:0 1px 3px rgba(0,0,0,.2)}
   .round.mic.listening{background:var(--danger);color:#fff;animation:pulse 1s infinite}
+  .offline-bar{padding:8px 12px;background:#fef3c7;color:#92400e;font-size:13px;border-bottom:1px solid #fcd34d}
+  .offline-bar[hidden]{display:none}
   .err-bubble{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
   @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,45,32,.25)}}
   /* ---------- debug strip ---------- */
@@ -315,8 +317,9 @@
     <div class="debug" id="debug" aria-hidden="true">intent: — · confidence: — · entities: — · step: greet</div>
     <div class="debug-cap" id="debugCap" aria-hidden="true">Router scores are the demo’s own per-rule scores, for transparency — not measured accuracy. Measured figures are in the proof strip above (HOLDOUT10).</div>
 
+    <div class="offline-bar" id="offlineBar" role="status" hidden>📶 You're offline — booking still works in this demo (it runs on your device), but voice input needs the internet. Your typed messages are saved as drafts.</div>
     <div class="composer">
-      <button class="round mic" id="micBtn" title="Voice input (browser Web Speech)" aria-label="Voice input">🎙️</button>
+      <button class="round mic" id="micBtn" title="Voice input — uses your browser's speech service (in Chrome/Safari, audio is sent to the vendor's servers). Chrome, Edge and Safari only." aria-label="Voice input">🎙️</button>
       <input id="input" type="text" placeholder="Type a message…" autocomplete="off" aria-label="Type a message">
       <button class="round" id="sendBtn" title="Send" aria-label="Send">➤</button>
     </div>
@@ -859,12 +862,18 @@ function clearHold() { clearInterval(holdTimer); holdEl.classList.remove('show')
 function mainChips() {
   setChips([
     { label: '📅 Book appointment', act: startBooking },
+    { label: '💰 Fees', act: () => botSay(feeText(), 800) },
+    { label: 'More ▾', act: moreChips }
+  ]);
+}
+function moreChips() {
+  setChips([
     { label: '↻ Reschedule', act: startReschedule },
     { label: '✕ Cancel', act: startCancel },
-    { label: '💰 Fees', act: () => botSay(feeText(), 800) },
     { label: '🕘 Timings', act: () => botSay('🕘 ' + CLINIC.hours + '.', 800) },
     { label: '📍 Location', act: showLocation },
-    { label: 'Talk to human', act: () => handoff('general') }
+    { label: 'Talk to human', act: () => handoff('general') },
+    { label: '← Fewer', act: mainChips }
   ]);
 }
 
@@ -1485,6 +1494,13 @@ async function handleText(text) {
   void t0;
 }
 
+/* R5: these three lines were specified by R4 Patch 03 §2 but are absent from
+   the live v4 file — without them the mic button throws ReferenceError on
+   tap (SR is never defined) and never hides where speech recognition is
+   unsupported. Restored verbatim from v5. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) $('#micBtn').style.display = 'none';
+let rec = null;
 /* v6 has no language toggle (v3 does); recognition stays en-IN here. If a
    toggle is ever added, set rec.lang from it the way v3 does via LANG. */
 const VOICE_ERRORS = {
@@ -1589,12 +1605,49 @@ function startVoice() {
   }
 }
 $('#micBtn').onclick = startVoice;
+let _voices = [];
+if ('speechSynthesis' in window) {
+  const loadVoices = () => { _voices = speechSynthesis.getVoices(); };
+  speechSynthesis.addEventListener('voiceschanged', loadVoices);
+  loadVoices();
+}
 function speakTextEl(text) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-IN'; u.rate = 1;
-  speechSynthesis.speak(u);
+  /* chunk on sentence boundaries so no single utterance hits the ~15 s
+     network-voice truncation; keep each chunk short enough to survive it */
+  const chunks = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [text];
+  /* R5: one sentence can still run past 180 chars (a long greeting or fee
+     line has no sentence break) — repack oversize sentences word by word,
+     so no utterance can hit the truncation. Word packing is lossless by
+     construction (a regex match would silently drop text when no space
+     falls in range); a lone word longer than 180 chars cannot be split
+     and stays one utterance. */
+  const pieces = [];
+  chunks.forEach(c => {
+    if (c.length <= 180) { pieces.push(c); return; }
+    let cur = '';
+    c.split(/(\s+)/).forEach(w => {
+      if ((cur + w).length > 180 && cur) { pieces.push(cur); cur = w; }
+      else cur += w;
+    });
+    if (cur) pieces.push(cur);
+  });
+  let buf = '';
+  const queue = [];
+  pieces.forEach(c => {
+    if ((buf + c).length > 180 && buf) { queue.push(buf.trim()); buf = c; }
+    else buf += c;
+  });
+  if (buf.trim()) queue.push(buf.trim());
+  queue.forEach(part => {
+    const u = new SpeechSynthesisUtterance(part);
+    u.lang = 'en-IN'; u.rate = 1;
+    const v = _voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-in'))
+      || _voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  });
 }
 window.speakText = function (btn) {
   const bubble = btn.closest('.bubble');
@@ -1636,6 +1689,16 @@ function sendFailed(text, err) {
 }
 $('#sendBtn').onclick = send;
 input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+/* R5: Esc anywhere returns focus to the composer (ported from v3) — after
+   tabbing to chips, slots or the header, one keypress gets the user back to
+   typing. Announced politely via #chipLive; focus never moves otherwise. */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.activeElement !== input) {
+    input.focus();
+    const live = document.getElementById('chipLive');
+    if (live) live.textContent = 'Back in the message box';
+  }
+});
 
 $('#debugToggle').onclick = function () {
   state.debugOn = !state.debugOn;
@@ -1669,6 +1732,22 @@ window.addEventListener('pageshow', e => {
     saveSession();
   }
 });
+
+/* Offline is a capability matrix, not one boolean: this demo runs locally, so
+   booking, reschedule and cancel keep working offline — only voice input
+   (server-side transcription) and the .ics download need the network. The
+   banner says so; nothing is disabled that still works. */
+function updateOnlineState() {
+  const off = !navigator.onLine;
+  document.getElementById('offlineBar').hidden = !off;
+  const mic = document.getElementById('micBtn');
+  if (mic) mic.disabled = off;
+  if (off) $('#presence').textContent = 'offline — booking still works in this demo';
+  else if (!rec) $('#presence').textContent = 'online · replies instantly';
+}
+window.addEventListener('online', () => { updateOnlineState(); addMsg('Back online — voice input works again. Your booking is safe.', 'bot'); });
+window.addEventListener('offline', updateOnlineState);
+updateOnlineState();
 
 const TRY_PROMPTS = [
   'Book an appointment', 'I want to see the dentist', 'What are your fees?',

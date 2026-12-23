@@ -94,7 +94,7 @@
   .bubble .time{font-size:10.5px;color:var(--muted);float:right;margin:8px 0 0 8px}
   .bubble .ticks{color:#53bdeb;font-size:11px}
   .bubble.emergency{background:#fdecea;border:1px solid #f5c6c2}
-  .speak-btn{background:none;border:none;color:#8696a0;font-size:13px;cursor:pointer;padding:2px}
+  .speak-btn{background:none;border:none;color:#8696a0;font-size:13px;cursor:pointer;padding:2px;min-width:24px;min-height:24px}
   @keyframes slideInL{from{opacity:0;transform:translateY(8px) translateX(-8px)}to{opacity:1;transform:none}}
   @keyframes slideInR{from{opacity:0;transform:translateY(8px) translateX(8px)}to{opacity:1;transform:none}}
   .row.bot{animation:slideInL .22s ease-out}
@@ -1691,9 +1691,25 @@ function speakTextEl(text) {
   /* chunk on sentence boundaries so no single utterance hits the ~15 s
      network-voice truncation; keep each chunk short enough to survive it */
   const chunks = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [text];
+  /* R5: one sentence can still run past 180 chars (a long greeting or fee
+     line has no sentence break) — repack oversize sentences word by word,
+     so no utterance can hit the truncation. Word packing is lossless by
+     construction (a regex match would silently drop text when no space
+     falls in range); a lone word longer than 180 chars cannot be split
+     and stays one utterance. */
+  const pieces = [];
+  chunks.forEach(c => {
+    if (c.length <= 180) { pieces.push(c); return; }
+    let cur = '';
+    c.split(/(\s+)/).forEach(w => {
+      if ((cur + w).length > 180 && cur) { pieces.push(cur); cur = w; }
+      else cur += w;
+    });
+    if (cur) pieces.push(cur);
+  });
   let buf = '';
   const queue = [];
-  chunks.forEach(c => {
+  pieces.forEach(c => {
     if ((buf + c).length > 180 && buf) { queue.push(buf.trim()); buf = c; }
     else buf += c;
   });
@@ -1747,6 +1763,16 @@ function sendFailed(text, err) {
 }
 $('#sendBtn').onclick = send;
 input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+/* R5: Esc anywhere returns focus to the composer (ported from v3) — after
+   tabbing to chips, slots or the header, one keypress gets the user back to
+   typing. Announced politely via #chipLive; focus never moves otherwise. */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.activeElement !== input) {
+    input.focus();
+    const live = document.getElementById('chipLive');
+    if (live) live.textContent = 'Back in the message box';
+  }
+});
 
 $('#debugToggle').onclick = function () {
   state.debugOn = !state.debugOn;

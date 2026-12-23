@@ -118,6 +118,8 @@
     border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
   .btn.primary{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
   .btn:hover{filter:brightness(.96)}
+  .btn[aria-pressed="true"]{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   /* doctor carousel */
   .carousel{display:flex;gap:10px;overflow-x:auto;padding:4px 2px;scroll-snap-type:x mandatory}
   .doc-card{flex:0 0 190px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);
@@ -258,6 +260,7 @@
     <span class="proof-chip">Action correctness <b>0.867</b> — contact-info gap, being fixed</span>
     <span class="proof-chip">Sample data only — no real booking is made</span>
   </div>
+  <div class="top-actions"><button class="btn" id="voiceToggleBtn" aria-pressed="false" title="Read bot replies aloud (browser speech synthesis)">🔊 Voice replies: off</button></div>
 </header>
 <div class="phone" role="main" aria-label="Sunrise Clinic WhatsApp booking bot demo">
   <header class="chat-head">
@@ -353,7 +356,7 @@ const DOCTORS = [
 const SLOT_TIMES = ['09:00','09:30','10:00','10:30','11:00','11:30','16:00','16:30','17:00','17:30','18:00','18:30'];
 const BOOKED = {'0':['09:00','11:00'], '1':['10:30'], '2':[]}; // dayIndex -> booked times
 const state = { step:'greet', service:null, doctor:null, dayIdx:0, time:null, name:null, phone:null,
-  strikes:0, bookingId:null };
+  strikes:0, bookingId:null, voiceReplies:false };
 
 /* ---------- language: per-language strings, written natively, never translated ---------- */
 let LANG = localStorage.getItem('sc-lang') || 'en';   // 'en' | 'hinglish' | 'hi'
@@ -430,7 +433,7 @@ function addMsg(text, who='bot', opts={}){
   const av = who==='bot' ? '<div class="mini-av" aria-hidden="true">✚</div>' : '';
   const ticks = who==='user' ? ' <span class="ticks" aria-label="Read">✓✓</span>' : '';
   const speak = who==='bot'
-    ? ` <button class="icon-btn" style="color:#8696a0;font-size:13px;padding:2px" onclick="speak(this)" aria-label="Read aloud">🔊</button>` : '';
+    ? ` <button class="icon-btn" style="color:#8696a0;font-size:13px;padding:2px;min-width:24px;min-height:24px" onclick="speak(this)" aria-label="Read aloud">🔊</button>` : '';
   row.innerHTML = `${av}<div class="bubble ${who}">${escapeHtml(text)}${speak}<span class="time">${now()}${ticks}</span></div>`;
   msgs.appendChild(row); msgs.scrollTop = msgs.scrollHeight;
   return row;
@@ -463,6 +466,7 @@ function typingDelay(text){
 }
 async function botSay(text, delay){
   await showTyping(delay == null ? typingDelay(text) : delay); addMsg(text,'bot');
+  if (state.voiceReplies && 'speechSynthesis' in window) speakText(text);
 }
 function setChips(list){
   chipsEl.innerHTML='';
@@ -1110,15 +1114,42 @@ function startVoice() {
   }
 }
 $('#micBtn').onclick = startVoice;
-window.speak = function(btn){
-  const text = btn.closest('.bubble').textContent.replace(/🔊|✓✓|\d{2}:\d{2}/g,'').trim();
+/* R5: voice-replies toggle, ported from v5/v4 — reads each bot reply aloud.
+   Off silences speech at once; the choice persists with the session. */
+const voiceToggleBtn = document.getElementById('voiceToggleBtn');
+if (voiceToggleBtn) voiceToggleBtn.onclick = () => {
+  state.voiceReplies = !state.voiceReplies;
+  voiceToggleBtn.setAttribute('aria-pressed', String(state.voiceReplies));
+  voiceToggleBtn.textContent = '🔊 Voice replies: ' + (state.voiceReplies ? 'on' : 'off');
+  if (!state.voiceReplies && 'speechSynthesis' in window) speechSynthesis.cancel();
+  saveSession();
+};
+/* R5: read any text aloud — the per-message 🔊 buttons and the voice-replies
+   toggle share this; the toggle path calls it from botSay. */
+function speakText(text){
   speechSynthesis.cancel();
   /* chunk on sentence boundaries so no single utterance hits the ~15 s
      network-voice truncation; keep each chunk short enough to survive it */
   const chunks = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [text];
+  /* R5: one sentence can still run past 180 chars (a long greeting or fee
+     line has no sentence break) — repack oversize sentences word by word,
+     so no utterance can hit the truncation. Word packing is lossless by
+     construction (a regex match would silently drop text when no space
+     falls in range); a lone word longer than 180 chars cannot be split
+     and stays one utterance. */
+  const pieces = [];
+  chunks.forEach(c => {
+    if (c.length <= 180) { pieces.push(c); return; }
+    let cur = '';
+    c.split(/(\s+)/).forEach(w => {
+      if ((cur + w).length > 180 && cur) { pieces.push(cur); cur = w; }
+      else cur += w;
+    });
+    if (cur) pieces.push(cur);
+  });
   let buf = '';
   const queue = [];
-  chunks.forEach(c => {
+  pieces.forEach(c => {
     if ((buf + c).length > 180 && buf) { queue.push(buf.trim()); buf = c; }
     else buf += c;
   });
@@ -1128,6 +1159,9 @@ window.speak = function(btn){
     u.lang = (LANG === 'en') ? 'en-IN' : 'hi-IN'; u.rate = 1;
     speechSynthesis.speak(u);
   });
+}
+window.speak = function(btn){
+  speakText(btn.closest('.bubble').textContent.replace(/🔊|✓✓|\d{2}:\d{2}/g,'').trim());
 };
 
 /* ================= send + boot ================= */
@@ -1185,13 +1219,9 @@ function announce(msg){            // one polite announcement; never moves focus
   requestAnimationFrame(() => { srStatus.textContent = msg; });
 }
 
-/* Announce each bot message once, in plain text (strip emoji/controls for the SR text). */
-const _addMsg = addMsg;
-addMsg = function(text, who = 'bot', opts = {}){
-  const row = _addMsg(text, who, opts);
-  if (who === 'bot' && !window.__restoring) announce('Sunrise Clinic: ' + text.replace(/[*_]/g, ''));
-  return row;
-};
+/* R5: bot messages are announced exactly once by #msgs role="log" — the old
+   wrapper re-announced every bot message into #sr-status, so screen readers
+   heard each reply twice. Removed; typing/status still use announce(). */
 
 /* Typing indicator: announce "Assistant is typing" once, then silence. */
 const _showTyping = showTyping;
@@ -1279,7 +1309,7 @@ function saveSession() {
       doctorId: state.doctor ? state.doctor.id : null,
       dayIdx: state.dayIdx, time: state.time,
       name: state.name, phone: state.phone,
-      bookingId: state.bookingId, strikes: state.strikes,
+      bookingId: state.bookingId, strikes: state.strikes, voiceReplies: state.voiceReplies,
       holdUntil: holdUntil, draft: input.value || '',
       transcript: transcriptLog.slice(-200)
     }));
@@ -1331,6 +1361,7 @@ function loadSession() {
   if (s.name !== undefined && s.name !== null && (typeof s.name !== 'string' || s.name.length > 100)) return null;
   if (s.phone !== undefined && s.phone !== null && (typeof s.phone !== 'string' || s.phone.length > 15)) return null;
   if (s.strikes !== undefined && (typeof s.strikes !== 'number' || s.strikes < 0 || s.strikes > 20)) return null;
+  if (s.voiceReplies !== undefined && typeof s.voiceReplies !== 'boolean') return null;
   if (typeof s.bookingId !== 'string' && s.bookingId !== null) return null;
   return s;
 }
@@ -1343,7 +1374,7 @@ function replayEntry(e) {
     const av = e.who === 'bot' ? '<div class="mini-av" aria-hidden="true">✚</div>' : '';
     const ticks = e.who === 'user' ? ' <span class="ticks" aria-label="Read">✓✓</span>' : '';
     const speak = e.who === 'bot'
-      ? ' <button class="icon-btn" style="color:#8696a0;font-size:13px;padding:2px" onclick="speak(this)" aria-label="Read aloud">🔊</button>' : '';
+      ? ' <button class="icon-btn" style="color:#8696a0;font-size:13px;padding:2px;min-width:24px;min-height:24px" onclick="speak(this)" aria-label="Read aloud">🔊</button>' : '';
     row.innerHTML = av + '<div class="bubble ' + e.who + '">' + escapeHtml(e.text) + speak +
       '<span class="time">' + escapeHtml(e.time) + ticks + '</span></div>';
   } else {
@@ -1396,6 +1427,9 @@ async function restoreSession() {
     state.dayIdx = s.dayIdx; state.time = s.time;
     state.name = s.name; state.phone = s.phone;
     state.strikes = s.strikes || 0; state.bookingId = s.bookingId || null;
+    state.voiceReplies = !!s.voiceReplies;
+    const vt = document.getElementById('voiceToggleBtn');
+    if (vt) { vt.setAttribute('aria-pressed', String(state.voiceReplies)); vt.textContent = '🔊 Voice replies: ' + (state.voiceReplies ? 'on' : 'off'); }
     transcriptLog = s.transcript.slice();
     s.transcript.forEach(replayEntry);
     msgs.scrollTop = msgs.scrollHeight;
@@ -1466,9 +1500,8 @@ async function restoreSession() {
 }
 function resetDemo() { clearSession(); location.reload(); } /* v3: restart clears the saved chat */
 
-/* log the settled message so a reload can replay it, then save — wraps the
-   already announce-wrapped addMsg/addHtml, so replay stays silent via
-   window.__restoring (see the announce guard in §4a) */
+/* log the settled message so a reload can replay it, then save — wraps
+   addMsg/addHtml, so replay stays silent via window.__restoring */
 const _logMsg = addMsg;
 addMsg = function(text, who = 'bot', opts = {}) {
   const row = _logMsg(text, who, opts);
