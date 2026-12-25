@@ -507,6 +507,8 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       </article>
     </div>
     <p class="small muted" style="margin-top:14px"><strong>For clinics:</strong> WhatsApp Enquiry-to-Booking pilot — Rs 4,999, live in 5 days, 50% advance, 30-day fix warranty.</p>
+    <p style="margin-top:10px"><a class="btn" href="#book">Book my clinic pilot — Rs 4,999 →</a></p>
+    <p class="small muted">Live in 5 days · 50% advance only · 30-day fix warranty · no lock-in</p>
     <div class="drawer" id="pricing-drawer">
       <button type="button" aria-expanded="false"><span>Every other step — free check, audits, Care, Agent Partner</span><span class="chev">▾</span></button>
       <div class="drawer-body">
@@ -1820,6 +1822,30 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     };
     if (motionQuery.addEventListener) motionQuery.addEventListener("change", function(){ window.__heroMotion.apply(); });
     else if (motionQuery.addListener) motionQuery.addListener(function(){ window.__heroMotion.apply(); });
+    /* R6 idle freeze (25 Dec 2026): stop the WebGL loop after 4s of no input;
+       the fixed canvas keeps its last frame. Resume on next input. Reuses the
+       existing start/stop/renderStill machinery; renderStill freezes the aurora
+       at phase 0, exactly like the manual-pause path. Never wakes a loop the
+       user (or reduced motion) has paused. */
+    var IDLE_MS = 4000, idleTimer = null, idleFrozen = false;
+    function motionPausedNow(){ return motionQuery.matches || (window.__heroMotion && window.__heroMotion.paused); }
+    function armIdleTimer(){
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(function(){
+        if (document.hidden || motionPausedNow()) return;
+        idleFrozen = true;
+        stop();
+        if (window.__heroMotion) window.__heroMotion.renderStill();
+      }, IDLE_MS);
+    }
+    function wakeFromIdle(){
+      if (idleFrozen) { idleFrozen = false; if (!document.hidden && !motionPausedNow()) updateLoop(); }
+      armIdleTimer();
+    }
+    ["scroll", "pointermove", "touchstart", "wheel", "keydown"].forEach(function(ev){
+      window.addEventListener(ev, wakeFromIdle, {passive: true});
+    });
+    armIdleTimer();
     if (window.ScrollTrigger) setTimeout(function(){ ScrollTrigger.refresh(); }, 600);
 
     document.documentElement.classList.add("webgl-on");
