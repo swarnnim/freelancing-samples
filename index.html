@@ -390,7 +390,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
         <ellipse cx="880" cy="330" rx="330" ry="190"/>
         <ellipse cx="880" cy="330" rx="220" ry="126"/>
         <ellipse cx="880" cy="330" rx="110" ry="62"/>
-        <path d="M0 800 L1200 0 M1200 800 L0 0"/>
+        <!-- R8 visual fix: the two corner-to-corner diagonals cut across the CTA button, the phone and the hero text — removed; grid + ellipses stay -->
       </g>
     </svg>
   </div>
@@ -470,7 +470,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
                    ✗ Lost.</p>
               </div>
               <div class="ba-divider" aria-hidden="true"><span class="ba-knob">↔</span></div>
-              <input class="ba-range" type="range" min="0" max="100" step="1" value="50" aria-label="Drag to compare before and after: the same 11pm enquiry">
+              <input class="ba-range" type="range" min="0" max="100" step="1" value="50" aria-label="Drag to compare before and after: the same 11pm enquiry" aria-valuetext="50% before, 50% after">
             </div>
             <p class="small muted">Drag the handle — or Tab to it and use the arrow keys. Same enquiry, same night. Sample transcript, not a real patient.</p>
             <p><a class="textlink" href="replygap-replay/">Watch the replay →</a> &nbsp;·&nbsp; <a class="textlink" href="revenue-leak-calculator/">Run the Revenue Leak Calculator →</a></p>          </article>
@@ -941,6 +941,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       a.toggleAttribute("inert", !active);
       a.setAttribute("aria-hidden", active ? "false" : "true");
     });
+    fitAlcoves();
     progBtns.forEach(function(b, idx){
       b.classList.toggle("on", idx === n);
       b.setAttribute("role", "tab");
@@ -955,6 +956,22 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     var vh = window.innerHeight || 1;
     var top = proof.offsetTop, h = proof.offsetHeight;
     return Math.min(Math.max((y - top) / Math.max(h - vh, 1), 0), 1);
+  }
+  /* R8 visual fix: .alcoves{min-height:340px} is shorter than the Act 02
+       card (the R8 slider made it the tallest), so the card overflowed the
+       box and covered the progress buttons / hint / scores strip. Measure
+       each card's real height and size the box to the tallest — the box
+       never moves on a switch, so the morph stays clean. offsetHeight is
+       layout height: opacity/transform on inactive alcoves don't affect it,
+       and the card is not height-constrained by its absolute parent. */
+  function fitAlcoves(){
+    var box = document.getElementById("alcoves");
+    if (!box) return;
+    var max = 0;
+    document.querySelectorAll(".alcove .card").forEach(function(c){
+      max = Math.max(max, c.offsetHeight || 0);
+    });
+    if (max && box.style.minHeight !== max + "px") box.style.minHeight = max + "px";
   }
   function onProofScroll(){
     /* R4: under reduced motion all alcoves are statically visible (see the
@@ -986,6 +1003,15 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       }
     });
   });
+  /* R8 visual fix: size the alcoves box once laid out, and re-size when
+     layout can change (resize, webfont arrival). */
+  fitAlcoves();
+  var fitT = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(fitT); fitT = setTimeout(fitAlcoves, 150);
+  });
+  window.addEventListener("load", fitAlcoves);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAlcoves);
   /* R8 L8 P1: before/after slider — one number (--ba) drives the clip, the
      divider and the ARIA value; pointer + native range input share setBA. */
   document.querySelectorAll(".ba").forEach(function (frame) {
@@ -2124,6 +2150,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
 <style>
 .book-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px;background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);backdrop-filter:blur(10px);font-size:.95rem}
 .book-bar .btn{padding:10px 20px;font-size:.92rem}
+.book-bar[hidden]{display:none} /* R8 visual fix: author display:flex overrode the UA [hidden]{display:none}, so the bar never hid */
 </style>
 <script>
 /* show once the visitor has scrolled past the hero; hide while #book is

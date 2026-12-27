@@ -173,5 +173,24 @@
 .demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:10px 20px;font-size:.92rem;white-space:nowrap}
 .demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:6px 10px}
 </style>
+<script>
+/* R8 visual fix: the React floating "Order on WhatsApp" button is
+   `fixed bottom-4 z-40` and the static .demo-cta bar is sticky bottom
+   z-40 later in the DOM, so the bar paints over the button's lower half.
+   Lift the button above the measured bar height. Runs on load/resize and
+   twice more after mount (React renders #root asynchronously). */
+(function(){
+  function lift(){
+    var bar = document.querySelector(".demo-cta");
+    var fab = document.querySelector("#root .fixed.bottom-4");
+    if (!bar || !fab) return;
+    fab.style.bottom = (bar.offsetHeight + 16) + "px";
+  }
+  window.addEventListener("load", lift);
+  window.addEventListener("resize", lift);
+  setTimeout(lift, 600);
+  setTimeout(lift, 1500);
+})();
+</script>
   </body>
 </html>
