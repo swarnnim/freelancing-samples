@@ -194,10 +194,13 @@ html:active-view-transition .alcove{transition:none}
    the clip, the divider and the ARIA value; the range input is the control,
    the divider/knob are paint only. No transitions on the clip (direct
    manipulation). touch-action: pan-y keeps vertical page scroll on mobile. */
-.ba{position:relative;display:grid;border:1px solid var(--line);border-radius:16px;overflow:hidden;touch-action:pan-y}
+.ba{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ba-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:16px 18px 12px}
+.ba-head .ba-chip{margin-bottom:0} /* R8 visual fix 3: labels live in the head row now, outside the clip -- both fully visible at every divider position */
+.ba-body{position:relative;display:grid;touch-action:pan-y} /* R8 visual fix 3: the clip/compare area; .ba keeps only border/radius/overflow */
 .ba-panel{grid-area:1/1;padding:18px 18px 20px}
 .ba-after{background:#0d1f16;display:flex;flex-direction:column;align-items:flex-start}
-.ba-after .ba-chip{align-self:flex-end} /* R8 visual fix 2: AFTER label was top-left under the BEFORE panel (invisible at 50%, overlapping at 24%) -- top-right so both labels show at every divider position */
+/* R8 visual fix 3: labels moved to .ba-head (outside the clip) -- the fix-2 chip rule is dead, removed */
 .ba-after p{width:100%;margin-top:13px} /* R8 visual fix 2: stagger AFTER lines ~half a line-height (body 1.6 x 16px = 25.6px) below BEFORE lines so no two lines share a baseline at the divider */
 .ba-before{background:#1f1214;clip-path:inset(0 calc(100% - var(--ba,50%)) 0 0)}
 .ba-chip{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;margin-bottom:10px}
@@ -350,7 +353,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 /* Action 5 (Gemini): Tier-3 static hero keeps depth via CSS 3D tilt. */
 html.tier-3 [data-tilt]{transition:transform .25s ease}
 </style>
-<noscript><style>.alcove{position:static;opacity:1;transform:none;pointer-events:auto;margin-bottom:16px}.drawer-body{display:block}.chat-row,.float-chip,.tour,.ctas #cta-try-bot{display:none}.proof-progress{display:none}.ba{display:block}.ba-before{clip-path:none}.ba-range,.ba-divider{display:none}</style></noscript>
+<noscript><style>.alcove{position:static;opacity:1;transform:none;pointer-events:auto;margin-bottom:16px}.drawer-body{display:block}.chat-row,.float-chip,.tour,.ctas #cta-try-bot{display:none}.proof-progress{display:none}.ba{display:block}.ba-body{display:block}.ba-before{clip-path:none}.ba-range,.ba-divider{display:none}</style></noscript>
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -459,22 +462,25 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
             <p>A slow reply costs real money — and nobody sees it happen. Watch it happen twice: two phones, the same customer. One ends LOST, one ends SAVED. Then type in your own numbers and see your own monthly leak.</p>
             <p>Free, in your browser, with your own numbers — nothing sent anywhere, nothing stored.</p>
             <div class="ba" style="--ba:50%" role="group" aria-label="Before and after: the same 11pm enquiry">
-              <div class="ba-panel ba-after">
-                <span class="ba-chip ba-chip-after">AFTER — answered in seconds</span>
-                <p>11:02pm — "Hi, do you have a slot tomorrow?"<br>
-                   11:02pm — "Yes — Tue 10:30 is open. Shall I book it?"<br>
-                   ✓ Booked by morning.</p>
-              </div>
-              <div class="ba-panel ba-before">
+              <div class="ba-head">
                 <span class="ba-chip ba-chip-before">BEFORE — no reply until morning</span>
-                <p>11:02pm — "Hi, do you have a slot tomorrow?"<br>
-                   …seen 9:40am. Patient already booked elsewhere.<br>
-                   ✗ Lost.</p>
+                <span class="ba-chip ba-chip-after">AFTER — answered in seconds</span>
               </div>
-              <div class="ba-divider" aria-hidden="true"><span class="ba-knob">↔</span></div>
-              <input class="ba-range" type="range" min="0" max="100" step="1" value="50" aria-label="Drag to compare before and after: the same 11pm enquiry" aria-valuetext="50% before, 50% after">
+              <div class="ba-body">
+                <div class="ba-panel ba-after">
+                  <p>11:02pm — "Yes — Tue 10:30 is open. Shall I book it?"<br>
+                     ✓ Booked by morning.</p>
+                </div>
+                <div class="ba-panel ba-before">
+                  <p>11:02pm — "Hi, do you have a slot tomorrow?"<br>
+                     …seen 9:40am. Patient already booked elsewhere.<br>
+                     ✗ Lost.</p>
+                </div>
+                <div class="ba-divider" aria-hidden="true"><span class="ba-knob">↔</span></div>
+                <input class="ba-range" type="range" min="0" max="100" step="1" value="50" aria-label="Drag to compare before and after: the same 11pm enquiry" aria-valuetext="50% before, 50% after">
+              </div>
             </div>
-            <p class="small muted">Drag the handle — or Tab to it and use the arrow keys. Same enquiry, same night. Sample transcript, not a real patient.</p>
+            <p class="small muted">Same enquiry, 11:02pm — "Hi, do you have a slot tomorrow?" Drag the handle — or Tab to it and use the arrow keys. Sample transcript, not a real patient.</p>
             <p><a class="textlink" href="replygap-replay/">Watch the replay →</a> &nbsp;·&nbsp; <a class="textlink" href="revenue-leak-calculator/">Run the Revenue Leak Calculator →</a></p>          </article>
         </div>
         <div class="alcove" data-alcove="2">
