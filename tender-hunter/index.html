@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, follow">
 <title>Tender Hunter — GeM Tender Matcher + Bid Drafter (Demo)</title>
 <style>
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 1024px; margin: 2em auto; padding: 0 1em; color: #1a1a1a; line-height: 1.45; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 1024px; margin: 2em auto; padding: 0 1em calc(140px + env(safe-area-inset-bottom)); color: #1a1a1a; line-height: 1.45; }
   h1 { font-size: 1.6em; margin-bottom: .2em; }
   .sub { color: #555; margin-top: 0; }
   .banner { background: #fff3cd; border: 1px solid #d9a400; padding: .7em 1em; border-radius: 6px; margin: 1em 0; font-size: 1.02em; }
@@ -24,6 +24,9 @@
   h2 { margin-top: 1.6em; border-bottom: 1px solid #ddd; padding-bottom: .25em; }
   .muted { color: #555; font-size: .9em; }
   ul.tight li { margin-bottom: .25em; }
+  .tracker { display: flex; gap: 8px; margin: 1em 0; }
+  .t-step { flex: 1; text-align: center; padding: .5em; border: 1px solid #ddd; border-radius: 6px; background: #f8f9fa; color: #555; font-size: .9em; }
+  .t-step.done { background: #e6f4ea; border-color: #0a7a2e; color: #0a7a2e; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -31,6 +34,12 @@
 <p class="sub">Small firms miss tenders they could win because reading every tender document takes hours. Tender Hunter watches new tenders, reads the document, flags disqualifiers, scores bid-readiness 0–100 and drafts the bid — cover letter, compliance checklist and annexures included. Deterministic rules only: every number in an output comes from the tender text or the firm profile.</p>
 
 <div class="banner"><strong>FICTIONAL SAMPLE DATA ONLY</strong> — these are invented tenders for demo purposes, not real GeM tenders. No real tender data is used, and no real tender is ever presented as real.</div>
+
+<div class="tracker" id="thTracker" aria-label="Demo progress: 3 steps">
+  <span class="t-step" data-step="1">1 · Match</span>
+  <span class="t-step" data-step="2">2 · Draft bid</span>
+  <span class="t-step" data-step="3">3 · Report</span>
+</div>
 
 <div class="card">
   <label>Firm:
@@ -301,6 +310,11 @@ function renderFirmProfile(firm) {
     ", liquid funds " + inr(firm.liquid_funds) + ", documents held: " + firm.documents.length +
     " (" + esc(firm.documents.join(", ")) + ").";
 }
+function markStep(n) {
+  document.querySelectorAll("#thTracker .t-step").forEach(function (s) {
+    if (+s.getAttribute("data-step") <= n) s.classList.add("done");
+  });
+}
 function loadMatches() {
   const firm = getFirm();
   renderFirmProfile(firm);
@@ -316,6 +330,7 @@ function loadMatches() {
   document.querySelectorAll("#matches [data-draft]").forEach(function (btn) {
     btn.addEventListener("click", function () { loadDraft(btn.getAttribute("data-draft")); });
   });
+  markStep(1);
 }
 function loadDraft(tenderId) {
   const firm = getFirm();
@@ -337,6 +352,7 @@ function loadDraft(tenderId) {
     }).join("") + "</ul>" +
     (d.missing_items.length ? "<h4>Missing items</h4><ul class=\"tight\">" +
       d.missing_items.map(function (m) { return "<li class=\"fail\">" + esc(m) + "</li>"; }).join("") + "</ul>" : "");
+  markStep(2);
 }
 function loadReport() {
   const firm = getFirm();
@@ -356,6 +372,7 @@ function loadReport() {
     "<p>Score bands — READY: " + bands.ready + ", NEAR-READY: " + bands.near +
     ", NOT READY: " + bands.not + ".</p>" +
     "<p class=\"muted\">" + esc(r.fictional_notice) + "</p>";
+  markStep(3);
 }
 function init() {
   const sel = document.getElementById("firm");
@@ -384,7 +401,7 @@ init();
 <style>
 .demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px;background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:10px 20px;font-size:.92rem;white-space:nowrap}
-.demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap}
+.demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:6px 10px}
 </style>
 </body>
 </html>
