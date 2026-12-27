@@ -36,8 +36,8 @@
   --surface2:rgba(255,255,255,.08); --line:rgba(255,255,255,.12);
   --accent:#25D366; --accent-dark:#128C7E; --teal:#2dd4bf; --gold:#f5c518;
 }
-html{scroll-behavior:auto;scroll-padding-top:70px}
-section[id]{scroll-margin-top:70px}
+html{scroll-behavior:auto;scroll-padding-top:96px} /* R8 visual fix 2: 70px gave 12px over the 58px nav + 3px progress bar; 96px gives 38px */
+section[id]{scroll-margin-top:96px} /* R8 visual fix 2: see scroll-padding note */
 :focus-visible{outline:3px solid #25D366;outline-offset:3px;border-radius:4px}
 .skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
 .skip-link:focus{top:12px}
@@ -196,7 +196,9 @@ html:active-view-transition .alcove{transition:none}
    manipulation). touch-action: pan-y keeps vertical page scroll on mobile. */
 .ba{position:relative;display:grid;border:1px solid var(--line);border-radius:16px;overflow:hidden;touch-action:pan-y}
 .ba-panel{grid-area:1/1;padding:18px 18px 20px}
-.ba-after{background:#0d1f16}
+.ba-after{background:#0d1f16;display:flex;flex-direction:column;align-items:flex-start}
+.ba-after .ba-chip{align-self:flex-end} /* R8 visual fix 2: AFTER label was top-left under the BEFORE panel (invisible at 50%, overlapping at 24%) -- top-right so both labels show at every divider position */
+.ba-after p{width:100%;margin-top:13px} /* R8 visual fix 2: stagger AFTER lines ~half a line-height (body 1.6 x 16px = 25.6px) below BEFORE lines so no two lines share a baseline at the divider */
 .ba-before{background:#1f1214;clip-path:inset(0 calc(100% - var(--ba,50%)) 0 0)}
 .ba-chip{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;margin-bottom:10px}
 .ba-chip-before{background:#3a1216;color:#fda4af}
@@ -858,7 +860,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSmooth);
   else initSmooth();
   function scrollToEl(target){
-    if (lenis) lenis.scrollTo(target, {offset: -60});
+    if (lenis) lenis.scrollTo(target, {offset: -84}); /* R8 visual fix 2: -60 gave 2px over the 58px nav; -84 gives 26px */
     else target.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth"});
   }
   document.querySelectorAll('a[href^="#"]').forEach(function(a){
