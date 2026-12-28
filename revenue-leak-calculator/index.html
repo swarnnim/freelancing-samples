@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Revenue Leak Calculator — Clinics &amp; D2C Brands | Free Tool</title>
 <meta name="description" content="Free calculator: find exactly how much money your clinic loses to no-shows, or your D2C brand loses to COD returns (RTO) — and what fixing it is worth.">
 <style>
@@ -82,6 +82,7 @@
   @media(prefers-reduced-motion:reduce){.card,.gauge .needle,.bar i{transition:none}}
   /* Round 7 (Gemini Action 5): 3% film grain over the obsidian — kills the flat void. */
 body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 </style>
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/revenue-leak-calculator/">
 <meta property="og:type" content="website">
@@ -219,7 +220,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     <div class="rowline"><span>Payback</span><b id="c-payback">—</b></div>
     <p class="fine" style="margin-top:12px">Projection assumes the reduction you set above and that recovered slots are actually re-filled or re-booked. Real results depend on reminder quality, confirmation flow and your booking process.</p>
     <div style="margin-top:16px">
-      <a class="btn" id="c-share" href="#" target="_blank" rel="noopener">Share my result on WhatsApp →</a>
+      <a class="btn" id="c-share" href="https://wa.me/918450060442" target="_blank" rel="noopener">Share my result on WhatsApp →</a>
       <button class="btn ghost" style="background:var(--card2);color:var(--text);border:1px solid var(--line);cursor:pointer" onclick="window.print()">Print / save as PDF</button>
     </div>
     <p class="fine" style="margin-top:10px">Opens WhatsApp — you choose who receives it. Nothing is posted or sent automatically.</p>
@@ -316,7 +317,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     <div class="rowline"><span>Payback</span><b id="d-payback">—</b></div>
     <p class="fine" style="margin-top:12px">Projection assumes the reduction you set and that avoided RTOs convert into delivered, paid orders at your average order value. Real results depend on verification quality, category and delivery speed.</p>
     <div style="margin-top:16px">
-      <a class="btn" id="d-share" href="#" target="_blank" rel="noopener">Share my result on WhatsApp →</a>
+      <a class="btn" id="d-share" href="https://wa.me/918450060442" target="_blank" rel="noopener">Share my result on WhatsApp →</a>
       <button class="btn ghost" style="background:var(--card2);color:var(--text);border:1px solid var(--line);cursor:pointer" onclick="window.print()">Print / save as PDF</button>
     </div>
     <p class="fine" style="margin-top:10px">Opens WhatsApp — you choose who receives it. Nothing is posted or sent automatically.</p>
@@ -327,8 +328,8 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 <div class="cta">
   <h2>Want the leak fixed, not just measured?</h2>
   <p>Get a free 15-minute leak audit: I’ll look at your booking / checkout flow and tell you the 3 cheapest fixes — no pitch, no obligation. Built for clinics and D2C brands in India.</p>
-  <a class="btn" id="cta-wa" href="#" target="_blank" rel="noopener">💬 WhatsApp me my numbers</a>
-  <a class="btn ghost" id="cta-mail" href="#">✉️ Email for a free audit</a>
+  <a class="btn" id="cta-wa" href="https://wa.me/918450060442" target="_blank" rel="noopener">💬 WhatsApp me my numbers</a>
+  <a class="btn ghost" id="cta-mail" href="mailto:samrock9589@gmail.com">✉️ Email for a free audit</a>
   <p class="fine" style="color:#c7d2fe;margin-top:14px">Replies within one working day. No pitch, no obligation — your numbers stay yours, and this page sends nothing anywhere.</p>
 </div>
 
@@ -485,5 +486,16 @@ function switchTab(which){
 calcClinic();
 calcD2c();
 </script>
+<!-- R7: "Want one like this?" bar — every demo page links back to Sam. -->
+<div class="demo-cta" role="complementary" aria-label="Get a site like this">
+  <span>Like this demo? Yours goes live in 7 days — fixed price in writing.</span>
+  <a class="demo-cta-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20Revenue%20Leak%20Calculator%20and%20want%20one%20like%20it.">Get mine — WhatsApp me</a>
+  <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
+</div>
+<style>
+.demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:11px 20px;font-size:.92rem;white-space:nowrap}
+.demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:11px 12px}
+</style>
 </body>
 </html>

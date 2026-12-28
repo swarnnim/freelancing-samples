@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -60,7 +60,7 @@
   .fine h2 { font-size:1rem; color:var(--ink); margin-bottom:6px; }
   .fine ul { margin-left:18px; }
   .err { color:#fca5a5; }
-  .demo-link { color:var(--accent); cursor:pointer; text-decoration:underline; background:none; border:0; padding:6px 4px; font-size:.85rem; }
+  .demo-link { color:var(--accent); cursor:pointer; text-decoration:underline; background:none; border:0; padding:12px 6px; font-size:.85rem; }
   .bar { height:8px; background:#0f172a; border-radius:99px; overflow:hidden; margin-top:8px; }
   .bar i { display:block; height:100%; background:var(--green); }
   .bar i.mid { background:var(--amber); }
@@ -116,7 +116,7 @@
   .p-top{transform:rotateX(90deg) translateZ(100px)}
   .p-bot{transform:rotateX(90deg) translateZ(-100px)}
   .p-score{font-size:2.6rem;font-weight:800;line-height:1}
-  .p-word{font-size:1.15rem;font-weight:800;line-height:1.2}
+  .p-word{font-size:1.2rem;font-weight:800;line-height:1.2}
   .p-label{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
   .prism-high .p-face{background:linear-gradient(160deg,#22c55e,#15803d)}
   .prism-mid .p-face{background:linear-gradient(160deg,#f59e0b,#b45309)}
@@ -752,9 +752,9 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
   <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
 </div>
 <style>
-.demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px;background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:10px 20px;font-size:.92rem;white-space:nowrap}
-.demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:6px 10px}
+.demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:11px 20px;font-size:.92rem;white-space:nowrap}
+.demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:11px 12px}
 </style>
 
 </body>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, follow">
 <title>Tender Hunter — GeM Tender Matcher + Bid Drafter (Demo)</title>
 <style>
@@ -12,6 +12,7 @@
   .banner { background: #fff3cd; border: 1px solid #d9a400; padding: .7em 1em; border-radius: 6px; margin: 1em 0; font-size: 1.02em; }
   .card { background: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; padding: .8em 1em; margin: 1em 0; }
   table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   th, td { border: 1px solid #ccc; padding: .45em .6em; text-align: left; font-size: .92em; vertical-align: top; }
   th { background: #f0f0f0; }
   .pass { color: #0a7a2e; font-weight: bold; }
@@ -20,13 +21,14 @@
   .score-near { color: #8a6d00; font-weight: bold; }
   .score-not { color: #b00020; font-weight: bold; }
   pre { background: #f6f6f6; padding: 1em; white-space: pre-wrap; border-radius: 6px; border: 1px solid #ddd; }
-  button, select { padding: .45em .9em; margin: .2em .5em .2em 0; font-size: .95em; }
+  button, select { padding: .75em .9em; margin: .2em .5em .2em 0; font-size: .95em; }
   h2 { margin-top: 1.6em; border-bottom: 1px solid #ddd; padding-bottom: .25em; }
   .muted { color: #555; font-size: .9em; }
   ul.tight li { margin-bottom: .25em; }
   .tracker { display: flex; gap: 8px; margin: 1em 0; }
   .t-step { flex: 1; text-align: center; padding: .5em; border: 1px solid #ddd; border-radius: 6px; background: #f8f9fa; color: #555; font-size: .9em; }
   .t-step.done { background: #e6f4ea; border-color: #0a7a2e; color: #0a7a2e; font-weight: 700; }
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -51,10 +53,10 @@
 </div>
 
 <h2>Tenders</h2>
-<table id="tenders"><thead><tr><th>ID</th><th>Title</th><th>Buyer</th><th>Category</th><th>EMD</th><th>Est. value</th><th>Deadline</th></tr></thead><tbody></tbody></table>
+<div class="tscroll"><table id="tenders"><thead><tr><th>ID</th><th>Title</th><th>Buyer</th><th>Category</th><th>EMD</th><th>Est. value</th><th>Deadline</th></tr></thead><tbody></tbody></table></div>
 
 <h2>Match results</h2>
-<table id="matches"><thead><tr><th>Tender</th><th>Score</th><th>Eligible</th><th>Band</th><th>Disqualifiers / missing</th><th></th></tr></thead><tbody></tbody></table>
+<div class="tscroll"><table id="matches"><thead><tr><th>Tender</th><th>Score</th><th>Eligible</th><th>Band</th><th>Disqualifiers / missing</th><th></th></tr></thead><tbody></tbody></table></div>
 
 <h2>Draft bid</h2>
 <div id="draft"><p>Pick a tender above and click &ldquo;Draft bid&rdquo;.</p></div>
@@ -399,9 +401,9 @@ init();
   <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
 </div>
 <style>
-.demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px;background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:10px 20px;font-size:.92rem;white-space:nowrap}
-.demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:6px 10px}
+.demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:11px 20px;font-size:.92rem;white-space:nowrap}
+.demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:11px 12px}
 </style>
 </body>
 </html>

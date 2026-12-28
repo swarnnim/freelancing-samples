@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sunrise Clinic — WhatsApp Booking Bot · Demo v5 | Swarnnim Agnihotri</title>
 <meta name="description" content="Sample demo (v5) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff, 5-min slot hold. All data is sample data.">
 <meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v5">
@@ -115,7 +115,7 @@
   .card .card-body b{color:#075e54}
   .card .card-actions{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
   .btn{border:1px solid var(--accent-dark);background:#fff;color:var(--accent-dark);
-    border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
+    border-radius:20px;padding:12px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
   .btn.primary{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
   .btn.danger{color:var(--danger);border-color:var(--danger)}
   .btn:hover{filter:brightness(.96)}
@@ -133,7 +133,7 @@
     padding:10px 4px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px}
   .slot:hover{background:#c9f0e6}
   .slot.sel{background:var(--accent-dark);color:#fff}
-  .slot.booked{background:#f0f2f5;border-color:#e0e0e0;color:#8696a0;cursor:not-allowed;
+  .slot.booked{background:#f0f2f5;border-color:#e0e0e0;color:#54656f;cursor:not-allowed;
     text-decoration:line-through}
   .day-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
   .day{flex:0 0 auto;border:1.5px solid #667781;background:#fff;border-radius:12px;
@@ -144,10 +144,10 @@
   /* ---------- quick replies + composer ---------- */
   .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
   .chip{flex:0 0 auto;border:1.5px solid var(--accent-dark);color:var(--accent-dark);background:#fff;
-    border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
+    border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px}
   .chip:hover{background:#e7f8f3}
   .composer{display:flex;gap:8px;align-items:center;padding:8px 10px 12px;background:var(--wa-bg)}
-  .composer input{flex:1;border:none;outline:none;border-radius:24px;padding:12px 16px;
+  .composer input{flex:1;border:none;border-radius:24px;padding:12px 16px;
     font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.15);min-width:0}
   .round{width:46px;height:46px;flex:none;border:none;border-radius:50%;cursor:pointer;
     font-size:19px;display:grid;place-items:center;color:#fff;background:var(--accent-dark)}
@@ -199,7 +199,7 @@
   .proves li b{color:#e9edef}
   .proves .fine{font-size:12.5px;color:#8696a0;margin-top:10px}
   .steps{display:flex;gap:4px;padding:10px 12px 2px;background:var(--wa-bg)}
-  .steps .st{flex:1;text-align:center;font-size:10.5px;color:#8696a0;padding-top:14px;position:relative}
+  .steps .st{flex:1;text-align:center;font-size:10.5px;color:#54656f;padding-top:14px;position:relative}
   .steps .st::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#d1d7db}
   .steps .st.done{color:#075e54}.steps .st.done::before{background:var(--accent)}
   .steps .st.now{color:#075e54;font-weight:700}.steps .st.now::before{background:var(--accent-dark);box-shadow:0 0 0 3px #bfe9dc}
@@ -401,6 +401,7 @@
       <ul>
         <li><b>Lead System — Rs 14,999</b> fixed price: WhatsApp replies for your top enquiries, after-hours capture, human handoff, test log shared before handover.</li>
         <li><b>Agent Care — Rs 4,999/month</b> after the first 30 days: monitoring, fixes, monthly 1-page report. 90-day pilot.</li>
+        <li><b>Clinics — WhatsApp Enquiry-to-Booking pilot, Rs 4,999</b>, live in 5 days, 50% advance, 30-day fix warranty, no lock-in.</li>
         <li><b>Not sure yet? AI audit Rs 1,999–4,999</b>, 7 days, credited in full toward any build started within 14 days.</li>
       </ul>
       <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">WhatsApp Swarnnim about your clinic →</a></p>
@@ -1850,5 +1851,6 @@ TRY_PROMPTS.forEach(p => {
   ]);
 })();
 </script>
+<p class="fine" style="text-align:center;padding:24px 16px">Sample prepared by Swarnnim Agnihotri. No customer data is collected on this page.</p>
 </body>
 </html>

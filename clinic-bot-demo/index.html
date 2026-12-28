@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sunrise Clinic — WhatsApp Booking Bot (Demo)</title>
 <meta name="description" content="Try the Sunrise Clinic WhatsApp booking bot: pick a service, doctor and slot, then confirm in under a minute. Free interactive demo, no sign-up.">
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/clinic-bot-demo/">
@@ -46,12 +46,48 @@
   .demo-foot li{margin:5px 0}
   .demo-foot a{color:#25d366;font-weight:700}
   .demo-foot .fine{font-size:12.5px;color:#8aa096;margin-top:10px}
+  /* --- R9 lane 8: missed-call ROI widget --- */
+  .roi{width:100%;max-width:960px;padding:8px 16px 48px;color:#e7f8f3}
+  .roi .panel{background:#1f2c34;border:1px solid #2f4049;border-radius:16px;padding:20px}
+  .roi h2{font-size:19px;margin-bottom:6px;color:#e7f8f3}
+  .roi .lede{font-size:14px;color:#b8c7c0;line-height:1.55;max-width:640px}
+  .roi fieldset{border:1px solid #2f4049;border-radius:12px;padding:14px;margin:16px 0 0}
+  .roi legend{font-size:13px;font-weight:700;color:#25d366;padding:0 6px}
+  .roi .mode-row{display:flex;gap:16px;flex-wrap:wrap}
+  .roi .mode-row label{display:flex;gap:8px;align-items:center;font-size:14px;color:#d7e5de;cursor:pointer;min-height:44px}
+  .roi .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+  .roi label{display:block;font-size:13px;font-weight:600;color:#a7b8b1;margin-bottom:6px}
+  .roi label .val{color:#25d366;font-weight:700}
+  .roi input[type=number]{width:100%;background:#111b21;border:1.5px solid #2f4049;color:#fff;border-radius:10px;padding:12px;font-size:16px;min-height:48px}
+  .roi input[type=number]:focus-visible{outline:3px solid #008069;outline-offset:2px}
+  .roi input[type=range]{width:100%;accent-color:#25d366;min-height:44px}
+  .roi .hint{font-size:12.5px;color:#8aa096;margin-top:4px;line-height:1.5}
+  .roi .out{margin-top:16px;border-top:1px solid #2f4049;padding-top:14px}
+  .roi .big{font-size:clamp(28px,6vw,40px);font-weight:800;letter-spacing:-.02em;color:#f87171;font-variant-numeric:tabular-nums}
+  .roi .big small{font-size:14px;color:#a7b8b1;font-weight:500}
+  .roi .rowline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #2f4049;font-size:14px;color:#d7e5de}
+  .roi .rowline:last-child{border-bottom:none}
+  .roi .rowline b{font-variant-numeric:tabular-nums;color:#fff;text-align:right}
+  .roi .rowline b.good{color:#25d366}
+  .roi .formula{background:#111b21;border:1px solid #2f4049;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#b8c7c0;margin-top:14px;line-height:1.7}
+  .roi .formula code{color:#25d366;font-size:13px}
+  .roi details{margin-top:14px}
+  .roi summary{cursor:pointer;color:#25d366;font-size:14px;font-weight:700;min-height:44px;display:flex;align-items:center}
+  .roi details p,.roi details li{font-size:13.5px;color:#b8c7c0;line-height:1.6;margin-top:8px}
+  .roi details ul{padding-left:18px}
+  .roi .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .roi .btn{display:inline-block;background:#25d366;color:#062b16;font-weight:700;border-radius:999px;padding:12px 22px;text-decoration:none;font-size:14.5px;min-height:48px;line-height:24px}
+  .roi .btn.ghost{background:transparent;color:#25d366;border:1.5px solid #25d366}
+  .roi .fine{font-size:12.5px;color:#8aa096;margin-top:12px;line-height:1.55}
+  .roi .fine a{color:#25d366;font-weight:700}
+  .roi [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){.roi *{animation:none!important;transition:none!important}}
   .fee-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
   .fee-table td{padding:7px 0;border-top:1px solid #2f4049}
   .fee-table td:last-child{text-align:right;font-weight:700;color:#fff}
   /* booking progress steps */
   .steps{display:flex;gap:4px;padding:10px 12px 2px;background:var(--wa-bg)}
-  .steps .st{flex:1;text-align:center;font-size:10.5px;color:#8696a0;padding-top:14px;position:relative}
+  .steps .st{flex:1;text-align:center;font-size:10.5px;color:#54656f;padding-top:14px;position:relative}
   .steps .st::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#d1d7db}
   .steps .st.done{color:#075e54}.steps .st.done::before{background:var(--accent)}
   .steps .st.now{color:#075e54;font-weight:700}.steps .st.now::before{background:var(--accent-dark);box-shadow:0 0 0 3px #bfe9dc}
@@ -115,7 +151,7 @@
   .card .card-body b{color:#075e54}
   .card .card-actions{display:flex;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
   .btn{border:1px solid var(--accent-dark);background:#fff;color:var(--accent-dark);
-    border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
+    border-radius:20px;padding:12px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
   .btn.primary{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
   .btn:hover{filter:brightness(.96)}
   .btn[aria-pressed="true"]{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
@@ -134,7 +170,7 @@
     padding:10px 4px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px}
   .slot:hover{background:#c9f0e6}
   .slot.sel{background:var(--accent-dark);color:#fff}
-  .slot.booked{background:#f0f2f5;border-color:#e0e0e0;color:#8696a0;cursor:not-allowed;
+  .slot.booked{background:#f0f2f5;border-color:#e0e0e0;color:#54656f;cursor:not-allowed;
     text-decoration:line-through}
   .day-strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
   .day{flex:0 0 auto;border:1.5px solid #667781;background:#fff;border-radius:12px;
@@ -146,7 +182,7 @@
   .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
   .chip{flex:0 0 auto;border:1.5px solid var(--accent-dark);color:var(--accent-dark);background:#fff;
     border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;
-    min-height:40px}
+    min-height:44px}
   .chip:hover{background:#e7f8f3}
   .composer{display:flex;gap:8px;align-items:center;padding:8px 10px 12px;background:var(--wa-bg)}
   .composer input{flex:1;border:none;outline:none;border-radius:24px;padding:12px 16px;
@@ -264,7 +300,7 @@
 </header>
 <div class="phone" role="main" aria-label="Sunrise Clinic WhatsApp booking bot demo">
   <header class="chat-head">
-    <button class="icon-btn" aria-label="Back">‹</button>
+    <button class="icon-btn" aria-label="Back" title="Back to the start of the chat" onclick="document.getElementById('msgs').scrollTop=0">‹</button>
     <div class="avatar" aria-hidden="true">✚</div>
     <div class="who"><b>Sunrise Clinic <span class="tick" title="Verified">✔</span></b>
       <span id="presence" role="status">online · replies instantly</span></div>
@@ -274,8 +310,8 @@
       <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
     </div>
     <button class="icon-btn" aria-label="Restart demo" title="Clear the chat and restart the demo" onclick="resetDemo()">↺</button>
-    <button class="icon-btn" aria-label="Voice call">📞</button>
-    <button class="icon-btn" aria-label="Video call">🎥</button>
+    <button class="icon-btn" aria-label="Voice call" title="Voice calls are not part of this demo" onclick="demoCallNote()">📞</button>
+    <button class="icon-btn" aria-label="Video call" title="Video calls are not part of this demo" onclick="demoCallNote()">🎥</button>
   </header>
 
   <div class="steps" id="steps" aria-label="Booking progress">
@@ -339,6 +375,7 @@
         <li><b>Lead System — Rs 14,999</b> fixed price: WhatsApp replies for your top enquiries, after-hours capture, human handoff, test log shared before handover.</li>
         <li><b>Agent Care — Rs 4,999/month</b> after the first 30 days: monitoring, fixes, monthly 1-page report. 90-day pilot.</li>
         <li><b>Clinics — WhatsApp Enquiry-to-Booking pilot, Rs 4,999</b>, live in 5 days, 50% advance, 30-day fix warranty, no lock-in.</li>
+      <p style="margin-top:12px"><a href="#missed-call-roi">Not sure what missed calls cost you? Work it out in 30 seconds ↓</a></p>
         <li><b>Not sure yet? AI audit Rs 1,999–4,999</b>, 7 days, credited in full toward any build started within 14 days.</li>
       </ul>
       <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">WhatsApp Swarnnim about your clinic →</a></p>
@@ -346,6 +383,167 @@
     </div>
   </div>
 </section>
+<section class="roi" id="missed-call-roi" aria-labelledby="mc-title">
+  <div class="panel">
+    <h2 id="mc-title">What is a missed call worth?</h2>
+    <p class="lede">Every call your front desk can't pick up is a patient who may book elsewhere. Put in your own numbers — the maths runs in your browser, nothing is stored or sent anywhere.</p>
+    <noscript><p class="lede">This calculator needs JavaScript to run live — the worked example below shows the same maths with sample numbers, and you can work yours out from the formula.</p></noscript>
+    <fieldset>
+      <legend>How do you want to count missed calls?</legend>
+      <div class="mode-row">
+        <label><input type="radio" name="mc-mode" id="mc-mode-direct" value="direct" checked> I know my missed calls per week</label>
+        <label><input type="radio" name="mc-mode" id="mc-mode-rate" value="rate"> I know my total calls + answer rate</label>
+      </div>
+      <div class="grid">
+        <div id="mc-wrap-missed">
+          <label for="mc-missed">Missed calls per week</label>
+          <input type="number" id="mc-missed" min="0" max="500" step="1" value="20" inputmode="numeric">
+          <p class="hint">Count them from your phone's call log — missed + unanswered in one week.</p>
+        </div>
+        <div id="mc-wrap-total" hidden>
+          <label for="mc-total">Total incoming calls per week</label>
+          <input type="number" id="mc-total" min="0" max="2000" step="1" value="60" inputmode="numeric">
+          <p class="hint">All incoming calls in a week, answered + missed.</p>
+        </div>
+        <div id="mc-wrap-rate" hidden>
+          <label for="mc-rate">Answer rate <span class="val" id="mc-rate-val">65%</span></label>
+          <input type="range" id="mc-rate" min="0" max="100" step="1" value="65" aria-describedby="mc-rate-hint">
+          <p class="hint" id="mc-rate-hint">Share of calls a person picks up. Published vendor data puts healthcare missed-call rates at roughly 32–39% — i.e. answer rates of 61–68% (see sources below).</p>
+        </div>
+        <div>
+          <label for="mc-value">Average booking value (₹)</label>
+          <input type="number" id="mc-value" min="0" max="100000" step="10" value="650" inputmode="numeric">
+          <p class="hint">Sample default ₹650 = the average of this demo's fees (₹500 / ₹700 / ₹800 / ₹600). Use your own average consult fee.</p>
+        </div>
+        <div>
+          <label for="mc-book">Would-have-booked share <span class="val" id="mc-book-val">50%</span></label>
+          <input type="range" id="mc-book" min="0" max="100" step="5" value="50">
+          <p class="hint">Your assumption: of the callers you miss, how many would have booked? 50% is a cautious starting point — set it from your own diary.</p>
+        </div>
+        <div>
+          <label for="mc-capture">Bot answers <span class="val" id="mc-capture-val">80%</span> of missed calls</label>
+          <input type="range" id="mc-capture" min="0" max="100" step="5" value="80">
+          <p class="hint">Your assumption: the WhatsApp bot answers instantly, day and night — set the share you believe it would catch.</p>
+        </div>
+      </div>
+    </fieldset>
+    <div class="out" aria-live="polite" aria-atomic="false">
+      <div class="big" id="mc-leak">₹0 <small>/ month</small></div>
+      <div class="rowline"><span>Missed calls per month (est.)</span><b id="mc-permonth">—</b></div>
+      <div class="rowline"><span>Lost bookings per month (est.)</span><b id="mc-bookings">—</b></div>
+      <div class="rowline"><span>Value of one missed call (est.)</span><b id="mc-percall">—</b></div>
+      <div class="rowline"><span>Revenue leak per year (est.)</span><b id="mc-yearly">—</b></div>
+      <div class="rowline"><span>Recovered per month if the bot answers <span id="mc-capture-echo">80%</span> (est.)</span><b class="good" id="mc-recovered">—</b></div>
+      <div class="rowline"><span>Enquiry-to-Booking pilot — one-off cost</span><b id="mc-pilot">—</b></div>
+    </div>
+    <p class="formula"><strong>Formula:</strong><br>
+      Missed calls / month = missed calls / week × 52 ÷ 12<br>
+      <span id="mc-formula-rate" hidden>Missed calls / month = total calls / week × (100% − answer rate) × 52 ÷ 12<br></span>
+      Monthly leak = missed calls / month × would-book share × average booking value<br>
+      One missed call = would-book share × average booking value</p>
+    <details>
+      <summary>Worked example — check the maths yourself</summary>
+      <p>Sample inputs: <strong>20 missed calls a week</strong>, average booking value <strong>₹650</strong>, would-book share <strong>50%</strong>, bot answers <strong>80%</strong>.</p>
+      <ul>
+        <li>Missed calls / month = 20 × 52 ÷ 12 = <strong>86.7</strong> (shown as 87)</li>
+        <li>Lost bookings / month = 86.7 × 50% = <strong>43.3</strong></li>
+        <li>Monthly leak = 43.3 × ₹650 = <strong>₹28,167 / month</strong></li>
+        <li>Annual leak = ₹28,167 × 12 = <strong>₹338,000 / year</strong></li>
+        <li>One missed call = 50% × ₹650 = <strong>₹325</strong></li>
+        <li>Recovered at 80% capture = ₹28,167 × 80% = <strong>₹22,533 / month</strong></li>
+        <li>The pilot costs a one-off <strong>₹4,999</strong> — about <strong>18%</strong> of one month's leak in this example (₹4,999 ÷ ₹28,167).</li>
+      </ul>
+      <p>These are the widget's own defaults — load the page and it shows exactly these numbers. Change any input and every line above re-computes live.</p>
+    </details>
+    <div class="cta-row">
+      <a class="btn" id="mc-share" href="https://wa.me/?text=Hi%20Swarnnim%2C%20I%20tried%20the%20missed-call%20calculator%20on%20the%20clinic%20demo." target="_blank" rel="noopener">Share my result on WhatsApp →</a>
+      <a class="btn ghost" href="https://swarnnim.github.io/freelancing-samples/revenue-leak-calculator/">Also losing money to no-shows? Try the Revenue Leak Calculator →</a>
+    </div>
+    <p class="fine">Estimates only, from numbers you enter — not a promise of revenue. Sample defaults are labelled; your own call log is the only number that matters. Nothing you type is stored or sent — the whole calculation runs in your browser. Benchmarks (vendor data, treat as directional): healthcare missed-call rate ~32% — <a href="https://telettro.ai/blog/missed-call-statistics" target="_blank" rel="noopener">CallRail small-business report, Jan 2025, via Telettro</a>; 39% of inbound calls to medical practices end without a live answer (180,000 calls, Sep 2025–Sep 2026) — <a href="https://kloudmd.com/resources/how-many-patient-calls-go-unanswered/" target="_blank" rel="noopener">KloudMD</a>. The often-quoted "85% of missed callers never call back" has no traceable study behind it, so this page does not use it.</p>
+  </div>
+</section>
+<script>
+/* ============ R9 lane 8: missed-call ROI widget — no storage, no network, pure maths ============ */
+(function () {
+  'use strict';
+  var WEEKS_PER_MONTH = 52 / 12;
+  var PILOT_PRICE = 4999; /* one-off, matches the pilot line in the pricing panel */
+  function $(id) { return document.getElementById(id); }
+  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  function num(id, fallback) {
+    var v = parseFloat($(id).value);
+    return isFinite(v) && v >= 0 ? v : fallback;
+  }
+  /* Pure logic — also exercised by QA tests (see §6). */
+  function missedCallMath(missedPerWeek, value, bookSharePct, capturePct) {
+    var missedMonth = missedPerWeek * WEEKS_PER_MONTH;
+    var lostBookings = missedMonth * bookSharePct / 100;
+    var leakMonth = lostBookings * value;
+    return {
+      missedMonth: missedMonth,
+      lostBookings: lostBookings,
+      perCall: bookSharePct / 100 * value,
+      leakMonth: leakMonth,
+      leakYear: leakMonth * 12,
+      recovered: leakMonth * capturePct / 100,
+      pilotShare: leakMonth > 0 ? PILOT_PRICE / leakMonth * 100 : 0
+    };
+  }
+  function calc() {
+    var mode = $('mc-mode-rate').checked ? 'rate' : 'direct';
+    var missedPerWeek;
+    if (mode === 'rate') {
+      var total = num('mc-total', 0);
+      var rate = parseFloat($('mc-rate').value);
+      if (!isFinite(rate)) rate = 65;
+      rate = Math.min(100, Math.max(0, rate));
+      missedPerWeek = total * (100 - rate) / 100;
+      $('mc-rate-val').textContent = rate + '%';
+    } else {
+      missedPerWeek = num('mc-missed', 0);
+    }
+    var value = num('mc-value', 0);
+    var book = parseFloat($('mc-book').value);
+    if (!isFinite(book)) book = 50;
+    book = Math.min(100, Math.max(0, book));
+    var capture = parseFloat($('mc-capture').value);
+    if (!isFinite(capture)) capture = 80;
+    capture = Math.min(100, Math.max(0, capture));
+    $('mc-book-val').textContent = book + '%';
+    $('mc-capture-val').textContent = capture + '%';
+    $('mc-capture-echo').textContent = capture + '%';
+    var m = missedCallMath(missedPerWeek, value, book, capture);
+    $('mc-leak').innerHTML = inr(m.leakMonth) + ' <small>/ month</small>';
+    $('mc-permonth').textContent = Math.round(m.missedMonth) + ' calls';
+    $('mc-bookings').textContent = m.lostBookings.toFixed(1) + ' bookings';
+    $('mc-percall').textContent = inr(m.perCall);
+    $('mc-yearly').textContent = inr(m.leakYear);
+    $('mc-recovered').textContent = inr(m.recovered) + ' / month';
+    $('mc-pilot').textContent = m.leakMonth > 0
+      ? inr(PILOT_PRICE) + ' one-off (about ' + Math.round(m.pilotShare) + '% of one month\u2019s leak)'
+      : inr(PILOT_PRICE) + ' one-off';
+    var msg = 'Hi Swarnnim, I tried the missed-call calculator on the clinic demo. '
+      + 'My clinic misses about ' + Math.round(m.missedMonth) + ' calls a month, worth an estimated '
+      + inr(m.leakMonth) + '/month (' + inr(m.leakYear) + '/year). '
+      + 'Can I get the free 15-min leak audit?';
+    $('mc-share').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+  function setMode() {
+    var rate = $('mc-mode-rate').checked;
+    $('mc-wrap-missed').hidden = rate;
+    $('mc-wrap-total').hidden = !rate;
+    $('mc-wrap-rate').hidden = !rate;
+    $('mc-formula-rate').hidden = !rate;
+    calc();
+  }
+  ['mc-missed', 'mc-total', 'mc-rate', 'mc-value', 'mc-book', 'mc-capture'].forEach(function (id) {
+    $(id).addEventListener('input', calc);
+  });
+  $('mc-mode-direct').addEventListener('change', setMode);
+  $('mc-mode-rate').addEventListener('change', setMode);
+  calc();
+})();
+</script>
 
 <script>
 /* ================= demo data (stand-in for calendar API — bot only offers real slots) ================= */
@@ -1500,6 +1698,12 @@ async function restoreSession() {
   return true;
 }
 function resetDemo() { clearSession(); location.reload(); } /* v3: restart clears the saved chat */
+/* R9: the header call buttons have no call to place in a demo — say so
+   honestly in the chat and offer the WhatsApp link instead. */
+function demoCallNote() {
+  addMsg("Calls aren't part of this demo — message us here instead.", 'bot');
+  addHtml('<div class="bubble bot"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic" target="_blank" rel="noopener">Chat on WhatsApp →</a><span class="time">' + now() + '</span></div>', 'bot');
+}
 
 /* log the settled message so a reload can replay it, then save — wraps
    addMsg/addHtml, so replay stays silent via window.__restoring */
@@ -1568,5 +1772,16 @@ function moreChips(){
   bootChips();
 })();
 </script>
+<!-- R7: "Want one like this?" bar — every demo page links back to Sam. -->
+<div class="demo-cta" role="complementary" aria-label="Get a site like this">
+  <span>Like this demo? Yours goes live in 7 days — fixed price in writing.</span>
+  <a class="demo-cta-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20%E2%80%94%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get mine — WhatsApp me</a>
+  <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
+</div>
+<style>
+.demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:11px 20px;font-size:.92rem;white-space:nowrap}
+.demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:11px 12px}
+</style>
 </body>
 </html>

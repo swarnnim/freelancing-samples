@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ReplyGap Replay</title>
 <meta name="description" content="A 2-minute interactive replay for clinics and D2C sellers: enter your own numbers, pick a real scenario, and watch what a slow reply costs — side by side with an instant agent reply.">
 <style>
@@ -109,6 +109,7 @@
   @media(prefers-reduced-motion:reduce){.phone,.seg button,.scen button{transition:none}.msg{animation:none}.phone.today.lost,.phone.agent.saved{transform:none}}
   /* Round 7 (Gemini Action 5): 3% film grain over the obsidian — kills the flat void. */
 body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 </style>
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/replygap-replay/">
 <meta property="og:type" content="website">
@@ -611,7 +612,7 @@ renderScen();renderTpl();bind();compute();
 
   /* stage pointer tilt — the LOST/SAVED phone states are applied by the replay */
   var stage = document.querySelector('.stage3d');
-  if (fine && stage) {
+  if (fine && !reduceMotion && stage) {
     stage.style.transition = 'transform .3s ease-out';
     stage.addEventListener('mousemove', function (e) {
       var r = stage.getBoundingClientRect();
