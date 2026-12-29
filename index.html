@@ -483,6 +483,15 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
       <p class="eyebrow">Proof</p>
       <h2>See it work — before you pay anything.</h2>
       <p>Don't take my word for it. Every demo below is live and free to use — no signup, no client names, no borrowed results. Use one, break it, then decide. Keep scrolling — the camera dollies through three alcoves.</p>
+      <!-- R10 fix 7: tablist lives ABOVE the alcoves now — below them it sat past the fold
+           (tallest card fills the viewport) and was clipped by the sticky's overflow:hidden,
+           so the bars were never visible/tappable (visual re-checks 5-7). Up here its
+           position depends only on the heading + intro, never on card height. -->
+      <div class="proof-progress" id="proof-progress" role="tablist" aria-label="Proof alcoves">
+        <button type="button" class="on" data-goto="0" aria-label="Counter Flip"></button>
+        <button type="button" data-goto="1" aria-label="ReplyGap and Revenue Leak Calculator"></button>
+        <button type="button" data-goto="2" aria-label="Lead Leak Checker"></button>
+      </div>
       <div class="alcoves" id="alcoves">
         <div class="alcove active" data-alcove="0">
           <article class="card tilt">
@@ -528,11 +537,6 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
             <p><a class="textlink" href="https://swarnnim.github.io/freelancing-samples/lead-leak-checker/">Run the free check →</a></p>
           </article>
         </div>
-      </div>
-      <div class="proof-progress" id="proof-progress" role="tablist" aria-label="Proof alcoves">
-        <button type="button" class="on" data-goto="0" aria-label="Counter Flip"></button>
-        <button type="button" data-goto="1" aria-label="ReplyGap and Revenue Leak Calculator"></button>
-        <button type="button" data-goto="2" aria-label="Lead Leak Checker"></button>
       </div>
       <p class="proof-hint">Scroll to move through the alcoves — or tap a bar. More free tools: <a class="textlink" href="leak-tools/calculator-missed-calls.html">Missed-Calls Calculator</a> · <a class="textlink" href="leak-tools/calculator-cod-leak.html">COD Leak Calculator</a> · <a class="textlink" href="leak-tools/grader-whatsapp-health.html">WhatsApp Health Grader</a>.</p>
       <div class="scores" aria-label="Measured on fresh holdout tests, December 2026">
