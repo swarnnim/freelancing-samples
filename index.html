@@ -176,7 +176,7 @@ html.webgl-on #phoneOverlay .tour{pointer-events:auto}
 /* ---- ACT 02: Interactive Proof Stage — 260vh scrub, sticky 100vh viewport ---- */
 .act-proof{min-height:260vh;min-height:260svh;padding:0}
 #proof{justify-content:flex-start} /* FIX 19 Dec: .act centers the 100vh sticky child 864px down the 260vh section, so it only starts sticking after alcove 0 already deactivated — the Counter Flip link was reachable only in a ~180px scroll window. Top-align it so the sticky viewport covers the whole scrub. */
-.proof-sticky{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:76px 0}
+.proof-sticky{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:24px 0} /* R10 fix 5: 76px padding pushed sticky content (~876px) + padding past the 959px viewport, so with justify-content:center + overflow:hidden the bottom items (proof-progress bars, hint, scores) were clipped — only ~10px slivers flashed during the sticky→release transition (visual re-check 5). 24px keeps the total ~924px < 959px. Mobile keeps its 12px rule. */
 .alcoves{position:relative;min-height:340px;margin-top:28px}
 .alcove{position:absolute;inset:0;opacity:0;transform:translateX(48px) scale(.97);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
 .alcove.active{opacity:1;transform:none;pointer-events:auto}
@@ -205,18 +205,24 @@ html:active-view-transition{scroll-behavior:auto}
 html:active-view-transition .alcove{transition:none}
 @media (prefers-reduced-motion: reduce){::view-transition-group(alcove-card){animation-duration:0s}}
 /* R8 L8 P1: before/after slider in Act 02 alcove 1. One number (--ba) drives
-   the clip, the divider and the ARIA value; the range input is the control,
-   the divider/knob are paint only. No transitions on the clip (direct
-   manipulation). touch-action: pan-y keeps vertical page scroll on mobile. */
+   the panel widths, the divider and the ARIA value; the range input is the
+   control, the divider/knob are paint only. R10 fix 5: NO clip-path —
+   each panel is flex-sized to its visible region (BEFORE var(--ba),
+   AFTER the rest), so its text reflows inside the visible width and
+   reads complete at any divider position. The old clip-path cut both
+   panels' text mid-word at 50% and 24% and hid the AFTER marker under
+   the BEFORE overlay (visual re-check 5). No transitions on the widths
+   (direct manipulation). touch-action: pan-y keeps vertical page scroll
+   on mobile. */
 .ba{border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .ba-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:16px 18px 12px}
 .ba-head .ba-chip{margin-bottom:0} /* R8 visual fix 3: labels live in the head row now, outside the clip -- both fully visible at every divider position */
-.ba-body{position:relative;display:grid;touch-action:pan-y} /* R8 visual fix 3: the clip/compare area; .ba keeps only border/radius/overflow */
-.ba-panel{grid-area:1/1;padding:18px 18px 20px}
-.ba-after{background:#0d1f16;display:flex;flex-direction:column;align-items:flex-start}
+.ba-body{position:relative;display:flex;touch-action:pan-y} /* R10 fix 5: flex row — each panel takes exactly its visible region; .ba keeps only border/radius/overflow */
+.ba-panel{min-width:0;overflow:hidden;padding:18px 18px 20px} /* R10 fix 5: min-width:0 lets the flex basis shrink below content width */
+.ba-after{flex:0 0 calc(100% - var(--ba,50%));background:#0d1f16;display:flex;flex-direction:column;align-items:flex-start}
 /* R8 visual fix 3: labels moved to .ba-head (outside the clip) -- the fix-2 chip rule is dead, removed */
-.ba-after p{width:100%;margin-top:13px} /* R10: 13px = half the 25.6px line-height -- the maximum baseline separation (12.6px clear of every BEFORE baseline; 19px would narrow it to 6.6px, 26px would re-pair lines). The decisive fix is the content: the shared "11:02pm -- " prefix is removed from both panels (timestamp lives once in the caption + aria-label) and AFTER opens with a reply marker, so no AFTER fragment can complete a BEFORE line. R8's stagger alone still read as shared baselines (re-check 4). */
-.ba-before{background:#1f1214;clip-path:inset(0 calc(100% - var(--ba,50%)) 0 0)}
+.ba-after p{width:100%;margin-top:13px} /* R10 fix 5: the 13px stagger is kept as spacing only — the reflow above, not the stagger, is what keeps baselines apart now, since each panel's lines wrap inside its own column and can no longer share a baseline with the other panel. */
+.ba-before{order:-1;flex:0 0 var(--ba,50%);background:#1f1214} /* R10 fix 5: order:-1 — AFTER precedes BEFORE in the DOM (it must paint under the divider knob's stacking context), so BEFORE needs explicit first position in the flex row, else the panels invert left/right. */
 .ba-chip{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;margin-bottom:10px}
 .ba-chip-before{background:#3a1216;color:#fda4af}
 .ba-chip-after{background:#0b3d24;color:#86efac}
@@ -376,7 +382,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 /* Action 5 (Gemini): Tier-3 static hero keeps depth via CSS 3D tilt. */
 html.tier-3 [data-tilt]{transition:transform .25s ease}
 </style>
-<noscript><style>.alcove{position:static;opacity:1;transform:none;pointer-events:auto;margin-bottom:16px}.drawer-body{display:block;visibility:visible}.chat-row,.float-chip,.tour,.ctas #cta-try-bot{display:none}.proof-progress{display:none}.ba{display:block}.ba-body{display:block}.ba-before{clip-path:none}.ba-range,.ba-divider{display:none}</style></noscript>
+<noscript><style>.alcove{position:static;opacity:1;transform:none;pointer-events:auto;margin-bottom:16px}.drawer-body{display:block;visibility:visible}.chat-row,.float-chip,.tour,.ctas #cta-try-bot{display:none}.proof-progress{display:none}.ba{display:block}.ba-body{display:block}.ba-range,.ba-divider{display:none}</style></noscript>
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
@@ -493,13 +499,13 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
               </div>
               <div class="ba-body">
                 <div class="ba-panel ba-after">
-                  <p>↳ "Yes — Tue 10:30 is open. Shall I book it?"<br>
+                  <p>→ "Yes — Tue 10:30 is open. Shall I book it?"<br>
                      ✓ Booked by morning.</p>
                 </div>
                 <div class="ba-panel ba-before">
                   <p>"Hi, do you have a slot tomorrow?"<br>
                      …seen 9:40am. Patient already booked elsewhere.<br>
-                     ✗ Lost.</p>
+                     × Lost.</p>
                 </div>
                 <div class="ba-divider" aria-hidden="true"><span class="ba-knob">↔</span></div>
                 <input class="ba-range" type="range" min="0" max="100" step="1" value="50" aria-label="Drag to compare before and after: the same 11pm enquiry" aria-valuetext="50% before, 50% after">
