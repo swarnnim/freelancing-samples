@@ -149,24 +149,24 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
   <p class="sub">For D2C sellers on Shopify, WooCommerce and Instagram shops. Your numbers, your browser — nothing is sent anywhere.</p>
 
   <div class="card">
-    <label>Orders per month — <span class="val" id="ordersVal">300</span></label>
+    <label for="orders">Orders per month — <span class="val" id="ordersVal">300</span></label>
     <input type="range" id="orders" min="20" max="5000" step="10" value="300">
-    <label>Average order value (Rs) — <span class="val" id="aovVal">Rs 900</span></label>
+    <label for="aov">Average order value (Rs) — <span class="val" id="aovVal">Rs 900</span></label>
     <input type="range" id="aov" min="200" max="5000" step="50" value="900">
-    <label>% of orders paid by COD — <span class="val" id="codVal">60%</span></label>
+    <label for="cod">% of orders paid by COD — <span class="val" id="codVal">60%</span></label>
     <input type="range" id="cod" min="0" max="100" value="60">
-    <label>COD return / RTO rate — <span class="val" id="rtoVal">20%</span></label>
+    <label for="rto">COD return / RTO rate — <span class="val" id="rtoVal">20%</span></label>
     <input type="range" id="rto" min="0" max="60" value="20">
-    <label>Shipping cost lost per returned COD order (Rs) — <span class="val" id="shipVal">Rs 120</span></label>
+    <label for="ship">Shipping cost lost per returned COD order (Rs) — <span class="val" id="shipVal">Rs 120</span></label>
     <input type="range" id="ship" min="0" max="400" step="10" value="120">
-    <label>Cart abandonment rate — <span class="val" id="abVal">70%</span></label>
+    <label for="ab">Cart abandonment rate — <span class="val" id="abVal">70%</span></label>
     <input type="range" id="ab" min="30" max="90" value="70">
-    <label>% of abandoned carts a WhatsApp nudge could recover — <span class="val" id="recVal">15%</span></label>
+    <label for="rec">% of abandoned carts a WhatsApp nudge could recover — <span class="val" id="recVal">15%</span></label>
     <input type="range" id="rec" min="5" max="40" value="15">
     <button onclick="calc()">Calculate my monthly leak</button>
   </div>
 
-  <div class="result" id="result">
+  <div class="result" id="result" aria-live="polite">
     <div class="big"><span id="leakMonth">Rs 0</span><br><small>leaking every month — RTO + abandoned carts</small></div>
     <div style="height:14px"></div>
     <div class="row"><span>Lost to COD returns (RTO) / month</span><b id="rtoLoss">Rs 0</b></div>

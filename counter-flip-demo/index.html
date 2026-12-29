@@ -9,7 +9,7 @@
 <style>
   :root{
     --bg:#0a0f0d; --card:#121a17; --card2:#0f1513; --ink:#eef5f0; --muted:#9db3a8;
-    --line:#223029; --green:#25d366; --green-d:#128c7e; --violet:#7c5cff; --amber:#f5a623;
+    --line:#223029; --green:#25d366; --green-d:#0f766e; --violet:#7c5cff; --amber:#f5a623;
     --red:#ef4444; --wa-bg:#efeae2; --wa-head:#008069; --bubble-bot:#fff; --bubble-user:#dcf8c6;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -97,10 +97,10 @@
   @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .msg.bot{background:var(--bubble-bot);align-self:flex-start;border-bottom-left-radius:3px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
   .msg.user{background:var(--bubble-user);align-self:flex-end;border-bottom-right-radius:3px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
-  .msg .meta{display:block;font-size:.68rem;color:#667781;text-align:right;margin-top:3px}
+  .msg .meta{display:block;font-size:.68rem;color:#54656f;text-align:right;margin-top:3px}
   .msg.card-msg{padding:0;overflow:hidden;max-width:88%}
   .msg.card-msg .cbody{padding:10px 12px}
-  .msg.card-msg .cfoot{background:#f0f2f5;padding:8px 12px;font-size:.82rem;color:#008069;font-weight:700}
+  .msg.card-msg .cfoot{background:#f0f2f5;padding:8px 12px;font-size:.82rem;color:#00796b;font-weight:700}
   .typing{display:inline-flex;gap:4px;padding:12px 14px}
   .typing i{width:7px;height:7px;border-radius:50%;background:#90a4ae;animation:tp 1s infinite}
   .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}

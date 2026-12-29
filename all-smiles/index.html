@@ -21,6 +21,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+html{scroll-padding-top:104px}
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
 :root{--teal:#0b5563;--teal2:#0e6b7a;--cream:#f6fbfb;--coral:#e07856;--wa:#25d366;--ink:#12303a}
 *{margin:0;padding:0;box-sizing:border-box}body{font-family:Manrope,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.55}
 .sample{background:var(--teal);color:#fff;text-align:center;padding:9px;font-weight:800;font-size:12.5px;letter-spacing:.05em}
@@ -45,14 +48,16 @@ input,select{padding:13px;border-radius:12px;border:1.5px solid #cfe4e2;font-siz
 .send{background:var(--wa);color:#052b15;border:0;padding:16px;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer}
 .why{background:var(--teal);color:#fff}.tile{background:#0e6b7a;border:1px solid #2a7d8c;border-radius:18px;padding:22px}.tile b{color:#8fe3d4;font-size:18px}.tile p{color:#cfeef2;margin-top:6px}
 footer{background:var(--teal);color:#bfe6ea;text-align:center;padding:34px 20px;font-size:14px}footer b{color:#fff}
-.note{font-size:12.5px;color:#7a9299;margin-top:12px}
+.note{font-size:12.5px;color:#54656f;margin-top:12px}
 .mobile-bar{display:none}@media(max-width:700px){:root{--mbar-h:56px}.mobile-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:0;padding:15px 15px calc(15px + env(safe-area-inset-bottom));background:var(--wa);color:#052b15;font-weight:800;justify-content:center;text-decoration:none}footer{padding-bottom:calc(var(--mbar-h) + 140px + env(safe-area-inset-bottom))}}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s}.reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.reveal{opacity:1;transform:none}}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 </style></head><body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <div class="sample">FREE SAMPLE PREVIEW — BUILT BY SWARNNIM AGNIHOTRI · FINAL VERSION USES YOUR REAL PHOTOS, DOCTORS &amp; PRICES</div>
 <header><div class="logo">All Smiles <span>Dental Club</span></div><a class="btn btn-wa" style="padding:12px 18px;font-size:14px" href="https://wa.me/916352271995?text=Hi%20All%20Smiles%20Dental%20Club!%20I%20want%20to%20book%20an%20appointment.">Book Appointment</a></header>
+<main id="main" tabindex="-1">
 <div class="hero"><div class="hero-inner"><div>
 <div class="eyebrow">Nava Vadaj · Family Dentistry</div>
 <h1>A healthier smile, <em>booked in one tap.</em></h1>
@@ -83,8 +88,9 @@ footer{background:var(--teal);color:#bfe6ea;text-align:center;padding:34px 20px;
 <div class="tile reveal"><b>Easy to reach</b><p>Right on 132 Feet Ring Road, Nava Vadaj — simple to find, simple to park.</p></div>
 </div></section></div>
 <section id="book"><h2 class="reveal">Book your appointment</h2><p class="sub reveal">Tell us what hurts or what you'd like checked — your WhatsApp message writes itself.</p>
-<div class="book reveal"><input id="nm" placeholder="Your name"><select id="treat"><option>General checkup</option><option>Root canal</option><option>Implant consultation</option><option>Braces consultation</option><option>Cleaning</option><option>Tooth pain — urgent</option></select><input id="slot" type="text" placeholder="Preferred day & time (e.g. Tomorrow 6 PM)"><button class="send" onclick="book()">Book on WhatsApp →</button></div></section>
+<div class="book reveal"><input id="nm" placeholder="Your name" aria-label="Your name" autocomplete="name"><select id="treat" aria-label="Treatment needed"><option>General checkup</option><option>Root canal</option><option>Implant consultation</option><option>Braces consultation</option><option>Cleaning</option><option>Tooth pain — urgent</option></select><input id="slot" type="text" placeholder="Preferred day & time (e.g. Tomorrow 6 PM)" aria-label="Preferred day & time (e.g. Tomorrow 6 PM)"><button class="send" onclick="book()">Book on WhatsApp →</button></div></section>
 <section><h2 class="reveal">Visit us</h2><p class="sub reveal">703, Shivalik Square, Nr. National Handloom, 132 Feet Ring Rd, Ahmedabad 380013<br><b>Call / WhatsApp:</b> +91 63522 71995</p><a class="btn btn-wa" href="https://www.google.com/maps/search/All+Smiles+Dental+Club+Nava+Vadaj+Ahmedabad" target="_blank" rel="noopener">Get Directions →</a></section>
+</main>
 <footer><b>All Smiles Dental Club</b> · Nava Vadaj, Ahmedabad<br>Sample website by <b>Swarnnim Agnihotri</b> — premium websites &amp; WhatsApp booking systems for clinics.</footer>
 <a class="mobile-bar" href="#book">Book Appointment on WhatsApp</a>
 <script>

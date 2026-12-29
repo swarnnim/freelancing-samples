@@ -21,6 +21,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+html{scroll-padding-top:104px}
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
 :root{--brand:#7c2d12;--brand2:#9a3412;--cream:#fff7ed;--accent:#0e7490;--wa:#25d366;--ink:#16202a}
 *{margin:0;padding:0;box-sizing:border-box}body{font-family:Manrope,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.55}
 .sample{background:var(--accent);color:#fff;text-align:center;padding:9px;font-weight:800;font-size:12.5px;letter-spacing:.05em}
@@ -57,11 +60,49 @@ footer{background:var(--brand);color:#fff;text-align:center;padding:34px 20px;fo
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s}.reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.reveal{opacity:1;transform:none}}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+  /* --- R10 lane 8: missed-call ROI widget (R9 clinic-bot-demo build, Poria palette) --- */
+  .roi{width:100%;max-width:1180px;margin:0 auto;padding:8px 20px 48px;color:#16202a}
+  .roi .panel{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:20px}
+  .roi h2{font-size:19px;margin-bottom:6px;color:#7c2d12}
+  .roi .lede{font-size:14px;color:#57534e;line-height:1.55;max-width:640px}
+  .roi fieldset{border:1px solid #e5e5e5;border-radius:12px;padding:14px;margin:16px 0 0}
+  .roi legend{font-size:13px;font-weight:700;color:#15803d;padding:0 6px}
+  .roi .mode-row{display:flex;gap:16px;flex-wrap:wrap}
+  .roi .mode-row label{display:flex;gap:8px;align-items:center;font-size:14px;color:#44403c;cursor:pointer;min-height:44px}
+  .roi .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+  .roi label{display:block;font-size:13px;font-weight:600;color:#78716c;margin-bottom:6px}
+  .roi label .val{color:#15803d;font-weight:700}
+  .roi input[type=number]{width:100%;background:#fff;border:1.5px solid #d6d3d1;color:#16202a;border-radius:10px;padding:12px;font-size:16px;min-height:48px}
+  .roi input[type=number]:focus-visible{outline:3px solid #0a7a2e;outline-offset:2px}
+  .roi input[type=range]{width:100%;accent-color:#0a7a2e;min-height:44px}
+  .roi .hint{font-size:12.5px;color:#78716c;margin-top:4px;line-height:1.5}
+  .roi .out{margin-top:16px;border-top:1px solid #e5e5e5;padding-top:14px}
+  .roi .big{font-size:clamp(28px,6vw,40px);font-weight:800;letter-spacing:-.02em;color:#d92d20;font-variant-numeric:tabular-nums}
+  .roi .big small{font-size:14px;color:#78716c;font-weight:500}
+  .roi .rowline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #e5e5e5;font-size:14px;color:#44403c}
+  .roi .rowline:last-child{border-bottom:none}
+  .roi .rowline b{font-variant-numeric:tabular-nums;color:#16202a;text-align:right}
+  .roi .rowline b.good{color:#15803d}
+  .roi .formula{background:#fff7ed;border:1px solid #e5e5e5;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#57534e;margin-top:14px;line-height:1.7}
+  .roi .formula code{color:#15803d;font-size:13px}
+  .roi details{margin-top:14px}
+  .roi summary{cursor:pointer;color:#15803d;font-size:14px;font-weight:700;min-height:44px;display:flex;align-items:center}
+  .roi details p,.roi details li{font-size:13.5px;color:#57534e;line-height:1.6;margin-top:8px}
+  .roi details ul{padding-left:18px}
+  .roi .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .roi .btn{display:inline-block;background:#0a7a2e;color:#fff;font-weight:700;border-radius:999px;padding:12px 22px;text-decoration:none;font-size:14.5px;min-height:48px;line-height:24px}
+  .roi .btn.ghost{background:transparent;color:#0a7a2e;border:1.5px solid #0a7a2e}
+  .roi .fine{font-size:12.5px;color:#78716c;margin-top:12px;line-height:1.55}
+  .roi .fine a{color:#15803d;font-weight:700}
+  .roi [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){.roi *{animation:none!important;transition:none!important}}
 </style><noscript><style>.reveal{opacity:1;transform:none}</style></noscript></head><body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <div class="sample">FREE SAMPLE PREVIEW — BUILT BY SWARNNIM AGNIHOTRI · FINAL VERSION USES YOUR REAL PHOTOS, TEAM &amp; CONFIRMED PRICES</div>
 <p class="demo-proof">Problem: enquiries arrive after hours and go unanswered. This demo: every enquiry answered, qualified and logged — sample build, intent accuracy 0.967 · handoff recall 1.0 (HOLDOUT8, Dec 2026).</p>
 <style>.demo-proof{max-width:1180px;margin:10px auto 0;padding:0 20px;font-size:14px;opacity:.85}</style>
 <header><div class="logo">Poria <span>Skin Clinic</span></div><a class="btn btn-wa" style="padding:12px 18px;font-size:14px" href="#book">Book Appointment</a></header>
+<main id="main" tabindex="-1">
 <div class="hero"><div class="hero-inner"><div>
 <div class="eyebrow">Bapunagar · Skin & Hair Care</div>
 <h1>Skin problems, <em>treated properly.</em></h1>
@@ -77,7 +118,161 @@ footer{background:var(--brand);color:#fff;text-align:center;padding:34px 20px;fo
 <section id="book"><h2 class="reveal">Book your appointment</h2><p class="sub reveal">Tell us your skin or hair concern — your WhatsApp message writes itself.</p>
 <div class="book reveal"><label class="sr-only" for="nm">Your name</label><input id="nm" name="name" type="text" placeholder="Your name" autocomplete="name"><label class="sr-only" for="treat">Treatment needed</label><select id="treat" aria-label="Treatment needed"><option>Fungal infection</option><option>Psoriasis / eczema</option><option>Acne</option><option>Hair fall</option><option>Scabies / itching</option><option>Other skin concern</option></select><label class="sr-only" for="slot">Preferred day &amp; time</label><input id="slot" name="slot" type="text" placeholder="Preferred day &amp; time (e.g. Tomorrow 6 PM)" autocomplete="off"><button class="send" onclick="book()">Book Appointment on WhatsApp →</button>
 <button class="send ghost" type="button" onclick="fillSample()">Try it with a sample enquiry →</button></div></section>
+<section class="roi" id="missed-call-roi" aria-labelledby="mc-title">
+  <div class="panel">
+    <h2 id="mc-title">What is a missed call worth?</h2>
+    <p class="lede">Every call your front desk can't pick up is a patient who may book elsewhere. Put in your own numbers — the maths runs in your browser, nothing is stored or sent anywhere.</p>
+    <noscript><p class="lede">This calculator needs JavaScript to run live — the worked example below shows the same maths with sample numbers, and you can work yours out from the formula.</p></noscript>
+    <fieldset>
+      <legend>How do you want to count missed calls?</legend>
+      <div class="mode-row">
+        <label><input type="radio" name="mc-mode" id="mc-mode-direct" value="direct" checked> I know my missed calls per week</label>
+        <label><input type="radio" name="mc-mode" id="mc-mode-rate" value="rate"> I know my total calls + answer rate</label>
+      </div>
+      <div class="grid">
+        <div id="mc-wrap-missed">
+          <label for="mc-missed">Missed calls per week</label>
+          <input type="number" id="mc-missed" min="0" max="500" step="1" value="20" inputmode="numeric">
+          <p class="hint">Count them from your phone's call log — missed + unanswered in one week.</p>
+        </div>
+        <div id="mc-wrap-total" hidden>
+          <label for="mc-total">Total incoming calls per week</label>
+          <input type="number" id="mc-total" min="0" max="2000" step="1" value="60" inputmode="numeric">
+          <p class="hint">All incoming calls in a week, answered + missed.</p>
+        </div>
+        <div id="mc-wrap-rate" hidden>
+          <label for="mc-rate">Answer rate <span class="val" id="mc-rate-val">65%</span></label>
+          <input type="range" id="mc-rate" min="0" max="100" step="1" value="65" aria-describedby="mc-rate-hint">
+          <p class="hint" id="mc-rate-hint">Share of calls a person picks up. Published vendor data puts healthcare missed-call rates at roughly 32–39% — i.e. answer rates of 61–68% (see sources below).</p>
+        </div>
+        <div>
+          <label for="mc-value">Average booking value (₹)</label>
+          <input type="number" id="mc-value" min="0" max="100000" step="10" value="650" inputmode="numeric">
+          <p class="hint">Sample default ₹650 — use your own average consult fee.</p>
+        </div>
+        <div>
+          <label for="mc-book">Would-have-booked share <span class="val" id="mc-book-val">50%</span></label>
+          <input type="range" id="mc-book" min="0" max="100" step="5" value="50">
+          <p class="hint">Your assumption: of the callers you miss, how many would have booked? 50% is a cautious starting point — set it from your own diary.</p>
+        </div>
+        <div>
+          <label for="mc-capture">Bot answers <span class="val" id="mc-capture-val">80%</span> of missed calls</label>
+          <input type="range" id="mc-capture" min="0" max="100" step="5" value="80">
+          <p class="hint">Your assumption: the WhatsApp bot answers instantly, day and night — set the share you believe it would catch.</p>
+        </div>
+      </div>
+    </fieldset>
+    <div class="out" aria-live="polite" aria-atomic="false">
+      <div class="big" id="mc-leak">₹0 <small>/ month</small></div>
+      <div class="rowline"><span>Missed calls per month (est.)</span><b id="mc-permonth">—</b></div>
+      <div class="rowline"><span>Lost bookings per month (est.)</span><b id="mc-bookings">—</b></div>
+      <div class="rowline"><span>Value of one missed call (est.)</span><b id="mc-percall">—</b></div>
+      <div class="rowline"><span>Revenue leak per year (est.)</span><b id="mc-yearly">—</b></div>
+      <div class="rowline"><span>Recovered per month if the bot answers <span id="mc-capture-echo">80%</span> (est.)</span><b class="good" id="mc-recovered">—</b></div>
+    </div>
+    <p class="formula"><strong>Formula:</strong><br>
+      Missed calls / month = missed calls / week × 52 ÷ 12<br>
+      <span id="mc-formula-rate" hidden>Missed calls / month = total calls / week × (100% − answer rate) × 52 ÷ 12<br></span>
+      Monthly leak = missed calls / month × would-book share × average booking value<br>
+      One missed call = would-book share × average booking value</p>
+    <details>
+      <summary>Worked example — check the maths yourself</summary>
+      <p>Sample inputs: <strong>20 missed calls a week</strong>, average booking value <strong>₹650</strong>, would-book share <strong>50%</strong>, bot answers <strong>80%</strong>.</p>
+      <ul>
+        <li>Missed calls / month = 20 × 52 ÷ 12 = <strong>86.7</strong> (shown as 87)</li>
+        <li>Lost bookings / month = 86.7 × 50% = <strong>43.3</strong></li>
+        <li>Monthly leak = 43.3 × ₹650 = <strong>₹28,167 / month</strong></li>
+        <li>Annual leak = ₹28,167 × 12 = <strong>₹338,000 / year</strong></li>
+        <li>One missed call = 50% × ₹650 = <strong>₹325</strong></li>
+        <li>Recovered at 80% capture = ₹28,167 × 80% = <strong>₹22,533 / month</strong></li>
+      </ul>
+      <p>These are the widget's own defaults — load the page and it shows exactly these numbers. Change any input and every line above re-computes live.</p>
+    </details>
+    <div class="cta-row">
+      <a class="btn" id="mc-share" href="https://wa.me/?text=Hi%20Swarnnim%2C%20I%20tried%20the%20missed-call%20calculator%20on%20the%20Poria%20demo." target="_blank" rel="noopener">Share my result on WhatsApp →</a>
+      <a class="btn ghost" href="https://swarnnim.github.io/freelancing-samples/revenue-leak-calculator/">Also losing money to no-shows? Try the Revenue Leak Calculator →</a>
+    </div>
+    <p class="fine">Estimates only, from numbers you enter — not a promise of revenue. Sample defaults are labelled; your own call log is the only number that matters. Nothing you type is stored or sent — the whole calculation runs in your browser. Benchmarks (vendor data, treat as directional): healthcare missed-call rate ~32% — <a href="https://telettro.ai/blog/missed-call-statistics" target="_blank" rel="noopener">CallRail small-business report, Jan 2025, via Telettro</a>; 39% of inbound calls to medical practices end without a live answer (180,000 calls, Sep 2025–Sep 2026) — <a href="https://kloudmd.com/resources/how-many-patient-calls-go-unanswered/" target="_blank" rel="noopener">KloudMD</a>. The often-quoted "85% of missed callers never call back" has no traceable study behind it, so this page does not use it.</p>
+  </div>
+</section>
+<script>
+/* ============ R10 lane 8: missed-call ROI widget (R9 clinic-bot-demo build, Poria palette) — no storage, no network, pure maths ============ */
+(function () {
+  'use strict';
+  var WEEKS_PER_MONTH = 52 / 12;
+  function $(id) { return document.getElementById(id); }
+  function inr(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  function num(id, fallback) {
+    var v = parseFloat($(id).value);
+    return isFinite(v) && v >= 0 ? v : fallback;
+  }
+  function missedCallMath(missedPerWeek, value, bookSharePct, capturePct) {
+    var missedMonth = missedPerWeek * WEEKS_PER_MONTH;
+    var lostBookings = missedMonth * bookSharePct / 100;
+    var leakMonth = lostBookings * value;
+    return {
+      missedMonth: missedMonth,
+      lostBookings: lostBookings,
+      perCall: bookSharePct / 100 * value,
+      leakMonth: leakMonth,
+      leakYear: leakMonth * 12,
+      recovered: leakMonth * capturePct / 100
+    };
+  }
+  function calc() {
+    var mode = $('mc-mode-rate').checked ? 'rate' : 'direct';
+    var missedPerWeek;
+    if (mode === 'rate') {
+      var total = num('mc-total', 0);
+      var rate = parseFloat($('mc-rate').value);
+      if (!isFinite(rate)) rate = 65;
+      rate = Math.min(100, Math.max(0, rate));
+      missedPerWeek = total * (100 - rate) / 100;
+      $('mc-rate-val').textContent = rate + '%';
+    } else {
+      missedPerWeek = num('mc-missed', 0);
+    }
+    var value = num('mc-value', 0);
+    var book = parseFloat($('mc-book').value);
+    if (!isFinite(book)) book = 50;
+    book = Math.min(100, Math.max(0, book));
+    var capture = parseFloat($('mc-capture').value);
+    if (!isFinite(capture)) capture = 80;
+    capture = Math.min(100, Math.max(0, capture));
+    $('mc-book-val').textContent = book + '%';
+    $('mc-capture-val').textContent = capture + '%';
+    $('mc-capture-echo').textContent = capture + '%';
+    var m = missedCallMath(missedPerWeek, value, book, capture);
+    $('mc-leak').innerHTML = inr(m.leakMonth) + ' <small>/ month</small>';
+    $('mc-permonth').textContent = Math.round(m.missedMonth) + ' calls';
+    $('mc-bookings').textContent = m.lostBookings.toFixed(1) + ' bookings';
+    $('mc-percall').textContent = inr(m.perCall);
+    $('mc-yearly').textContent = inr(m.leakYear);
+    $('mc-recovered').textContent = inr(m.recovered) + ' / month';
+    var msg = 'Hi Swarnnim, I tried the missed-call calculator on the Poria demo. '
+      + 'My clinic misses about ' + Math.round(m.missedMonth) + ' calls a month, worth an estimated '
+      + inr(m.leakMonth) + '/month (' + inr(m.leakYear) + '/year). '
+      + 'Can I get the free 15-min leak audit?';
+    $('mc-share').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+  function setMode() {
+    var rate = $('mc-mode-rate').checked;
+    $('mc-wrap-missed').hidden = rate;
+    $('mc-wrap-total').hidden = !rate;
+    $('mc-wrap-rate').hidden = !rate;
+    $('mc-formula-rate').hidden = !rate;
+    calc();
+  }
+  ['mc-missed', 'mc-total', 'mc-rate', 'mc-value', 'mc-book', 'mc-capture'].forEach(function (id) {
+    $(id).addEventListener('input', calc);
+  });
+  $('mc-mode-direct').addEventListener('change', setMode);
+  $('mc-mode-rate').addEventListener('change', setMode);
+  calc();
+})();
+</script>
 <section><h2 class="reveal">Visit us</h2><p class="sub reveal">Near Sarvodaya School, India Colony Char Rasta, Opp. Shyam Shikhar Tower, Ahmedabad 380024<br><b>Call / WhatsApp:</b> +91 81402 47679<br><b>Instagram:</b> <a href="https://www.instagram.com/nilkanth_skinclinic" target="_blank" rel="noopener">@nilkanth_skinclinic</a></p><a class="btn btn-wa" href="https://www.google.com/maps/search/Poria+Skin+Clinic+India+Colony+Ahmedabad" target="_blank" rel="noopener">Get Directions →</a></section>
+</main>
 <footer><b>Poria Skin Clinic</b> · Bapunagar, Ahmedabad<br>Sample website by <b>Swarnnim Agnihotri</b> — premium websites &amp; WhatsApp systems for local businesses.</footer>
 <a class="mobile-bar" href="#book">Book Appointment on WhatsApp</a>
 <script>

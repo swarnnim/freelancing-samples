@@ -161,6 +161,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 <span class="pill">Free tool · 2 minutes · No signup</span><span class="badge3d">3D RENDER · split-screen 3D phone stage</span>
 <h1>ReplyGap Replay<span> — watch one customer slip away, then watch an agent save the same one.</span></h1>
 <p class="sub">Your website can look perfect and still leak customers on WhatsApp — because the <b>first reply comes hours late, or never</b>. Pick your business, enter <b>your own numbers</b>, pick a real scenario, and press play. You will see the same customer, the same message, two different endings — and what each ending is worth in your money.</p>
+      <p class="fine">Sample numbers below — a busy clinic replying in ~15 minutes. Change any input and the maths re-runs on your numbers.</p>
 
 <!-- STEP 1 -->
 <div class="card">
@@ -175,17 +176,17 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
   </div>
   <div class="grid">
     <div class="field">
-      <label id="volLabel">WhatsApp enquiries per day <span>— new chats asking about treatment</span></label>
+      <label id="volLabel" for="vol">WhatsApp enquiries per day <span>— new chats asking about treatment</span></label>
       <input type="number" id="vol" value="20" min="1" max="1000">
     </div>
     <div class="field">
-      <label id="valLabel">Average value of one booking <span>— consultation fee</span></label>
+      <label id="valLabel" for="val">Average value of one booking <span>— consultation fee</span></label>
       <input type="number" id="val" value="600" min="1" max="1000000">
     </div>
   </div>
   <div class="grid">
     <div class="field">
-      <label>Your usual first-reply delay</label>
+      <label for="delay">Your usual first-reply delay</label>
       <select id="delay">
         <option value="5">Under 5 minutes — we reply fast</option>
         <option value="60" selected>About 1 hour</option>
@@ -195,18 +196,18 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
       <p class="fine">Split it honestly: count after-hours messages separately. Most leaks happen after 8 pm.</p>
     </div>
     <div class="field">
-      <label id="rateLabel">No-show rate — <span class="val" id="rateVal">15%</span> <span>— share of booked slots that go empty</span></label>
+      <label id="rateLabel" for="rate">No-show rate — <span class="val" id="rateVal">15%</span> <span>— share of booked slots that go empty</span></label>
       <input type="range" id="rate" min="0" max="40" value="15" step="1">
       <p class="fine" id="rateHint">Published Indian OPD no-show rates run ~15–40%; under 10% is good for a private clinic. Source: Rinoxy, care.rinoxy.com.</p>
     </div>
   </div>
   <div class="field" id="codField" style="display:none">
-    <label>COD share of orders — <span class="val" id="codVal">70%</span></label>
+    <label for="cod">COD share of orders — <span class="val" id="codVal">70%</span></label>
     <input type="range" id="cod" min="0" max="100" value="70" step="5">
     <p class="fine">COD is 60–75% of orders for most Indian D2C brands. COD orders fail far more often than prepaid ones.</p>
   </div>
   <div class="field">
-    <label>Cost of one failed delivery / empty slot <span>— editable; defaults are published figures, not yours</span></label>
+    <label for="failCost">Cost of one failed delivery / empty slot <span>— editable; defaults are published figures, not yours</span></label>
     <input type="number" id="failCost" value="350" min="0">
     <p class="fine" id="failHint">Default ₹350 = ClickPost's loaded cost of one RTO on a ₹1,200 order (shipping both ways + handling + wasted ad spend). For a clinic, set this to your consultation fee if you prefer.</p>
   </div>
@@ -238,19 +239,19 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     <div class="phone today">
       <div class="phead"><span>😶 TODAY — replying late</span><small id="todayClock">21:47</small></div>
       <div class="chat" id="chatToday"></div>
-      <div class="outcome hidden" id="outToday"></div>
+      <div class="outcome hidden" id="outToday" aria-live="polite"></div>
     </div>
     <div class="phone agent">
       <div class="phead"><span>🤖 WITH AN AGENT — instant reply</span><small>21:47</small></div>
       <div class="chat" id="chatAgent"></div>
-      <div class="outcome hidden" id="outAgent"></div>
+      <div class="outcome hidden" id="outAgent" aria-live="polite"></div>
     </div>
   </div>
   </div>
 </div>
 
 <!-- RESULT -->
-<div class="card hidden" id="resultCard">
+<div class="card hidden" id="resultCard" aria-live="polite">
   <h2>Your numbers — not ours</h2>
   <p class="fine">Every figure below is arithmetic on <b>the numbers you just entered</b>. Change any input above and press play again — the result changes with it. Nothing here is a promise of revenue.</p>
   <div class="nums" style="margin-top:14px">
@@ -259,7 +260,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     <div class="n"><b id="mPerDay">—</b><span>lost or at risk<br>every working day</span></div>
   </div>
   <div class="field" style="margin-top:16px">
-    <label>Recovery assumption — <span class="val" id="recVal">50%</span> <span>of the at-risk value an agent could recover (reminders, instant replies, COD confirmation). Move it — the maths follows.</span></label>
+    <label for="rec">Recovery assumption — <span class="val" id="recVal">50%</span> <span>of the at-risk value an agent could recover (reminders, instant replies, COD confirmation). Move it — the maths follows.</span></label>
     <input type="range" id="rec" min="10" max="90" value="50" step="5">
   </div>
   <div class="formula" id="formula"></div>

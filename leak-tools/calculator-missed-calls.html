@@ -149,15 +149,15 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
   <p class="sub">For clinics, gyms, salons, realtors &amp; coaching centres. Type in <b>your own numbers</b> — the maths runs in your browser and nothing is sent anywhere.</p>
 
   <div class="card">
-    <label>Enquiries per day (calls + WhatsApp messages) — <span class="val" id="callsVal">40</span></label>
+    <label for="calls">Enquiries per day (calls + WhatsApp messages) — <span class="val" id="callsVal">40</span></label>
     <input type="range" id="calls" min="5" max="200" value="40">
-    <label>% of enquiries that go unanswered / unreplied — <span class="val" id="missedVal">30%</span></label>
+    <label for="missed">% of enquiries that go unanswered / unreplied — <span class="val" id="missedVal">30%</span></label>
     <input type="range" id="missed" min="0" max="80" value="30">
-    <label>Average value of one booking (Rs) — <span class="val" id="valueVal">Rs 800</span></label>
+    <label for="value">Average value of one booking (Rs) — <span class="val" id="valueVal">Rs 800</span></label>
     <input type="range" id="value" min="100" max="10000" step="50" value="800">
-    <label>% of answered enquiries that actually book — <span class="val" id="convVal">50%</span></label>
+    <label for="conv">% of answered enquiries that actually book — <span class="val" id="convVal">50%</span></label>
     <input type="range" id="conv" min="10" max="90" value="50">
-    <label>Your business type</label>
+    <label for="niche">Your business type</label>
     <select id="niche">
       <option>Clinic (dental / skin / physio)</option>
       <option>Gym / fitness studio</option>
@@ -169,7 +169,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
     <button onclick="calc()">Calculate what I lose every month</button>
   </div>
 
-  <div class="result" id="result">
+  <div class="result" id="result" aria-live="polite">
     <div class="big"><span id="lossMonth">Rs 0</span><br><small>lost every month to missed enquiries</small></div>
     <div style="height:14px"></div>
     <div class="row"><span>Missed enquiries / month</span><b id="missedMonth">0</b></div>

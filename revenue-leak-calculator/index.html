@@ -148,28 +148,28 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     <p class="hint">Use last month's real figures if you have them — the defaults are typical Indian private-clinic values.</p>
     <div class="grid">
       <div>
-        <label>Booked appointments per day <span class="val" id="c-apts-val">30</span></label>
+        <label for="c-apts">Booked appointments per day <span class="val" id="c-apts-val">30</span></label>
         <input type="range" id="c-apts" min="5" max="120" value="30" oninput="calcClinic()">
       </div>
       <div>
-        <label>Working days per month <span class="val" id="c-days-val">26</span></label>
+        <label for="c-days">Working days per month <span class="val" id="c-days-val">26</span></label>
         <input type="range" id="c-days" min="10" max="31" value="26" oninput="calcClinic()">
       </div>
       <div>
-        <label>Your no-show rate <span class="val" id="c-rate-val">18%</span></label>
+        <label for="c-rate">Your no-show rate <span class="val" id="c-rate-val">18%</span></label>
         <input type="range" id="c-rate" min="0" max="50" value="18" oninput="calcClinic()">
       </div>
       <div>
-        <label>Average consult fee (₹) <span class="val" id="c-fee-val">₹600</span></label>
+        <label for="c-fee">Average consult fee (₹) <span class="val" id="c-fee-val">₹600</span></label>
         <input type="range" id="c-fee" min="100" max="5000" step="50" value="600" oninput="calcClinic()">
       </div>
       <div>
-        <label>Reminder system — expected no-show reduction <span class="val" id="c-cut-val">40%</span></label>
+        <label for="c-cut">Reminder system — expected no-show reduction <span class="val" id="c-cut-val">40%</span></label>
         <input type="range" id="c-cut" min="0" max="70" value="40" oninput="calcClinic()">
         <div class="fine" style="margin-top:4px">Published studies report automated reminders cut no-shows by ~14–38%; WhatsApp reminder systems in India commonly claim 30–50%. Adjust to your own experience.</div>
       </div>
       <div>
-        <label>Monthly cost of a reminder / WhatsApp system (₹)</label>
+        <label for="c-cost">Monthly cost of a reminder / WhatsApp system (₹)</label>
         <input type="number" id="c-cost" min="0" max="100000" step="100" value="4999" oninput="calcClinic()">
       </div>
     </div>
@@ -186,7 +186,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     <circle cx="100" cy="100" r="9" fill="#eef1f8"/><circle cx="100" cy="100" r="4" fill="#0b0f1a"/>
     <text x="18" y="114" fill="#9aa5c0" font-size="10">0%</text><text x="92" y="16" fill="#9aa5c0" font-size="10">25%</text><text x="172" y="114" fill="#9aa5c0" font-size="10">50%</text></svg>
     <div class="gauge-num" id="c-gauge-num">18%</div><div class="gauge-cap">no-show rate</div></div>
-    <div class="gauge-side"><div class="big" id="c-monthly">₹0 <small>/ month</small></div><span class="verdict warn" id="c-verdict">—</span></div>
+    <div class="gauge-side"><div class="big" id="c-monthly" aria-live="polite">₹0 <small>/ month</small></div><span class="verdict warn" id="c-verdict" aria-live="polite">—</span></div>
     </div>
     <div style="margin-top:14px">
       <div class="rowline"><span>No-shows per day (est.)</span><b id="c-perday">—</b></div>
@@ -234,37 +234,37 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     <p class="hint">COD = Cash on Delivery. RTO = Return to Origin — the order comes back undelivered. Defaults are typical Indian D2C values.</p>
     <div class="grid">
       <div>
-        <label>Orders per month <span class="val" id="d-orders-val">1,000</span></label>
+        <label for="d-orders">Orders per month <span class="val" id="d-orders-val">1,000</span></label>
         <input type="range" id="d-orders" min="50" max="20000" step="50" value="1000" oninput="calcD2c()">
       </div>
       <div>
-        <label>Share of orders that are COD <span class="val" id="d-cod-val">65%</span></label>
+        <label for="d-cod">Share of orders that are COD <span class="val" id="d-cod-val">65%</span></label>
         <input type="range" id="d-cod" min="0" max="100" value="65" oninput="calcD2c()">
       </div>
       <div>
-        <label>Your COD RTO rate <span class="val" id="d-rto-val">27%</span></label>
+        <label for="d-rto">Your COD RTO rate <span class="val" id="d-rto-val">27%</span></label>
         <input type="range" id="d-rto" min="0" max="60" value="27" oninput="calcD2c()">
       </div>
       <div>
-        <label>Average order value (₹) <span class="val" id="d-aov-val">₹1,200</span></label>
+        <label for="d-aov">Average order value (₹) <span class="val" id="d-aov-val">₹1,200</span></label>
         <input type="range" id="d-aov" min="200" max="10000" step="100" value="1200" oninput="calcD2c()">
       </div>
       <div>
-        <label>Loaded cost of one RTO — shipping both ways + handling (₹) <span class="val" id="d-cost-val">₹350</span></label>
+        <label for="d-cost">Loaded cost of one RTO — shipping both ways + handling (₹) <span class="val" id="d-cost-val">₹350</span></label>
         <input type="range" id="d-cost" min="100" max="800" step="10" value="350" oninput="calcD2c()">
         <div class="fine" style="margin-top:4px">Published loaded-cost models put one RTO at ~₹285–₹490 on a ₹1,200 order (ClickPost, FY2026). Adjust to your courier bill.</div>
       </div>
       <div>
-        <label>Verification system — expected RTO reduction <span class="val" id="d-cut-val">50%</span></label>
+        <label for="d-cut">Verification system — expected RTO reduction <span class="val" id="d-cut-val">50%</span></label>
         <input type="range" id="d-cut" min="0" max="80" value="50" oninput="calcD2c()">
         <div class="fine" style="margin-top:4px">WhatsApp order confirmation + address/pincode checks + prepaid incentives typically claim 15–20% of lost monthly revenue recovered. Your mileage varies — set it conservatively.</div>
       </div>
       <div>
-        <label>Monthly cost of a verification system (₹)</label>
+        <label for="d-sys">Monthly cost of a verification system (₹)</label>
         <input type="number" id="d-sys" min="0" max="200000" step="100" value="4999" oninput="calcD2c()">
       </div>
       <div>
-        <label>Your prepaid RTO rate (for comparison) <span class="val" id="d-pre-val">3%</span></label>
+        <label for="d-pre">Your prepaid RTO rate (for comparison) <span class="val" id="d-pre-val">3%</span></label>
         <input type="range" id="d-pre" min="0" max="15" value="3" oninput="calcD2c()">
       </div>
     </div>
@@ -281,7 +281,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     <circle cx="100" cy="100" r="9" fill="#eef1f8"/><circle cx="100" cy="100" r="4" fill="#0b0f1a"/>
     <text x="18" y="114" fill="#9aa5c0" font-size="10">0%</text><text x="92" y="16" fill="#9aa5c0" font-size="10">30%</text><text x="172" y="114" fill="#9aa5c0" font-size="10">60%</text></svg>
     <div class="gauge-num" id="d-gauge-num">27%</div><div class="gauge-cap">COD RTO rate</div></div>
-    <div class="gauge-side"><div class="big" id="d-monthly">₹0 <small>/ month in direct RTO costs</small></div><span class="verdict warn" id="d-verdict">—</span></div>
+    <div class="gauge-side"><div class="big" id="d-monthly" aria-live="polite">₹0 <small>/ month in direct RTO costs</small></div><span class="verdict warn" id="d-verdict" aria-live="polite">—</span></div>
     </div>
     <div style="margin-top:14px">
       <div class="rowline"><span>COD orders / month</span><b id="d-codorders">—</b></div>
@@ -489,7 +489,7 @@ calcD2c();
 <!-- R7: "Want one like this?" bar — every demo page links back to Sam. -->
 <div class="demo-cta" role="complementary" aria-label="Get a site like this">
   <span>Like this demo? Yours goes live in 7 days — fixed price in writing.</span>
-  <a class="demo-cta-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20Revenue%20Leak%20Calculator%20and%20want%20one%20like%20it.">Get mine — WhatsApp me</a>
+  <a class="demo-cta-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20Revenue%20Leak%20Calculator%20and%20want%20one%20like%20it.">Get this calculator for my business</a>
   <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
 </div>
 <style>

@@ -41,7 +41,7 @@ section[id]{scroll-margin-top:96px} /* R8 visual fix 2: see scroll-padding note 
 .skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
 .skip-link:focus{top:12px}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;overflow-x:clip}
-h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0 0 .5em}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0 0 .5em;text-wrap:balance}
 h1{font-size:clamp(2.5rem,6.5vw,4.4rem)}
 h2{font-size:clamp(1.8rem,4vw,2.6rem)}
 h3{font-size:1.2rem}
@@ -93,6 +93,8 @@ nav .wrap{width:100%;display:flex;align-items:center;gap:20px;min-width:0}
 }
 /* ---- ACTS: 7-act structure (Gemini). Heights are minima so content never clips. ---- */
 .act{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+/* R10: defer rendering of below-fold sections until they approach the viewport; contain-intrinsic-size:auto <length> reserves a placeholder and remembers the real size after first paint, so no scrollbar jump. NOT applied to #proof (the scroll scrub measures offsetHeight -- size containment would return the placeholder) or #book (the verified #book anchor landing must not change). */
+#showcases,#pricing,#launch,#faq,footer{content-visibility:auto;contain-intrinsic-size:auto 800px}
 .act-num{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);font-weight:800;margin-bottom:10px}
 .act-num b{color:var(--accent)}
 /* ---- HERO: fixed-height stage, zero layout shift ---- */
@@ -213,7 +215,7 @@ html:active-view-transition .alcove{transition:none}
 .ba-panel{grid-area:1/1;padding:18px 18px 20px}
 .ba-after{background:#0d1f16;display:flex;flex-direction:column;align-items:flex-start}
 /* R8 visual fix 3: labels moved to .ba-head (outside the clip) -- the fix-2 chip rule is dead, removed */
-.ba-after p{width:100%;margin-top:13px} /* R8 visual fix 2: stagger AFTER lines ~half a line-height (body 1.6 x 16px = 25.6px) below BEFORE lines so no two lines share a baseline at the divider */
+.ba-after p{width:100%;margin-top:13px} /* R10: 13px = half the 25.6px line-height -- the maximum baseline separation (12.6px clear of every BEFORE baseline; 19px would narrow it to 6.6px, 26px would re-pair lines). The decisive fix is the content: the shared "11:02pm -- " prefix is removed from both panels (timestamp lives once in the caption + aria-label) and AFTER opens with a reply marker, so no AFTER fragment can complete a BEFORE line. R8's stagger alone still read as shared baselines (re-check 4). */
 .ba-before{background:#1f1214;clip-path:inset(0 calc(100% - var(--ba,50%)) 0 0)}
 .ba-chip{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;margin-bottom:10px}
 .ba-chip-before{background:#3a1216;color:#fda4af}
@@ -228,10 +230,13 @@ html:active-view-transition .alcove{transition:none}
 .proof-progress button{flex:1;height:4px;border:0;border-radius:999px;background:rgba(255,255,255,.14);cursor:pointer;padding:20px 0;background-clip:content-box}
 /* R9 L1 P2: per-alcove fill — gradient stop driven by --fill (0..1) set in
    onProofScroll. background-image (not background) so background-clip is
-   not reset; .on gains background-clip:content-box because the background
-   shorthand resets it to border-box. */
+   not reset. R10: .on must NOT set background — the R9 shorthand reset
+   background-image to none, painting the active bar solid and masking its
+   partial fill at every scroll position, so the fill could never render.
+   The gradient now shows through: a completed bar is fill=1 = solid, the
+   active bar shows its real partial fill, a future bar is empty. */
 .proof-progress button{background-image:linear-gradient(90deg,var(--accent) calc(var(--fill,0)*100%),rgba(255,255,255,0) calc(var(--fill,0)*100%))}
-.proof-progress button.on{background:var(--accent);background-clip:content-box}
+.proof-progress button.on{background-clip:content-box}
 .proof-hint{font-size:.85rem;color:var(--muted);margin-top:14px}
 /* measured-scores card: real Dec 2026 holdout scores, no placeholder */
 .scores{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
@@ -250,8 +255,9 @@ html:active-view-transition .alcove{transition:none}
 .drawer>button:hover{color:var(--accent)}
 .drawer>button .chev{transition:transform .25s ease;color:var(--accent)}
 .drawer.open>button .chev{transform:rotate(180deg)}
-.drawer-body{display:none;padding:0 22px 22px}
-.drawer.open .drawer-body{display:block}
+.drawer-body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s .3s}
+.drawer.open .drawer-body{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease,visibility 0s 0s}
+.drawer-body>.drawer-inner{overflow:hidden;min-height:0;padding:0 22px 22px}
 .drawer-search{width:100%;padding:12px 14px;border:1px solid #444;border-radius:10px;font-size:1rem;background:#141817;color:#fff;margin-bottom:16px}
 .sample-list{columns:2;gap:32px;font-size:.95rem}
 .sample-list a{display:block;padding:10px 0}
@@ -347,7 +353,7 @@ footer a{color:inherit;display:inline-block;padding:2px 0}
 body.motion-paused .css-scene .orb,body.motion-paused .float-chip{animation:none!important}
 body.motion-paused .tilt{transition:none!important}
 body.motion-paused .giant{animation:none!important}
-body.motion-paused .drawer>button .chev,body.motion-paused .btn{transition:none!important}
+body.motion-paused .drawer>button .chev,body.motion-paused .btn,body.motion-paused .drawer-body{transition:none!important}
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
   .css-scene .orb,.float-chip{animation:none}
@@ -362,7 +368,7 @@ body.motion-paused .drawer>button .chev,body.motion-paused .btn{transition:none!
   .act-proof{min-height:0}
   .proof-sticky{position:static;min-height:0;overflow:visible;padding:76px 0}
   /* R8 L7 P12: hover/chevron transitions also stop under reduce. */
-  .drawer>button .chev,.btn{transition:none}
+  .drawer>button .chev,.btn,.drawer-body{transition:none}
   .btn:hover{transform:none}
 }
 /* Action 5 (Gemini): 3% film grain over the obsidian — kills the flat void. */
@@ -370,11 +376,11 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 /* Action 5 (Gemini): Tier-3 static hero keeps depth via CSS 3D tilt. */
 html.tier-3 [data-tilt]{transition:transform .25s ease}
 </style>
-<noscript><style>.alcove{position:static;opacity:1;transform:none;pointer-events:auto;margin-bottom:16px}.drawer-body{display:block}.chat-row,.float-chip,.tour,.ctas #cta-try-bot{display:none}.proof-progress{display:none}.ba{display:block}.ba-body{display:block}.ba-before{clip-path:none}.ba-range,.ba-divider{display:none}</style></noscript>
+<noscript><style>.alcove{position:static;opacity:1;transform:none;pointer-events:auto;margin-bottom:16px}.drawer-body{display:block;visibility:visible}.chat-row,.float-chip,.tour,.ctas #cta-try-bot{display:none}.proof-progress{display:none}.ba{display:block}.ba-body{display:block}.ba-before{clip-path:none}.ba-range,.ba-divider{display:none}</style></noscript>
 </head>
 <body>
 <div class="scroll-progress" aria-hidden="true"></div>
-<a class="skip-link" href="#top">Skip to main content</a>
+<a class="skip-link" href="#main">Skip to main content</a>
 <nav aria-label="Main">
   <div class="wrap">
     <a class="logo" href="#top"><span class="bubble">● ● ●</span> Swarnnim<span class="logo-sub"> — AI Lead Systems</span></a>
@@ -389,6 +395,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     </div>
   </div>
 </nav>
+<main id="main" tabindex="-1">
 
 <!-- ============ ACT 01 — HERO: "The Midnight Lead Engine" (100vh) ============ -->
 <header class="hero act" id="top">
@@ -486,11 +493,11 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
               </div>
               <div class="ba-body">
                 <div class="ba-panel ba-after">
-                  <p>11:02pm — "Yes — Tue 10:30 is open. Shall I book it?"<br>
+                  <p>↳ "Yes — Tue 10:30 is open. Shall I book it?"<br>
                      ✓ Booked by morning.</p>
                 </div>
                 <div class="ba-panel ba-before">
-                  <p>11:02pm — "Hi, do you have a slot tomorrow?"<br>
+                  <p>"Hi, do you have a slot tomorrow?"<br>
                      …seen 9:40am. Patient already booked elsewhere.<br>
                      ✗ Lost.</p>
                 </div>
@@ -557,13 +564,14 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
         <h3 class="pop">Havenbrook Homes</h3>
         <p class="big">Six fictional listings, ₹79 L–₹3.20 Cr.</p>
         <p>Filter by budget and bedrooms, sort, and compare two homes side by side — the way a real buyer actually shops. Sample data throughout; built to port straight into a CMS.</p>
-        <p class="small"><strong>What this demo proves:</strong> an enquiry at 11pm gets a reply in seconds and lands in the lead sheet — measured on the sample build: intent accuracy 0.967, handoff recall 1.0 (HOLDOUT8, Dec 2026).</p>
+        <p class="small"><strong>What this demo proves:</strong> a buyer enquiry at 11pm gets a reply in seconds — with homes inside their budget, not a "we'll get back to you" — measured on the sample build: intent accuracy 0.967, handoff recall 1.0 (HOLDOUT8, Dec 2026).</p>
         <p><a class="textlink" href="https://swarnnim.github.io/freelancing-samples/blutui-demo/">Open the realty demo →</a></p>
       </article>
     </div>
     <div class="drawer" id="sample-drawer">
-      <button type="button" aria-expanded="false"><span>All 24 samples — clinics, salons, cafes, realty, coaching</span><span class="chev">▾</span></button>
-      <div class="drawer-body">
+      <button type="button" aria-expanded="false" aria-controls="drawer-samples"><span>All 24 samples — clinics, salons, cafes, realty, coaching</span><span class="chev">▾</span></button>
+      <div class="drawer-body" id="drawer-samples">
+        <div class="drawer-inner">
         <input class="drawer-search" id="sample-search" type="search" placeholder="Search samples — try “physio”, “salon”, “cafe”… " aria-label="Search samples">
         <div class="sample-list" id="sample-list">
           <strong>Clinics</strong>
@@ -597,6 +605,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
           <a href="https://swarnnim.github.io/freelancing-samples/hb-commerce-classes/">H.B. Commerce Classes</a>
         </div>
         <p class="small muted" style="margin:12px 0 0">Twenty-four working demos, all live on this site — clinics, salons &amp; fitness, cafes, realty, coaching. Each one is a labelled sample: your version carries your photos, your services, your prices. The clinic bot and the Lead Leak Checker live in Act 02 above.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -609,7 +618,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     <p class="act-num"><b>Act 04</b> · Pricing</p>
     <p class="eyebrow">Pricing</p>
     <h2>Every price, on this page, before you pay anything.</h2>
-    <p>Start where your business is today. Each step is priced, each step stands on its own, and each step is fixed in writing before I start. A full launch is live in 7 days.</p>
+    <p>Start where your business is today — from a free check to a Rs 1,50,000 white-glove build. Each step is priced, each step stands on its own, and each step is fixed in writing before I start. A full launch is live in 7 days.</p>
     <div class="grid3">
       <article class="card tilt">
         <span class="tag">Step 2 · Live in 7 days</span>
@@ -633,18 +642,19 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
         <span class="tag">Step 4 · Quoted after discovery</span>
         <h3 style="margin-top:12px" class="pop">Growth — full system</h3>
         <p class="price">Rs 29,999</p>
-        <p class="small muted">Larger builds, quoted after discovery: Starter Rs 29,999 · Growth Rs 49,999 · Scale Rs 89,999. International builds $750 / $1,800 / $4,500.</p>
+        <p class="small muted">Larger builds, quoted after discovery: three sizes — Rs 29,999 · Rs 49,999 · Rs 89,999. International builds $750 / $1,800 / $4,500.</p>
         <p>Lead System plus more pages, abandoned-cart and follow-up flows, and a monthly enquiry report. AI chatbot / Python automation Rs 14,999–29,999.</p>
         <p><a class="textlink" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20please%20scope%20Growth%20for%20my%20business%20%E2%80%94%20from%20Rs%2029%2C999.">Get Growth scoped in writing →</a></p>
         <p class="small muted">From Rs 29,999 · quoted after discovery · 50% now, 50% at launch</p>
       </article>
     </div>
-    <p class="small muted" style="margin-top:14px"><strong>For clinics:</strong> WhatsApp Enquiry-to-Booking pilot — Rs 4,999, live in 5 days, 50% advance, 30-day fix warranty.</p>
+    <p class="small muted" style="margin-top:14px"><strong>For clinics:</strong> WhatsApp Enquiry-to-Booking pilot — Rs 4,999, live in 5 days — so the patient who messages at 11pm gets a reply in seconds and a booked slot, not silence until morning. 50% advance, 30-day fix warranty.</p>
     <p style="margin-top:10px"><a class="btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20want%20the%20Rs%204%2C999%20clinic%20pilot%20%E2%80%94%20live%20in%205%20days.">Book my clinic pilot — Rs 4,999 →</a></p>
     <p class="small muted">Live in 5 days · 50% advance only · 30-day fix warranty · no lock-in</p>
     <div class="drawer" id="pricing-drawer">
-      <button type="button" aria-expanded="false"><span>Every other step — free check, audits, Care, Agent Partner</span><span class="chev">▾</span></button>
-      <div class="drawer-body">
+      <button type="button" aria-expanded="false" aria-controls="drawer-pricing"><span>Every other step — free check, audits, Care, Agent Partner</span><span class="chev">▾</span></button>
+      <div class="drawer-body" id="drawer-pricing">
+        <div class="drawer-inner">
         <div class="ladder3d" role="list" aria-label="Full pricing ladder, lowest step to highest">
           <div class="step" role="listitem" style="--i:0"><span class="step-num">Step 0 · Free</span><h3>Free Enquiry-Leak Check</h3><p class="price">Free</p><p class="small muted">48 hours · I look at how enquiries reach you today — WhatsApp, Instagram, phone — and list where they leak, in priority order, with a fixed price for what each leak actually needs. Yours either way: keep it whether you hire me or not. Or run the <a href="https://swarnnim.github.io/freelancing-samples/lead-leak-checker/">free Lead Leak Checker</a> yourself, right now.</p></div>
           <div class="step" role="listitem" style="--i:1"><span class="step-num">Step 1 · 3 days</span><h3>Quick Audit</h3><p class="price">Rs 1,999</p><p class="small muted">One workflow mapped and costed, in a 1-page findings note you keep. Credited in full to the build. (International: $99.)</p></div>
@@ -654,6 +664,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
         </div>
         <p class="small muted">Intro quota: 2 clients per offer. The intro price ends permanently after the 2nd client, or on 31 Jan 2027 — whichever comes first. Prices above Rs 30,000 are agreed per deal. No discount below intro: scope is added instead, price is never cut. UPI for direct clients, shared only at the advance step. Platform orders follow platform escrow.</p>
         <p class="small muted">Prefer to pay per booked outcome instead of a fixed build? <a href="https://swarnnim.github.io/freelancing-samples/ppbo/">See the pay-per-booked-outcome offer →</a></p>
+        </div>
       </div>
     </div>
     <div class="terms">
@@ -757,6 +768,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
   </div>
 </section>
 
+</main>
 <footer>
   <div class="wrap">
     <p><strong>Swarnnim Agnihotri</strong> — AI Lead Systems</p>
@@ -902,7 +914,7 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     bookForm.addEventListener("submit", function(ev){
       ev.preventDefault();
       var bt = document.getElementById("btype"), wh = document.getElementById("where"), wn = document.getElementById("wanum");
-      var msg = "Hi Swarnnim, I want my 7-day launch date.\nBusiness type: " + (bt ? bt.value : "") +
+      var msg = "Hi Swarnnim, I'd like a build for my business.\nBusiness type: " + (bt ? bt.value : "") +
         "\nEnquiries reach me via: " + (wh ? wh.value : "") +
         "\nMy WhatsApp number: " + (wn ? wn.value : "");
       window.open("https://wa.me/918450060442?text=" + encodeURIComponent(msg), "_blank");
