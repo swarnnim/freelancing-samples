@@ -176,7 +176,11 @@ html.webgl-on #phoneOverlay .tour{pointer-events:auto}
 /* ---- ACT 02: Interactive Proof Stage — 260vh scrub, sticky 100vh viewport ---- */
 .act-proof{min-height:260vh;min-height:260svh;padding:0}
 #proof{justify-content:flex-start} /* FIX 19 Dec: .act centers the 100vh sticky child 864px down the 260vh section, so it only starts sticking after alcove 0 already deactivated — the Counter Flip link was reachable only in a ~180px scroll window. Top-align it so the sticky viewport covers the whole scrub. */
-.proof-sticky{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:24px 0} /* R10 fix 5: 76px padding pushed sticky content (~876px) + padding past the 959px viewport, so with justify-content:center + overflow:hidden the bottom items (proof-progress bars, hint, scores) were clipped — only ~10px slivers flashed during the sticky→release transition (visual re-check 5). 24px keeps the total ~924px < 959px. Mobile keeps its 12px rule. */
+.proof-sticky{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;padding:24px 0} /* R10 fix 6: flex-start (was center) — when the sticky content is
+   taller than the viewport, the top (heading, alcoves, tablist) is
+   shown and only the bottom (scores strip) clips, instead of
+   clipping top and bottom equally and pushing the tablist to the
+   bottom edge under the book-bar (visual re-check 6). R10 fix 5: 76px padding pushed sticky content (~876px) + padding past the 959px viewport, so with justify-content:center + overflow:hidden the bottom items (proof-progress bars, hint, scores) were clipped — only ~10px slivers flashed during the sticky→release transition (visual re-check 5). 24px keeps the total ~924px < 959px. Mobile keeps its 12px rule. */
 .alcoves{position:relative;min-height:340px;margin-top:28px}
 .alcove{position:absolute;inset:0;opacity:0;transform:translateX(48px) scale(.97);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
 .alcove.active{opacity:1;transform:none;pointer-events:auto}
@@ -219,10 +223,12 @@ html:active-view-transition .alcove{transition:none}
 .ba-head .ba-chip{margin-bottom:0} /* R8 visual fix 3: labels live in the head row now, outside the clip -- both fully visible at every divider position */
 .ba-body{position:relative;display:flex;touch-action:pan-y} /* R10 fix 5: flex row — each panel takes exactly its visible region; .ba keeps only border/radius/overflow */
 .ba-panel{min-width:0;overflow:hidden;padding:18px 18px 20px} /* R10 fix 5: min-width:0 lets the flex basis shrink below content width */
-.ba-after{flex:0 0 calc(100% - var(--ba,50%));background:#0d1f16;display:flex;flex-direction:column;align-items:flex-start}
+.ba-after{flex:0 0 calc(100% - var(--ba,50%));background:#0d1f16;display:flex;flex-direction:column;align-items:flex-start;padding-left:30px} /* R10 fix 6: 30px left padding clears the 44px divider knob (22px
+   reach either side of the divider); at 50% it overlapped the first
+   letter of "book it?" (visual re-check 6). */
 /* R8 visual fix 3: labels moved to .ba-head (outside the clip) -- the fix-2 chip rule is dead, removed */
 .ba-after p{width:100%;margin-top:13px} /* R10 fix 5: the 13px stagger is kept as spacing only — the reflow above, not the stagger, is what keeps baselines apart now, since each panel's lines wrap inside its own column and can no longer share a baseline with the other panel. */
-.ba-before{order:-1;flex:0 0 var(--ba,50%);background:#1f1214} /* R10 fix 5: order:-1 — AFTER precedes BEFORE in the DOM (it must paint under the divider knob's stacking context), so BEFORE needs explicit first position in the flex row, else the panels invert left/right. */
+.ba-before{order:-1;flex:0 0 var(--ba,50%);background:#1f1214;padding-right:30px} /* R10 fix 6: symmetric knob clearance on the BEFORE side. */ /* R10 fix 5: order:-1 — AFTER precedes BEFORE in the DOM (it must paint under the divider knob's stacking context), so BEFORE needs explicit first position in the flex row, else the panels invert left/right. */
 .ba-chip{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;padding:4px 10px;border-radius:999px;margin-bottom:10px}
 .ba-chip-before{background:#3a1216;color:#fda4af}
 .ba-chip-after{background:#0b3d24;color:#86efac}
@@ -2361,7 +2367,11 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
 </style>
 <script>
 /* show once the visitor has scrolled past the hero; hide while #book is
-   on screen (the form itself is the CTA there) or the footer is visible */
+   on screen (the form itself is the CTA there) or the footer is visible.
+   R10 fix 6: also hide while #proof is in view — the fixed bar sits
+   over the proof-progress tablist at the bottom of the viewport and
+   the bars are unclickable while covered (visual re-check 6). The
+   bar returns as soon as the proof section scrolls off. */
 var bar = document.getElementById("bookBar");
 function bookBarTick() {
   var pastHero = window.scrollY > window.innerHeight * 0.9;
@@ -2370,7 +2380,9 @@ function bookBarTick() {
   var ft = document.querySelector("footer");
   var fr = ft ? ft.getBoundingClientRect() : null;
   var footVisible = fr && fr.top < window.innerHeight && fr.bottom > 0;
-  bar.hidden = !(pastHero && !bookVisible && !footVisible);
+  var pr = document.getElementById("proof").getBoundingClientRect();
+  var proofVisible = pr.top < window.innerHeight && pr.bottom > 0;
+  bar.hidden = !(pastHero && !bookVisible && !footVisible && !proofVisible);
   var hud = document.getElementById("railHud");
   if (hud) hud.style.display = bar.hidden ? "" : "none";
 }
