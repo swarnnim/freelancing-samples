@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Missed-Call Cost Calculator for Clinics &amp; Local Businesses</title>
-<meta name="description" content="How much revenue does your clinic, gym, salon or real estate business lose every month to missed calls and unanswered WhatsApp enquiries? Run your own numbers — free, no sign-up, nothing leaves your browser.">
+<meta name="description" content="How much revenue does your clinic, gym, salon or real estate business lose every month to missed calls? Run your own numbers — free, no sign-up.">
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/leak-tools/calculator-missed-calls.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Swarnnim Agnihotri — WhatsApp Lead Systems">
 <meta property="og:title" content="Missed-Call Cost Calculator for Clinics &amp; Local Businesses">
-<meta property="og:description" content="How much revenue does your clinic, gym, salon or real estate business lose every month to missed calls and unanswered WhatsApp enquiries? Run your own numbers — free, no sign-up, nothing leaves your browser.">
+<meta property="og:description" content="How much revenue does your clinic, gym, salon or real estate business lose every month to missed calls? Run your own numbers — free, no sign-up.">
 <meta property="og:url" content="https://swarnnim.github.io/freelancing-samples/leak-tools/calculator-missed-calls.html">
 <meta property="og:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -17,9 +17,11 @@
 <meta property="og:image:alt" content="Missed-Call Cost Calculator for Clinics &amp; Local Businesses">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Missed-Call Cost Calculator for Clinics &amp; Local Businesses">
-<meta name="twitter:description" content="How much revenue does your clinic, gym, salon or real estate business lose every month to missed calls and unanswered WhatsApp enquiries? Run your own numbers — free, no sign-up, nothing leaves your browser.">
+<meta name="twitter:description" content="How much revenue does your clinic, gym, salon or real estate business lose every month to missed calls? Run your own numbers — free, no sign-up.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <style>
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b0f14;color:#e8eef4;line-height:1.55;padding:24px 16px}
   .wrap{max-width:680px;margin:0 auto}
@@ -118,7 +120,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
   "@type": "WebApplication",
   "name": "Missed-Call Cost Calculator",
   "url": "https://swarnnim.github.io/freelancing-samples/leak-tools/calculator-missed-calls.html",
-  "description": "How much revenue does your clinic, gym, salon or real estate business lose every month to missed calls and unanswered WhatsApp enquiries? Run your own numbers — free, no sign-up, nothing leaves your browser.",
+  "description": "How much revenue does your clinic, gym, salon or real estate business lose every month to missed calls? Run your own numbers — free, no sign-up.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires a modern web browser with JavaScript enabled",
@@ -141,9 +143,11 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
 <meta name="theme-color" content="#0b0f14">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <noscript><p style="padding:24px;max-width:640px;margin:0 auto">This tool needs JavaScript to run the maths — nothing leaves your browser.</p></noscript>
 <!-- ROUND7-3D-SCENE-START --><div class="scene" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><span class="beam"></span></div><!-- ROUND7-3D-SCENE-END -->
 <div class="wrap">
+<main id="main" tabindex="-1">
   <p class="back"><a href="index.html">&larr; All free tools</a></p>
   <h1>Missed-Call Cost Calculator</h1>
   <p class="sub">For clinics, gyms, salons, realtors &amp; coaching centres. Type in <b>your own numbers</b> — the maths runs in your browser and nothing is sent anywhere.</p>
@@ -186,6 +190,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
 
   <p class="note">Assumptions shown, not hidden: 30 days/month; a missed enquiry is assumed lost (the caller books elsewhere or forgets). If half your missed callers try again later, halve the number — it is still usually large. Breakeven = Rs 4,999 &divide; monthly loss, in days. This is an estimate from your own inputs, not a guarantee.</p>
 </div>
+</main>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = n => "Rs " + Math.round(n).toLocaleString("en-IN");

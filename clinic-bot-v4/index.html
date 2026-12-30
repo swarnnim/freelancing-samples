@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v4 | Swarnnim Agnihotri</title>
+<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v4</title>
 <meta name="description" content="Sample demo (v4) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff. All data is sample data.">
 <meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v4">
 <meta property="og:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
@@ -26,6 +26,8 @@
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <meta name="theme-color" content="#0b141a">
 <style>
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
   :root{
     --wa-header:#008069; --wa-bg:#efeae2;
     --bubble-bot:#fff; --bubble-user:#dcf8c6;
@@ -244,7 +246,9 @@
 </script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <noscript><p style="max-width:1180px;margin:0 auto;padding:16px 20px;color:#e9edef">This demo needs JavaScript enabled — the booking bot runs entirely in your browser.</p></noscript>
+<main id="main" tabindex="-1">
 <header class="demo-bar">
   <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v4</p>
   <h1>Book an appointment in under a minute — inside WhatsApp.</h1>
@@ -285,7 +289,7 @@
 
 <div class="stage">
   <!-- ================= phone mockup ================= -->
-  <div class="phone" role="main" aria-label="Sunrise Clinic WhatsApp booking bot demo">
+  <div class="phone" aria-label="Sunrise Clinic WhatsApp booking bot demo">
     <header class="chat-head">
       <button class="icon-btn" aria-label="Back">‹</button>
       <div class="avatar" aria-hidden="true">✚</div>
@@ -1771,6 +1775,18 @@ TRY_PROMPTS.forEach(p => {
   mainChips();
 })();
 </script>
+</main>
 <p class="fine" style="text-align:center;padding:24px 16px">Sample prepared by Swarnnim Agnihotri. No customer data is collected on this page.</p>
+<!-- R7: "Want one like this?" bar — every demo page links back to Sam. -->
+<div class="demo-cta" role="complementary" aria-label="Get a site like this">
+  <span>Like this demo? Yours goes live in 7 days — fixed price in writing.</span>
+  <a class="demo-cta-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20%E2%80%94%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get this WhatsApp agent for my clinic</a>
+  <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
+</div>
+<style>
+.demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:11px 20px;font-size:.92rem;white-space:nowrap}
+.demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:11px 12px}
+</style>
 </body>
 </html>

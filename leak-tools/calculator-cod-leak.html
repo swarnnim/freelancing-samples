@@ -20,6 +20,8 @@
 <meta name="twitter:description" content="How much does your D2C store lose every month to COD returns (RTO) and abandoned carts? Enter your own numbers — free, no sign-up, nothing leaves your browser.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <style>
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0b0f14;color:#e8eef4;line-height:1.55;padding:24px 16px}
   .wrap{max-width:680px;margin:0 auto}
@@ -141,9 +143,11 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
 <meta name="theme-color" content="#0b0f14">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <noscript><p style="padding:24px;max-width:640px;margin:0 auto">This tool needs JavaScript to run the maths — nothing leaves your browser.</p></noscript>
 <!-- ROUND7-3D-SCENE-START --><div class="scene" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><span class="beam"></span></div><!-- ROUND7-3D-SCENE-END -->
 <div class="wrap">
+<main id="main" tabindex="-1">
   <p class="back"><a href="index.html">&larr; All free tools</a></p>
   <h1>COD &amp; Abandoned-Cart Leak Calculator</h1>
   <p class="sub">For D2C sellers on Shopify, WooCommerce and Instagram shops. Your numbers, your browser — nothing is sent anywhere.</p>
@@ -183,6 +187,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
 
   <p class="note">Assumptions shown, not hidden: RTO loss = returned COD orders &times; (shipping lost + half the order value tied up in reverse logistics and re-shipping — adjust shipping if your courier charges differ). Cart recovery = checkouts started &times; abandonment &times; recovery % &times; order value, where checkouts started is estimated from orders &divide; (1 &minus; abandonment). Edit the recovery % to match your own experience. Estimates from your own inputs, not guarantees.</p>
 </div>
+</main>
 <script>
   const $ = id => document.getElementById(id);
   const fmt = n => "Rs " + Math.round(n).toLocaleString("en-IN");

@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex, follow">
 <title>Tender Hunter — GeM Tender Matcher + Bid Drafter (Demo)</title>
 <style>
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 1024px; margin: 2em auto; padding: 0 1em calc(140px + env(safe-area-inset-bottom)); color: #1a1a1a; line-height: 1.45; }
   h1 { font-size: 1.6em; margin-bottom: .2em; }
   .sub { color: #555; margin-top: 0; }
@@ -32,6 +34,8 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<main id="main" tabindex="-1">
 <h1>Tender Hunter — GeM Tender Matcher + Bid Drafter</h1>
 <p class="sub">Small firms miss tenders they could win because reading every tender document takes hours. Tender Hunter watches new tenders, reads the document, flags disqualifiers, scores bid-readiness 0–100 and drafts the bid — cover letter, compliance checklist and annexures included. Deterministic rules only: every number in an output comes from the tender text or the firm profile.</p>
 
@@ -57,6 +61,7 @@
 
 <h2>Match results</h2>
 <div class="tscroll"><table id="matches"><thead><tr><th>Tender</th><th>Score</th><th>Eligible</th><th>Band</th><th>Disqualifiers / missing</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p id="thStatus" role="status" class="muted"></p>
 
 <h2>Draft bid</h2>
 <div id="draft"><p>Pick a tender above and click &ldquo;Draft bid&rdquo;.</p></div>
@@ -332,6 +337,7 @@ function loadMatches() {
   document.querySelectorAll("#matches [data-draft]").forEach(function (btn) {
     btn.addEventListener("click", function () { loadDraft(btn.getAttribute("data-draft")); });
   });
+  document.getElementById("thStatus").textContent = matches.filter(function (m) { return m.eligible; }).length + " of " + matches.length + " tenders eligible for " + firm.name + ".";
   markStep(1);
 }
 function loadDraft(tenderId) {
@@ -374,6 +380,7 @@ function loadReport() {
     "<p>Score bands — READY: " + bands.ready + ", NEAR-READY: " + bands.near +
     ", NOT READY: " + bands.not + ".</p>" +
     "<p class=\"muted\">" + esc(r.fictional_notice) + "</p>";
+  document.getElementById("thStatus").textContent = "Report: " + r.eligible_count + " of " + r.total_tenders + " tenders eligible; best match " + r.best_match.tender_id + " at " + r.best_match.readiness_score + "/100.";
   markStep(3);
 }
 function init() {
@@ -394,10 +401,11 @@ function init() {
 }
 init();
 </script>
+</main>
 <!-- R7: "Want one like this?" bar — every demo page links back to Sam. -->
 <div class="demo-cta" role="complementary" aria-label="Get a site like this">
   <span>Like this demo? Yours goes live in 7 days — fixed price in writing.</span>
-  <a class="demo-cta-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20Tender%20Hunter%20demo%20and%20want%20one%20like%20it.">Get mine — WhatsApp me</a>
+  <a class="demo-cta-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20Tender%20Hunter%20demo%20and%20want%20one%20like%20it.">Get one like this for my business</a>
   <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
 </div>
 <style>

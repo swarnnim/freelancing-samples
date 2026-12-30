@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v5 | Swarnnim Agnihotri</title>
-<meta name="description" content="Sample demo (v5) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff, 5-min slot hold. All data is sample data.">
+<title>Sunrise Clinic — WhatsApp Booking Bot · Demo v5</title>
+<meta name="description" content="Sample demo (v5) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff, 5-min slot hold.">
 <meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v5">
-<meta property="og:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
+<meta property="og:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers and human handoff.">
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -22,10 +22,12 @@
 <meta property="og:image:alt" content="WhatsApp AI agent by Swarnnim Agnihotri — sample first, fixed price">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v5">
-<meta name="twitter:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
+<meta name="twitter:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers and human handoff.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <meta name="theme-color" content="#0b141a">
 <style>
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
   :root{
     --wa-header:#008069; --wa-bg:#efeae2;
     --bubble-bot:#fff; --bubble-user:#dcf8c6;
@@ -231,7 +233,7 @@
   "@type": "WebApplication",
   "name": "Sunrise Clinic — WhatsApp Booking Bot · Demo v5",
   "url": "https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/",
-  "description": "Sample demo (v5) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff, 5-min slot hold. All data is sample data.",
+  "description": "Sample demo (v5) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff, 5-min slot hold.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires a modern web browser with JavaScript enabled",
@@ -245,7 +247,9 @@
 </script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <noscript><p style="max-width:1180px;margin:0 auto;padding:16px 20px;color:#e9edef">This demo needs JavaScript enabled — the booking bot runs entirely in your browser.</p></noscript>
+<main id="main" tabindex="-1">
 <header class="demo-bar">
   <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v5</p>
   <h1>Book an appointment in under a minute — inside WhatsApp.</h1>
@@ -286,7 +290,7 @@
 
 <div class="stage">
   <!-- ================= phone mockup ================= -->
-  <div class="phone" role="main" aria-label="Sunrise Clinic WhatsApp booking bot demo">
+  <div class="phone" aria-label="Sunrise Clinic WhatsApp booking bot demo">
     <header class="chat-head">
       <button class="icon-btn" aria-label="Back">‹</button>
       <div class="avatar" aria-hidden="true">✚</div>
@@ -1851,6 +1855,7 @@ TRY_PROMPTS.forEach(p => {
   ]);
 })();
 </script>
+</main>
 <p class="fine" style="text-align:center;padding:24px 16px">Sample prepared by Swarnnim Agnihotri. No customer data is collected on this page.</p>
 </body>
 </html>

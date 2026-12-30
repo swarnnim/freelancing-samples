@@ -7,6 +7,8 @@
 <meta name="description" content="A 60-second interactive demo: first you play the customer messaging a business on WhatsApp, then you flip the counter and see exactly what the owner sees">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <style>
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
   :root{
     --bg:#0a0f0d; --card:#121a17; --card2:#0f1513; --ink:#eef5f0; --muted:#9db3a8;
     --line:#223029; --green:#25d366; --green-d:#0f766e; --violet:#7c5cff; --amber:#f5a623;
@@ -219,8 +221,10 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 <meta name="theme-color" content="#070A09">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <noscript><p style="padding:24px;max-width:640px;margin:0 auto">This demo needs JavaScript — the flip, the 60-second clock and the chat all run in your browser. The pricing and FAQ on this page still work without it.</p></noscript>
 <canvas id="fx" aria-hidden="true"></canvas>
+<main id="main" tabindex="-1">
 <div class="wrap">
 <header>
   <span class="eyebrow">New demo concept · Round 6 · Inventor lane 2</span>
@@ -232,7 +236,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 <div class="honest"><b>Honest labels:</b> sample business, sample prices, sample slots — no real booking, order or message is made. Reply-time bars use published research (cited below), not this demo's clients. The money figure is an <b>illustration from your own slider inputs</b> under stated assumptions — not a promise.</div>
 
 <div class="steps" id="steps" aria-label="Demo progress">
-  <div class="step on" id="st1"><span class="n">1</span> Pick a business</div>
+  <div class="step on" id="st1" aria-current="step"><span class="n">1</span> Pick a business</div>
   <div class="step" id="st2"><span class="n">2</span> Play the customer</div>
   <div class="step" id="st3"><span class="n">3</span> Flip — be the owner</div>
   <div class="step clock" title="Counts down from your first tap">⏱ <b id="clock">60</b>s left</div>
@@ -379,6 +383,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 
 <p class="fine">Built by Swarnnim Agnihotri (Sam10) — demo concept “The Counter Flip”, Round 6 Inventor lane 2, 19 Dec 2026. The 0.85s flip runs on GSAP 3.12 (free CDN, CSS fallback if it fails); everything else is a single file, no tracking, no data sent anywhere. All businesses, people, prices, slots and results are fictional samples. The agent in this demo is a small keyword script — a production build connects to the business's real calendar, catalogue and WhatsApp number.</p>
 </div>
+</main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
@@ -435,7 +440,7 @@ function nowTime(){const d=new Date();let h=d.getHours(),m=String(d.getMinutes()
 function startClock(){ if(startedAt) return; startedAt=Date.now();
   clockInt=setInterval(()=>{const el=Math.floor((Date.now()-startedAt)/1000); secsLeft=Math.max(0,60-el); $("clock").textContent=secsLeft;
     if(secsLeft===0){clearInterval(clockInt); $("clock").textContent="0";}},500);}
-function markStep(n){[1,2,3].forEach(i=>{const el=$("st"+i); el.classList.remove("on"); if(i<n) el.classList.add("done");}); if(n<=3) $("st"+n).classList.add("on");}
+function markStep(n){[1,2,3].forEach(i=>{const el=$("st"+i); el.classList.remove("on"); el.removeAttribute("aria-current"); if(i<n) el.classList.add("done");}); if(n<=3){$("st"+n).classList.add("on");$("st"+n).setAttribute("aria-current","step");}}
 function addMsg(text, who, card){
   const d=document.createElement("div"); d.className="msg "+who;
   if(card){ d.classList.add("card-msg"); d.innerHTML='<div class="cbody"><b>'+card.title+'</b><br>'+card.body+'</div><div class="cfoot">Sample confirmation — nothing was booked for real</div>'; }
@@ -662,7 +667,7 @@ $("dlBtn").onclick=()=>{ const blob=new Blob([summaryText()+"\n\nAssumptions: mo
 <!-- R7: "Want one like this?" bar — every demo page links back to Sam. -->
 <div class="demo-cta" role="complementary" aria-label="Get a site like this">
   <span>Like this demo? Yours goes live in 7 days — fixed price in writing.</span>
-  <a class="demo-cta-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20Counter%20Flip%20demo%20and%20want%20one%20like%20it.">Get mine — WhatsApp me</a>
+  <a class="demo-cta-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20Counter%20Flip%20demo%20and%20want%20one%20like%20it.">Get one like this for my business</a>
   <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
 </div>
 <style>

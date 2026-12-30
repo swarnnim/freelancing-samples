@@ -20,6 +20,8 @@
 <meta name="twitter:description" content="Try the Sunrise Clinic WhatsApp booking bot: pick a service, doctor and slot, then confirm in under a minute. Free interactive demo, no sign-up.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <style>
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
   :root{
     --wa-header:#008069; --wa-bg:#efeae2; --wa-bg-dark:#0b141a;
     --bubble-bot:#fff; --bubble-user:#dcf8c6; --bubble-user-dark:#005c4b;
@@ -280,6 +282,8 @@
 </script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<main id="main" tabindex="-1">
 <header class="demo-bar">
   <nav class="crumbs" aria-label="Breadcrumb"><ol>
     <li><a href="https://swarnnim.github.io/freelancing-samples/">Home</a></li>
@@ -289,6 +293,8 @@
   <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample)</p>
   <h1>Book an appointment in under a minute — inside WhatsApp.</h1>
   <p>Try it: pick a service, a doctor and a slot, then confirm. The bot holds your slot for 5 minutes, sends a calendar file, and reminds you 24&nbsp;hrs and 2&nbsp;hrs before the visit. Anything sensitive goes to a human — the bot never gives medical advice.</p>
+<p class="demo-try"><strong>Try this in under a minute:</strong> 1 · Pick a service → 2 · Pick a doctor and a slot → 3 · Confirm — see the 5-minute hold, calendar file and reminders.</p>
+<style>.demo-try{max-width:1180px;margin:8px auto 0;padding:0 20px;font-size:14px}</style>
   <p style="margin-top:14px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get this for my clinic →</a></p>
   <div class="proof-strip" aria-label="Measured results">
     <span class="proof-chip">Intent detection <b>0.967</b> · fresh holdout</span>
@@ -299,7 +305,7 @@
   </div>
   <div class="top-actions"><button class="btn" id="voiceToggleBtn" aria-pressed="false" title="Read bot replies aloud (browser speech synthesis)">🔊 Voice replies: off</button></div>
 </header>
-<div class="phone" role="main" aria-label="Sunrise Clinic WhatsApp booking bot demo">
+<div class="phone" aria-label="Sunrise Clinic WhatsApp booking bot demo">
   <header class="chat-head">
     <button class="icon-btn" aria-label="Back" title="Back to the start of the chat" onclick="document.getElementById('msgs').scrollTop=0">‹</button>
     <div class="avatar" aria-hidden="true">✚</div>
@@ -1774,6 +1780,7 @@ function moreChips(){
   bootChips();
 })();
 </script>
+</main>
 <!-- R7: "Want one like this?" bar — every demo page links back to Sam. -->
 <div class="demo-cta" role="complementary" aria-label="Get a site like this">
   <span>Like this demo? Yours goes live in 7 days — fixed price in writing.</span>
