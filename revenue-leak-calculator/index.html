@@ -141,8 +141,8 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
 </header>
 
 <div class="tabs" role="tablist">
-  <button class="tab active" id="tab-clinic" onclick="switchTab('clinic')" role="tab" aria-selected="true">🏥 Clinic — No-Show Leak</button>
-  <button class="tab" id="tab-d2c" onclick="switchTab('d2c')" role="tab" aria-selected="false">📦 D2C — COD Return (RTO) Leak</button>
+  <button class="tab active" id="tab-clinic" onclick="switchTab('clinic')" role="tab" aria-selected="true" aria-controls="panel-clinic" tabindex="0">🏥 Clinic — No-Show Leak</button>
+  <button class="tab" id="tab-d2c" onclick="switchTab('d2c')" role="tab" aria-selected="false" aria-controls="panel-d2c" tabindex="-1">📦 D2C — COD Return (RTO) Leak</button>
 </div>
 
 <!-- ================= CLINIC PANEL ================= -->
@@ -484,9 +484,27 @@ function switchTab(which){
   $("tab-d2c").classList.toggle("active", which === "d2c");
   $("tab-clinic").setAttribute("aria-selected", which === "clinic" ? "true" : "false");
   $("tab-d2c").setAttribute("aria-selected", which === "d2c" ? "true" : "false");
+  $("tab-clinic").setAttribute("tabindex", which === "clinic" ? "0" : "-1");
+  $("tab-d2c").setAttribute("tabindex", which === "d2c" ? "0" : "-1");
   $("panel-clinic").classList.toggle("active", which === "clinic");
   $("panel-d2c").classList.toggle("active", which === "d2c");
 }
+
+/* Round 12: APG tab keyboard support (Arrow/Home/End + roving tabindex).
+   The proof-progress tabs on index.html already do this; this copies them. */
+document.querySelector(".tabs").addEventListener("keydown", function(e){
+  var tabs=[$("tab-clinic"),$("tab-d2c")];
+  var i=tabs.indexOf(document.activeElement);
+  var next=null;
+  if(e.key==="ArrowRight") next=(i+1)%tabs.length;
+  else if(e.key==="ArrowLeft") next=(i-1+tabs.length)%tabs.length;
+  else if(e.key==="Home") next=0;
+  else if(e.key==="End") next=tabs.length-1;
+  if(next===null) return;
+  e.preventDefault();
+  tabs[next].focus();
+  switchTab(next===0 ? "clinic" : "d2c");
+});
 
 calcClinic();
 calcD2c();

@@ -295,7 +295,7 @@
   <p>Try it: pick a service, a doctor and a slot, then confirm. The bot holds your slot for 5 minutes, sends a calendar file, and reminds you 24&nbsp;hrs and 2&nbsp;hrs before the visit. Anything sensitive goes to a human — the bot never gives medical advice.</p>
 <p class="demo-try"><strong>Try this in under a minute:</strong> 1 · Pick a service → 2 · Pick a doctor and a slot → 3 · Confirm — see the 5-minute hold, calendar file and reminders.</p>
 <style>.demo-try{max-width:1180px;margin:8px auto 0;padding:0 20px;font-size:14px}</style>
-  <p style="margin-top:14px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get this for my clinic →</a></p>
+  <p style="margin-top:14px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get this booking bot for my clinic →</a></p>
   <div class="proof-strip" aria-label="Measured results">
     <span class="proof-chip">Intent detection <b>0.967</b> · fresh holdout</span>
     <span class="proof-chip">Human handoff recall <b>1.0</b></span>
@@ -815,7 +815,7 @@ async function confirmCard(){
       <button class="btn" onclick="window.open('https://maps.google.com/?q=Sunrise+Clinic+CG+Road+Ahmedabad','_blank')">📍 Directions</button>
       <button class="btn" onclick="rescheduleFlow()">↻ Reschedule</button>
       <button class="btn" style="color:var(--danger);border-color:var(--danger)" onclick="cancelFlow()">✕ Cancel</button>
-    </div></div>`);
+    </div><div style="padding:0 14px 14px;text-align:center"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20%E2%80%94%20please%20send%20me%20a%20sample%20for%20my%20clinic" target="_blank" rel="noopener">Want this bot for your clinic? Get it →</a></div></div>`);
   setChips([
     {label:'👍 All good', act:()=>botSay('Done! We will remind you 24 hrs and 2 hrs before your visit. See you soon! 🙏', 800)},
     {label:'↻ Reschedule', act:()=>rescheduleFlow()},

@@ -249,10 +249,10 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
       <h2>Step 1 — Whose counter is this?</h2>
       <p class="hint">Pick the business closest to yours. The chat, prices and follow-up change with it — the agent is the same idea in every niche.</p>
       <div class="niches" id="niches" role="group" aria-label="Business type">
-        <button class="niche on" data-niche="clinic"><span class="ic">🏥</span><b>Clinic</b><span>Appointments, reminders, no-shows</span></button>
-        <button class="niche" data-niche="coaching"><span class="ic">🎓</span><b>Coaching class</b><span>Batch enquiry, fees, demo class</span></button>
-        <button class="niche" data-niche="d2c"><span class="ic">🛍️</span><b>D2C store</b><span>COD confirm, order status, returns</span></button>
-        <button class="niche" data-niche="realtor"><span class="ic">🏠</span><b>Realtor</b><span>Site visit, price, availability</span></button>
+        <button class="niche on" data-niche="clinic" aria-pressed="true"><span class="ic">🏥</span><b>Clinic</b><span>Appointments, reminders, no-shows</span></button>
+        <button class="niche" data-niche="coaching" aria-pressed="false"><span class="ic">🎓</span><b>Coaching class</b><span>Batch enquiry, fees, demo class</span></button>
+        <button class="niche" data-niche="d2c" aria-pressed="false"><span class="ic">🛍️</span><b>D2C store</b><span>COD confirm, order status, returns</span></button>
+        <button class="niche" data-niche="realtor" aria-pressed="false"><span class="ic">🏠</span><b>Realtor</b><span>Site visit, price, availability</span></button>
       </div>
       <div class="bizline" id="bizline"></div>
 
@@ -325,7 +325,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
           </div>
         </div>
         <!-- BACK: owner view -->
-        <div class="face back">
+        <div class="face back" inert aria-hidden="true">
           <div class="owner" aria-label="Owner dashboard demo">
             <div class="owner-head"><b>📋 Owner view — the same conversation</b><span id="ownerSub">Sunrise Clinic · today · sample data only</span></div>
             <div class="owner-body">
@@ -455,12 +455,12 @@ function typing(cb, delay){
 function setChips(list){ chipsEl.innerHTML=""; list.forEach(c=>{const b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=c; b.onclick=()=>sendUser(c); chipsEl.appendChild(b);}); }
 function loadNiche(key, resetChat){
   niche=key; const N=NICHES[key];
-  document.querySelectorAll(".niche").forEach(b=>b.classList.toggle("on", b.dataset.niche===key));
+  document.querySelectorAll(".niche").forEach(b=>{b.classList.toggle("on", b.dataset.niche===key);b.setAttribute("aria-pressed", b.dataset.niche===key ? "true" : "false");});
   $("avatar").textContent=N.icon; $("bizName").textContent=N.name; $("bizStatus").textContent=N.status; $("bizline").innerHTML=N.line;
   $("ownerSub").textContent=N.name.replace(" — sample","")+" · today · sample data only";
   $("raceFast").textContent="~8 sec";
   if(resetChat!==false){ chat.innerHTML=""; booked=false; flipDone=false; firstReplyMs=null;
-    $("flipBtn").disabled=true; $("resultCard").hidden=true; $("flipper").classList.remove("flipped");
+    $("flipBtn").disabled=true; $("resultCard").hidden=true; $("flipper").classList.remove("flipped"); syncFaces();
     addMsg(N.greet,"bot"); setChips(N.chips); markStep(2); }
   try{ const u=new URL(location.href); u.searchParams.set("niche",key); history.replaceState(null,"",u); }catch(e){}
 }
@@ -548,8 +548,18 @@ var cam = { z: 4.4 };
 function applyCam() {
   if (window.gsap) gsap.set("#flipper", { z: (4.4 - cam.z) * 200 });
 }
+/* Round 12: the inactive face is backface-hidden (paint-only) — it stays
+   tabbable and announced unless inert. Sync inert + aria-hidden with the
+   flip state so keyboard/AT users only ever reach the visible face. */
+function syncFaces(){
+  var flipped=$("flipper").classList.contains("flipped");
+  var f=document.querySelector(".face.front"), b=document.querySelector(".face.back");
+  if(f){ if(flipped){f.setAttribute("inert","");f.setAttribute("aria-hidden","true");} else {f.removeAttribute("inert");f.setAttribute("aria-hidden","false");} }
+  if(b){ if(flipped){b.removeAttribute("inert");b.setAttribute("aria-hidden","false");} else {b.setAttribute("inert","");b.setAttribute("aria-hidden","true");} }
+}
 function flipTo(angle, done) {
   $("flipper").classList.toggle("flipped", angle === 180);
+  syncFaces();
   if (window.gsap) {
     var tl = gsap.timeline({ onComplete: done || undefined });
     tl.to("#flipper", { rotationY: angle, duration: 0.85, ease: "power2.inOut" }, 0);
@@ -561,7 +571,7 @@ applyCam();
 $("flipBtn").onclick=()=>{ startClock(); flipTo(180); flipDone=true;
   if(booked!==true){ fillOwner(); }
   setTimeout(()=>$("flipBack").focus(),850); };
-$("flipBack").onclick=()=>flipTo(0);
+$("flipBack").onclick=()=>{ flipTo(0); setTimeout(()=>$("flipBtn").focus(),850); };
 $("resetBtn").onclick=()=>{ clearInterval(clockInt); startedAt=null; secsLeft=60; $("clock").textContent="60"; $("replyPill").textContent="⏱ reply: —"; if(window.gsap){ gsap.set("#flipper",{rotationY:0,z:0}); cam.z=4.4; applyCam(); } loadNiche(niche); markStep(1); };
 $("copyBtn").onclick=async()=>{ try{ await navigator.clipboard.writeText(summaryText()); $("copyBtn").textContent="✓ Copied — paste it anywhere"; setTimeout(()=>$("copyBtn").textContent="📋 Copy my 60-second result",2500);}catch(e){ alert(summaryText()); } };
 $("dlBtn").onclick=()=>{ const blob=new Blob([summaryText()+"\n\nAssumptions: monthly value = enquiries/day x 30 x share-lost x conversion x avg value. Share-lost default 23% = HBR 2011 audit share never replied. Sources in the demo page footer.\n"],{type:"text/markdown"});

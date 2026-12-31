@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Sitemap — 43 URLs (updated 30 Dec 2026, Round 11 Lane 5).
+<!-- Sitemap — 43 URLs (updated 31 Dec 2026, Round 12 Lane 5).
      REMOVED: blutui-demo/ + the 10 *-demo stub pages added 21 Dec — all 11
      carry <meta name="robots" content="noindex, follow"> and must not be
      listed (the old header claimed them "deliberately excluded" while
@@ -11,7 +11,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/ppbo/</loc>
@@ -43,23 +43,23 @@
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/clinic-bot-demo/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/clinic-bot-demo-v5/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/clinic-bot-v4/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/lead-leak-checker/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/ai-lead-agent/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/dr-prapti-dental/</loc>
@@ -83,7 +83,7 @@
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/sip-station/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/dr-aum-soni-skin/</loc>
@@ -119,27 +119,27 @@
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/pet-care/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/skin-clinic/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/ideas/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/counter-flip-demo/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/replygap-replay/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/revenue-leak-calculator/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/leak-tools/</loc>
@@ -155,7 +155,7 @@
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/leak-tools/grader-whatsapp-health.html</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://swarnnim.github.io/freelancing-samples/innovator/configurator.html</loc>

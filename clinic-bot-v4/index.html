@@ -6,7 +6,7 @@
 <title>Sunrise Clinic — WhatsApp Booking Bot · Demo v4</title>
 <meta name="description" content="Sample demo (v4) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff. All data is sample data.">
 <meta property="og:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v4">
-<meta property="og:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
+<meta property="og:description" content="Sample demo (v4) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff. All data is sample data.">
 <link rel="canonical" href="https://swarnnim.github.io/freelancing-samples/clinic-bot-v4/">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="WhatsApp AI agent by Swarnnim Agnihotri — sample first, fixed price">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sunrise Clinic — WhatsApp Booking Bot · Demo v4">
-<meta name="twitter:description" content="Book, reschedule or cancel a clinic appointment inside WhatsApp — live demo with a 5-minute slot hold, grounded fees, contact answers, human handoff, and a chat that survives a reload. Sample data only.">
+<meta name="twitter:description" content="Sample demo (v4) of a clinic WhatsApp booking bot: booking, reschedule, cancel, fees, doctors, hours, emergency handoff. All data is sample data.">
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <meta name="theme-color" content="#0b141a">
 <style>
@@ -253,6 +253,8 @@
   <p class="eyebrow">Live interactive demo · Sunrise Clinic (sample) · Demo v4</p>
   <h1>Book an appointment in under a minute — inside WhatsApp.</h1>
   <p>Try it: pick a service, a doctor and a slot, then confirm. The bot holds your slot for 5 minutes, sends a calendar file, and reminds you 24&nbsp;hrs and 2&nbsp;hrs before the visit. Reschedule, cancel, check your booking or trigger an emergency handoff — anything sensitive goes to a human; the bot never gives medical advice and never invents a price or a time. Reload the page mid-booking and the chat picks up where you left off — your conversation, slot hold and booking are saved in this browser only.</p>
+  <p class="demo-try"><strong>Try this in under a minute:</strong> 1 · Pick a service → 2 · Pick a doctor and a slot → 3 · Confirm — see the 5-minute hold, calendar file and reminders.</p>
+  <style>.demo-try{max-width:1180px;margin:8px auto 0;padding:0 20px;font-size:14px}</style>
   <div class="proof-strip" aria-label="Measured results">
     <span class="proof-chip">Intent detection <b>1.0</b> · fresh holdout (HOLDOUT10, 40 items, 19 Dec 2026)</span>
     <span class="proof-chip">Action correctness <b>0.925</b> · fresh holdout, worst of 3 runs</span>
@@ -261,7 +263,7 @@
     <span class="proof-chip">Human handoff <b>3/3</b> reached, incl. emergency</span>
     <span class="proof-chip">Sample data only — no real booking is made</span>
   </div>
-  <p style="margin-top:14px"><a class="escape-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get this for my clinic →</a></p>
+  <p style="margin-top:14px"><a class="escape-btn" href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get this booking bot for my clinic →</a></p>
   <section class="proves" aria-label="What this demo proves">
     <h2>What this demo proves</h2>
     <ul>
@@ -1314,7 +1316,8 @@ function bookingCardHtml(b, title) {
     '<button class="btn primary" onclick="downloadICS()">📅 Add to Calendar</button>' +
     '<button class="btn" onclick="window.open(\'' + CLINIC.mapUrl + '\',\'_blank\')">📍 Directions</button>' +
     '<button class="btn" onclick="startReschedule()">↻ Reschedule</button>' +
-    '<button class="btn danger" onclick="startCancel()">✕ Cancel</button></div></div>';
+    '<button class="btn danger" onclick="startCancel()">✕ Cancel</button></div>' +
+    '<div style="padding:0 14px 14px;text-align:center"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20%E2%80%94%20please%20send%20me%20a%20sample%20for%20my%20clinic" target="_blank" rel="noopener">Want this bot for your clinic? Get it →</a></div></div>';
 }
 window.downloadICS = function () {
   const b = state.booking; if (!b) return;
