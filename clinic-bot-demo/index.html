@@ -106,19 +106,34 @@
       width:120px;height:26px;background:#1f2c34;border-radius:0 0 16px 16px;z-index:5}
   }
   /* ---------- header ---------- */
-  .chat-head{background:var(--wa-header);color:#fff;display:flex;align-items:center;
-    gap:10px;padding:46px 12px 10px}
+  .chat-head{background:var(--wa-header);color:#fff;display:flex;align-items:center;flex-wrap:wrap;
+    gap:8px;padding:46px 12px 10px}
   @media(min-width:520px){.chat-head{padding-top:12px}}
+  /* R13: at desktop width the name + verified tick and the status line each
+     sit on one line (F1); the header now has room for them, see lane file. */
+  @media(min-width:520px){.chat-head .who b,.chat-head .who span{white-space:nowrap}}
   .avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
     font-size:22px;font-weight:700;color:#fff;
     background:linear-gradient(135deg,#00a884,#008069 55%,#075e54)}
   .chat-head .who{flex:1;min-width:0}
   .chat-head .who b{font-size:16px;display:flex;align-items:center;gap:4px}
   .tick{color:#53bdeb;font-size:13px}
-  .chat-head .who span{font-size:12.5px;opacity:.85}
+  .chat-head .who span{font-size:12px;opacity:.85}
   .icon-btn{background:none;border:none;color:#fff;font-size:19px;cursor:pointer;
     padding:8px;border-radius:50%}
+  /* Round 13: 24px target-size floor (WCAG 2.5.8) for the header icon buttons.
+     The narrow Back "‹" glyph is ~6px wide, so padding alone leaves the button
+     ~22px wide today (~14px after Lane 8's F1d shrink) — it passes today only
+     via the spacing exception (no adjacent targets). A 24px floor removes the
+     reliance; the other three icons already exceed it, and the floor costs at
+     most ~10px of the ~32px slack in Lane 8's row-1 fit, so the name + status
+     still fit (status ~144px against ~166px available at 390px). */
+  .chat-head .icon-btn{min-width:24px;min-height:24px}
   .icon-btn:hover{background:rgba(255,255,255,.14)}
+  /* R13 (F1): smaller header icon buttons so the clinic name + status fit
+     on one row at 390px. Speak buttons inside bubbles are not in
+     .chat-head, so they keep their own inline sizes. */
+  .chat-head .icon-btn{padding:4px;font-size:18px}
   /* ---------- messages ---------- */
   .msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;
     scroll-behavior:smooth}
@@ -129,7 +144,7 @@
   .row .mini-av{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
     font-size:13px;color:#fff;background:linear-gradient(135deg,#00a884,#075e54)}
   .bubble{padding:8px 10px 6px;border-radius:12px;font-size:15px;line-height:1.45;
-    box-shadow:0 1px 1px rgba(0,0,0,.14);position:relative;white-space:pre-wrap}
+    box-shadow:0 1px 1px rgba(0,0,0,.14);position:relative;white-space:pre-wrap;overflow-wrap:anywhere}
   .bubble.bot{background:var(--bubble-bot);border-top-left-radius:4px}
   .bubble.user{background:var(--bubble-user);border-top-right-radius:4px}
   .bubble .time{font-size:10.5px;color:var(--muted);float:right;margin:8px 0 0 8px}
@@ -138,6 +153,15 @@
   @keyframes slideInR{from{opacity:0;transform:translateY(8px) translateX(8px)}to{opacity:1;transform:none}}
   .row.bot{animation:slideInL .22s ease-out}
   .row.user{animation:slideInR .22s ease-out}
+  /* R13: honour the visitor's reduce-motion setting — messages appear
+     without sliding, scrolling jumps instead of gliding, the mic stops
+     pulsing (web.dev prefers-reduced-motion guide). Nothing changes for
+     visitors who have not asked for less motion. */
+  @media (prefers-reduced-motion: reduce){
+    .row.bot,.row.user{animation:none}
+    .msgs{scroll-behavior:auto}
+    .round.mic.listening{animation:none}
+  }
   /* typing indicator */
   .typing{display:inline-flex;gap:4px;padding:12px 14px;background:#fff;border-radius:12px;
     border-top-left-radius:4px;box-shadow:0 1px 1px rgba(0,0,0,.14)}
@@ -181,7 +205,7 @@
   .day b{display:block;font-size:14px}.day span{font-size:11.5px;opacity:.8}
   .day.sel span{opacity:1}
   /* ---------- quick replies + composer ---------- */
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
   .chip{flex:0 0 auto;border:1.5px solid var(--accent-dark);color:var(--accent-dark);background:#fff;
     border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;
     min-height:44px}
@@ -199,9 +223,10 @@
   .round.mic[aria-pressed="true"]{outline:2px solid #d92d20;outline-offset:2px}
   @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,45,32,.25)}}
   .debug{font-size:11px;color:var(--muted);padding:2px 12px 6px;background:var(--wa-bg)}
+  .debug.hidden{display:none}
   /* language toggle in header */
   .lang-toggle{display:flex;gap:2px;background:rgba(255,255,255,.16);
-    border-radius:16px;padding:2px}
+    border-radius:16px;padding:2px;margin-left:auto}
   .lang-toggle button{border:none;background:transparent;color:#fff;
     font-size:11.5px;font-weight:700;padding:5px 8px;border-radius:14px;
     cursor:pointer;min-height:28px}
@@ -311,6 +336,7 @@
     <div class="avatar" aria-hidden="true">✚</div>
     <div class="who"><b>Sunrise Clinic <span class="tick" title="Verified">✔</span></b>
       <span id="presence" role="status">online · replies instantly</span></div>
+    <div aria-hidden="true" style="flex-basis:100%;height:0"></div>
     <div class="lang-toggle" role="group" aria-label="Language / भाषा">
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
       <button type="button" data-lang="hinglish" aria-pressed="false">Hinglish</button>
@@ -337,7 +363,7 @@
 
   <div id="sr-status" class="sr-only" aria-live="polite"></div>
   <div class="chips" id="chips" role="group" aria-label="Quick replies"></div>
-  <div class="debug" id="debug">intent: — · confidence: —</div>
+  <div class="debug hidden" id="debug">intent: — · confidence: —</div>
 
   <div class="sim-bar" id="simBar" hidden>
     <b>⏰ Demo — simulate:</b>
@@ -385,7 +411,7 @@
       <p style="margin-top:12px"><a href="#missed-call-roi">Not sure what missed calls cost you? Work it out in 30 seconds ↓</a></p>
         <li><b>Not sure yet? AI audit Rs 1,999–4,999</b>, 7 days, credited in full toward any build started within 14 days.</li>
       </ul>
-      <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">WhatsApp Swarnnim about your clinic →</a></p>
+      <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get a sample bot for my clinic →</a></p>
       <p class="fine">50% advance, balance on go-live. Written scope before work starts. Live and tested on your phone in 7 days, or week 2 is free until it is.</p>
     </div>
   </div>
@@ -631,6 +657,9 @@ document.querySelectorAll('.lang-toggle button')
   }));
 const $ = s => document.querySelector(s);
 const msgs = $('#msgs'), chipsEl = $('#chips'), input = $('#input'), debugEl = $('#debug');
+/* R13 (F3): the intent/confidence strip is Sam-only — visible only with
+   ?debug=1 in the URL. Visitors never see it; Sam appends ?debug=1 to test. */
+const DEBUG_MODE = new URLSearchParams(location.search).get('debug') === '1';
 const now = () => new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
 
 /* ================= rendering ================= */
@@ -676,6 +705,7 @@ async function botSay(text, delay){
   if (state.voiceReplies && 'speechSynthesis' in window) speakText(text);
 }
 function setChips(list){
+  var hadFocus = chipsEl.contains(document.activeElement); /* Round 13: the focused chip is about to be destroyed with the old row — remember it before clearing. */
   chipsEl.innerHTML='';
   list.forEach(c=>{
     const b=document.createElement('button');
@@ -683,9 +713,14 @@ function setChips(list){
     b.onclick=()=>{ addMsg(c.label,'user'); handleChip(c); };
     chipsEl.appendChild(b);
   });
+  /* Round 13: without this, focus drops to <body> when the focused chip is
+     destroyed with the old row. Land on the first new chip (the row is the
+     user's place), or on the composer when the row is now empty. Only when
+     focus was in the row — a user who tabbed elsewhere is never pulled back. */
+  if (hadFocus) { var t = chipsEl.querySelector('.chip') || input; t.focus(); }
   if (!window.__restoring) announce(list.length ? 'Quick replies: ' + list.map(c=>c.label).join(', ') : '');
 }
-function setDebug(intent, conf){ debugEl.textContent = `intent: ${intent} · confidence: ${conf}`; }
+function setDebug(intent, conf){ if (!DEBUG_MODE) return; debugEl.classList.remove('hidden'); debugEl.textContent = `intent: ${intent} · confidence: ${conf}`; }
 /* ---- round-3: booking progress steps ---- */
 const STEP_ORDER = ['service','doctor','slot','details','done'];
 function setStep(key){
@@ -1411,7 +1446,7 @@ function updateOnlineState(){
   const off = !navigator.onLine;
   document.getElementById('offlineBar').hidden = !off;
   const mic = document.getElementById('micBtn');
-  if (mic) mic.disabled = off;
+  if (mic) { if (off && document.activeElement === mic) input.focus(); /* Round 13: going offline disables micBtn — move focus first, or it drops to <body>. */ mic.disabled = off; }
   if (off) $('#presence').textContent = 'offline — booking still works in this demo';
   else if (!rec) $('#presence').textContent = 'online · replies instantly';
 }

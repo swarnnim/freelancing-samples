@@ -76,6 +76,14 @@
   .chat-head .who span{font-size:12.5px;opacity:.85}
   .icon-btn{background:none;border:none;color:#fff;font-size:19px;cursor:pointer;
     padding:8px;border-radius:50%}
+  /* Round 13: 24px target-size floor (WCAG 2.5.8) for the header icon buttons.
+     The narrow Back "‹" glyph is ~6px wide, so padding alone leaves the button
+     ~22px wide today (~14px after Lane 8's F1d shrink) — it passes today only
+     via the spacing exception (no adjacent targets). A 24px floor removes the
+     reliance; the other three icons already exceed it, and the floor costs at
+     most ~10px of the ~32px slack in Lane 8's row-1 fit, so the name + status
+     still fit (status ~144px against ~166px available at 390px). */
+  .chat-head .icon-btn{min-width:24px;min-height:24px}
   .icon-btn:hover{background:rgba(255,255,255,.14)}
   /* ---------- messages ---------- */
   .msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;
@@ -101,6 +109,15 @@
   @keyframes slideInR{from{opacity:0;transform:translateY(8px) translateX(8px)}to{opacity:1;transform:none}}
   .row.bot{animation:slideInL .22s ease-out}
   .row.user{animation:slideInR .22s ease-out}
+  /* R13: honour the visitor's reduce-motion setting — messages appear
+     without sliding, scrolling jumps instead of gliding, the mic stops
+     pulsing (web.dev prefers-reduced-motion guide). Nothing changes for
+     visitors who have not asked for less motion. */
+  @media (prefers-reduced-motion: reduce){
+    .row.bot,.row.user{animation:none}
+    .msgs{scroll-behavior:auto}
+    .round.mic.listening{animation:none}
+  }
   /* typing indicator */
   .typing{display:inline-flex;gap:4px;padding:12px 14px;background:#fff;border-radius:12px;
     border-top-left-radius:4px;box-shadow:0 1px 1px rgba(0,0,0,.14)}
@@ -144,7 +161,7 @@
   .day b{display:block;font-size:14px}.day span{font-size:11.5px;opacity:.8}
   .day.sel span{opacity:1}
   /* ---------- quick replies + composer ---------- */
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;overflow-x:auto;padding:8px 10px 4px;background:var(--wa-bg)}
   .chip{flex:0 0 auto;border:1.5px solid var(--accent-dark);color:var(--accent-dark);background:#fff;
     border-radius:20px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:44px}
   .chip:hover{background:#e7f8f3}
@@ -320,8 +337,8 @@
 
     <div class="chips" id="chips" role="group" aria-label="Quick replies"></div>
     <div id="chipLive" class="visually-hidden" role="status"></div>
-    <div class="debug" id="debug" aria-hidden="true">intent: — · confidence: — · entities: — · step: greet</div>
-    <div class="debug-cap" id="debugCap" aria-hidden="true">Router scores are the demo’s own per-rule scores, for transparency — not measured accuracy. Measured figures are in the proof strip above (HOLDOUT10).</div>
+    <div class="debug hidden" id="debug" aria-hidden="true">intent: — · confidence: — · entities: — · step: greet</div>
+    <div class="debug-cap hidden" id="debugCap" aria-hidden="true">Router scores are the demo’s own per-rule scores, for transparency — not measured accuracy. Measured figures are in the proof strip above (HOLDOUT10).</div>
 
     <div class="offline-bar" id="offlineBar" role="status" hidden>📶 You're offline — booking still works in this demo (it runs on your device), but voice input needs the internet. Your typed messages are saved as drafts.</div>
     <div class="composer">
@@ -409,7 +426,7 @@
         <li><b>Clinics — WhatsApp Enquiry-to-Booking pilot, Rs 4,999</b>, live in 5 days, 50% advance, 30-day fix warranty, no lock-in.</li>
         <li><b>Not sure yet? AI audit Rs 1,999–4,999</b>, 7 days, credited in full toward any build started within 14 days.</li>
       </ul>
-      <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">WhatsApp Swarnnim about your clinic →</a></p>
+      <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get a sample bot for my clinic →</a></p>
       <p class="fine">50% advance, balance on go-live. Written scope before work starts. Live and tested on your phone in 7 days, or week 2 is free until it is.</p>
     </div>
   </div>
@@ -453,11 +470,15 @@ const SLOT_TIMES = ['09:00','09:30','10:00','10:30','11:00','11:30','16:00','16:
 /* dayIndex (0 = today … 6) -> booked sample times. Production reads the real calendar. */
 const BOOKED = { 0: ['09:00','11:00'], 1: ['10:30'], 2: ['16:00'], 3: [], 4: ['09:30','17:00'], 5: [], 6: ['10:00'] };
 
+/* R13 (F3): the intent/confidence strip is Sam-only — visible only with
+   ?debug=1 in the URL. Visitors never see it; Sam appends ?debug=1 to test
+   the router. The toggle button is hidden too (see syncToggles). */
+const DEBUG_MODE = new URLSearchParams(location.search).get('debug') === '1';
 const state = {
   step: 'greet',            // greet | service | doctor | day | name | phone | confirm | resched_day | cancel_confirm
   service: null, doctor: null, dayIdx: 0, time: null,
   name: null, phone: null, booking: null, strikes: 0,
-  voiceReplies: false, debugOn: true
+  voiceReplies: false, debugOn: DEBUG_MODE
 };
 const $ = s => document.querySelector(s);
 const msgs = $('#msgs'), chipsEl = $('#chips'), input = $('#input'), debugEl = $('#debug');
@@ -516,6 +537,7 @@ async function botSay(text, delay, opts) {
   return Math.round(performance.now() - t0);
 }
 function setChips(list) {
+  const hadFocus = chipsEl.contains(document.activeElement); /* Round 13: the focused chip is about to be destroyed with the old row — remember it before clearing. */
   chipsEl.innerHTML = '';
   list.forEach(c => {
     const b = document.createElement('button');
@@ -523,6 +545,11 @@ function setChips(list) {
     b.onclick = () => { addMsg(c.label, 'user'); handleChip(c); };
     chipsEl.appendChild(b);
   });
+  /* Round 13: without this, focus drops to <body> when the focused chip is
+     destroyed with the old row. Land on the first new chip (the row is the
+     user's place), or on the composer when the row is now empty. Only when
+     focus was in the row — a user who tabbed elsewhere is never pulled back. */
+  if (hadFocus) { const t = chipsEl.querySelector('.chip') || input; t.focus(); }
   /* R4: announce the new quick replies politely (never moves focus). */
   const live = document.getElementById('chipLive');
   if (live) live.textContent = list.length ? 'Quick replies: ' + list.map(c => c.label).join(', ') : '';
@@ -682,6 +709,7 @@ function replayEntry(e) {
 }
 function syncToggles() {
   const dt = document.querySelector('#debugToggle');
+  dt.style.display = DEBUG_MODE ? '' : 'none'; /* R13: the toggle is debug UI too */
   dt.setAttribute('aria-pressed', String(state.debugOn));
   dt.textContent = 'Debug strip: ' + (state.debugOn ? 'on' : 'off');
   debugEl.classList.toggle('hidden', !state.debugOn);
@@ -741,7 +769,7 @@ async function restoreSession() {
     state.dayIdx = s.dayIdx; state.time = s.time;
     state.name = s.name; state.phone = s.phone;
     state.strikes = s.strikes || 0;
-    state.voiceReplies = !!s.voiceReplies; state.debugOn = s.debugOn !== false;
+    state.voiceReplies = !!s.voiceReplies; state.debugOn = DEBUG_MODE && s.debugOn !== false;
     if (s.booking) {
       state.booking = { id: s.booking.id,
         service: SERVICES.find(x => x.id === s.booking.serviceId),
@@ -1697,6 +1725,18 @@ function sendFailed(text, err) {
 }
 $('#sendBtn').onclick = send;
 input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+/* Round 13: arrow-key navigation across quick-reply chips (ported from
+   clinic-bot-demo) — Left/Right moves between chips without leaving the row. */
+chipsEl.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const chips = [...chipsEl.querySelectorAll('.chip')];
+  const i = chips.indexOf(document.activeElement);
+  if (i === -1) return;
+  e.preventDefault();
+  const next = e.key === 'ArrowRight'
+    ? chips[(i + 1) % chips.length] : chips[(i - 1 + chips.length) % chips.length];
+  next.focus();
+});
 /* R5: Esc anywhere returns focus to the composer (ported from v3) — after
    tabbing to chips, slots or the header, one keypress gets the user back to
    typing. Announced politely via #chipLive; focus never moves otherwise. */
@@ -1709,6 +1749,7 @@ document.addEventListener('keydown', e => {
 });
 
 $('#debugToggle').onclick = function () {
+  if (!DEBUG_MODE) return; /* R13: unreachable while the button is hidden */
   state.debugOn = !state.debugOn;
   this.setAttribute('aria-pressed', String(state.debugOn));
   this.textContent = 'Debug strip: ' + (state.debugOn ? 'on' : 'off');
@@ -1749,7 +1790,7 @@ function updateOnlineState() {
   const off = !navigator.onLine;
   document.getElementById('offlineBar').hidden = !off;
   const mic = document.getElementById('micBtn');
-  if (mic) mic.disabled = off;
+  if (mic) { if (off && document.activeElement === mic) input.focus(); /* Round 13: going offline disables micBtn — move focus first, or it drops to <body>. */ mic.disabled = off; }
   if (off) $('#presence').textContent = 'offline — booking still works in this demo';
   else if (!rec) $('#presence').textContent = 'online · replies instantly';
 }
@@ -1772,6 +1813,7 @@ TRY_PROMPTS.forEach(p => {
 });
 
 (async function boot() {
+  syncToggles(); /* R13: hide the debug strip + toggle on a fresh load too */
   /* v5: a saved chat from today resumes mid-flow instead of starting over */
   if (await restoreSession()) return;
   await botSay('Hello! 👋 Welcome to Sunrise Clinic. I can book your appointment in under a minute — or answer timings, fees, doctors and directions.', 1200);

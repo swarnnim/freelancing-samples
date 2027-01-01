@@ -234,7 +234,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
   </div>
   <p class="micro">About 2 minutes, no signup — your numbers stay in this browser, nothing is sent anywhere.</p>
   <div class="stage3d">
-  <div class="ticker">
+  <div class="ticker" tabindex="-1">
     <div class="fine">Value at stake in this one conversation</div>
     <div class="num"><span id="ticker">₹0</span></div>
     <div class="fine" id="tickerNote">Press play. The number ticks up as the customer waits.</div>
@@ -485,7 +485,7 @@ function focusCam(el){
 }
 function play(){
  if(state.playing)return;
- resetReplay();state.playing=true;$("playBtn").disabled=true;$("playBtn").textContent="Playing…";focusCam(document.querySelector('.ticker'));
+ resetReplay();state.playing=true;$("playBtn").disabled=true;$("playBtn").textContent="Playing…";var tk=document.querySelector('.ticker');if(tk)tk.focus();/* R13: playBtn disabled while focused — land on the ticker (the changing content) instead of <body>. Focus moves BEFORE focusCam: if the scroll helper ever throws, the focus move is already done. */focusCam(document.querySelector('.ticker'));
  var s=SCEN[state.scen];var value=num("val");var step=0;var tick=0;
  var tickTimer=setInterval(function(){tick+=value/24;$("ticker").textContent=fmt(tick);$("tickerNote").textContent="Value at stake while the customer waits — one booking/order worth "+fmt(value)+"."},400);
  state.timers.push(tickTimer);

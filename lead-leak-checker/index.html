@@ -531,6 +531,7 @@ body::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:
     if (!target) { setStatus("Enter a valid website link, e.g. https://yourbusiness.com"); return; }
     urlInput.value = target;
     goBtn.disabled = true;
+    urlInput.focus(); /* Round 13: goBtn was just disabled while focused — without this, focus drops to <body> for the whole (possibly long) fetch. The URL field is the natural return point; the #status live region announces progress. */
     resultEl.classList.add("hidden");
     failCard.classList.add("hidden");
     fixesCard.classList.add("hidden");

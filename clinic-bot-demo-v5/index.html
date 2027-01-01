@@ -76,6 +76,14 @@
   .chat-head .who span{font-size:12.5px;opacity:.85}
   .icon-btn{background:none;border:none;color:#fff;font-size:19px;cursor:pointer;
     padding:8px;border-radius:50%}
+  /* Round 13: 24px target-size floor (WCAG 2.5.8) for the header icon buttons.
+     The narrow Back "‹" glyph is ~6px wide, so padding alone leaves the button
+     ~22px wide today (~14px after Lane 8's F1d shrink) — it passes today only
+     via the spacing exception (no adjacent targets). A 24px floor removes the
+     reliance; the other three icons already exceed it, and the floor costs at
+     most ~10px of the ~32px slack in Lane 8's row-1 fit, so the name + status
+     still fit (status ~144px against ~166px available at 390px). */
+  .chat-head .icon-btn{min-width:24px;min-height:24px}
   .icon-btn:hover{background:rgba(255,255,255,.14)}
   /* ---------- messages ---------- */
   .msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;
@@ -408,7 +416,7 @@
         <li><b>Clinics — WhatsApp Enquiry-to-Booking pilot, Rs 4,999</b>, live in 5 days — so the patient who messages at 11pm gets a reply in seconds and a booked slot, not silence until morning. 50% advance, 30-day fix warranty, no lock-in.</li>
         <li><b>Not sure yet? AI audit Rs 1,999–4,999</b>, 7 days, credited in full toward any build started within 14 days.</li>
       </ul>
-      <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">WhatsApp Swarnnim about your clinic →</a></p>
+      <p style="margin-top:12px"><a href="https://wa.me/918450060442?text=Hi%20Swarnnim%2C%20I%20tried%20the%20clinic%20booking%20demo%20—%20please%20send%20me%20a%20sample%20for%20my%20clinic">Get a sample bot for my clinic →</a></p>
       <p class="fine">50% advance, balance on go-live. Written scope before work starts. Live and tested on your phone in 7 days, or week 2 is free until it is.</p>
     </div>
   </div>
@@ -527,6 +535,7 @@ async function botSay(text, delay, opts) {
   return Math.round(performance.now() - t0);
 }
 function setChips(list) {
+  const hadFocus = chipsEl.contains(document.activeElement); /* Round 13: the focused chip is about to be destroyed with the old row — remember it before clearing. */
   chipsEl.innerHTML = '';
   list.forEach(c => {
     const b = document.createElement('button');
@@ -534,6 +543,11 @@ function setChips(list) {
     b.onclick = () => { addMsg(c.label, 'user'); handleChip(c); };
     chipsEl.appendChild(b);
   });
+  /* Round 13: without this, focus drops to <body> when the focused chip is
+     destroyed with the old row. Land on the first new chip (the row is the
+     user's place), or on the composer when the row is now empty. Only when
+     focus was in the row — a user who tabbed elsewhere is never pulled back. */
+  if (hadFocus) { const t = chipsEl.querySelector('.chip') || input; t.focus(); }
   /* R4: announce the new quick replies politely (never moves focus). */
   const live = document.getElementById('chipLive');
   if (live) live.textContent = list.length ? 'Quick replies: ' + list.map(c => c.label).join(', ') : '';
@@ -1768,6 +1782,18 @@ function sendFailed(text, err) {
 }
 $('#sendBtn').onclick = send;
 input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+/* Round 13: arrow-key navigation across quick-reply chips (ported from
+   clinic-bot-demo) — Left/Right moves between chips without leaving the row. */
+chipsEl.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const chips = [...chipsEl.querySelectorAll('.chip')];
+  const i = chips.indexOf(document.activeElement);
+  if (i === -1) return;
+  e.preventDefault();
+  const next = e.key === 'ArrowRight'
+    ? chips[(i + 1) % chips.length] : chips[(i - 1 + chips.length) % chips.length];
+  next.focus();
+});
 /* R5: Esc anywhere returns focus to the composer (ported from v3) — after
    tabbing to chips, slots or the header, one keypress gets the user back to
    typing. Announced politely via #chipLive; focus never moves otherwise. */
@@ -1819,7 +1845,7 @@ function updateOnlineState() {
   const off = !navigator.onLine;
   document.getElementById('offlineBar').hidden = !off;
   const mic = document.getElementById('micBtn');
-  if (mic) mic.disabled = off;
+  if (mic) { if (off && document.activeElement === mic) input.focus(); /* Round 13: going offline disables micBtn — move focus first, or it drops to <body>. */ mic.disabled = off; }
   if (off) $('#presence').textContent = 'offline — booking still works in this demo';
   else if (!rec) $('#presence').textContent = 'online · replies instantly';
 }
