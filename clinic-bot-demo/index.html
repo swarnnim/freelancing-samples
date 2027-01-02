@@ -103,12 +103,23 @@
     .phone{height:760px;border-radius:44px;border:11px solid #1f2c34;
       box-shadow:0 30px 80px rgba(0,0,0,.55)}
     .phone::before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);
-      width:120px;height:26px;background:#1f2c34;border-radius:0 0 16px 16px;z-index:5}
+      width:120px;height:26px;background:#1f2c34;border-radius:0 0 16px 16px;z-index:5;pointer-events:none} /* R14-F5: decorative notch — never swallow taps */
   }
   /* ---------- header ---------- */
+  /* R14 (F6): on a real notched phone (viewport-fit=cover is set) the OS
+     status bar / Dynamic Island reaches ~59px down; the fixed 46px left the
+     top of the avatar + title under it. max(46px, env(...)) keeps 46px on
+     desktop (env() is 0 there) and grows to the real inset on hardware. */
   .chat-head{background:var(--wa-header);color:#fff;display:flex;align-items:center;flex-wrap:wrap;
-    gap:8px;padding:46px 12px 10px}
-  @media(min-width:520px){.chat-head{padding-top:12px}}
+    gap:8px;padding:max(46px, env(safe-area-inset-top, 46px)) 12px 10px}
+  /* R14 (H1): the phone-notch pill (.phone::before) ends at 11px + 26px
+     = 37px below the content top, and it is opaque with z-index 5 — the old
+     12px top padding put the title row underneath it (R13 browser re-check:
+     only "Sun" of "Sunrise Clinic" was visible, the verified tick hidden).
+     44px = 37px pill bottom + 7px air. max(env(...)) keeps the same 44px
+     floor on desktop (env() is 0 on rectangular viewports) and grows it on
+     real notched hardware (see F6). */
+  @media(min-width:520px){.chat-head{padding-top:max(44px, env(safe-area-inset-top, 44px))}}
   /* R13: at desktop width the name + verified tick and the status line each
      sit on one line (F1); the header now has room for them, see lane file. */
   @media(min-width:520px){.chat-head .who b,.chat-head .who span{white-space:nowrap}}
@@ -1823,6 +1834,7 @@ function moreChips(){
   <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
 </div>
 <style>
+html{scroll-padding-bottom:calc(186px + env(safe-area-inset-bottom))}
 .demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:11px 20px;font-size:.92rem;white-space:nowrap}
 .demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:11px 12px}

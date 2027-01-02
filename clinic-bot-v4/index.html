@@ -60,13 +60,22 @@
   @media(min-width:520px){
     .phone{border-radius:44px;border:11px solid #1f2c34;box-shadow:0 30px 80px rgba(0,0,0,.55)}
     .phone::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
-      width:120px;height:22px;background:#1f2c34;border-radius:0 0 14px 14px;z-index:5}
+      width:120px;height:22px;background:#1f2c34;border-radius:0 0 14px 14px;z-index:5;pointer-events:none} /* R14-F5: decorative notch — never swallow taps */
   }
   @media(max-width:519px){.phone{height:calc(100vh - 130px)}}
   /* ---------- chat header ---------- */
+  /* R14 (F6): on a real notched phone (viewport-fit=cover is set) the OS
+     status bar / Dynamic Island reaches ~59px down; the fixed 30px left the
+     top of the avatar + title under it. max(30px, env(...)) keeps 30px on
+     desktop (env() is 0 there) and grows to the real inset on hardware. */
   .chat-head{background:var(--wa-header);color:#fff;display:flex;align-items:center;
-    gap:10px;padding:30px 12px 10px}
-  @media(min-width:520px){.chat-head{padding-top:12px}}
+    gap:10px;padding:max(30px, env(safe-area-inset-top, 30px)) 12px 10px}
+  /* R14 (H1): the notch pill ends at 0px + 22px = 22px; the old 12px top
+     padding let it clip the top of "Sunrise Clinic" and partly cover the
+     verified tick (R13 browser re-check). 30px = 22px pill bottom + 8px air;
+     max(env(...)) keeps 30px on desktop and grows it on real notched
+     hardware (see F6). */
+  @media(min-width:520px){.chat-head{padding-top:max(30px, env(safe-area-inset-top, 30px))}}
   .avatar{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
     font-size:22px;font-weight:700;color:#fff;
     background:linear-gradient(135deg,#00a884,#008069 55%,#075e54)}
@@ -1829,6 +1838,7 @@ TRY_PROMPTS.forEach(p => {
   <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
 </div>
 <style>
+html{scroll-padding-bottom:calc(186px + env(safe-area-inset-bottom))}
 .demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:11px 20px;font-size:.92rem;white-space:nowrap}
 .demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:11px 12px}

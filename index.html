@@ -35,7 +35,7 @@
   --surface2:rgba(255,255,255,.08); --line:rgba(255,255,255,.12);
   --accent:#25D366; --accent-dark:#128C7E; --teal:#2dd4bf; --gold:#f5c518;
 }
-html{scroll-behavior:auto;scroll-padding-top:96px} /* R8 visual fix 2: 70px gave 12px over the 58px nav + 3px progress bar; 96px gives 38px */
+html{scroll-behavior:auto;scroll-padding-top:96px;scroll-padding-bottom:calc(186px + env(safe-area-inset-bottom))} /* R8 visual fix 2: 70px gave 12px over the 58px nav + 3px progress bar; 96px gives 38px */
 section[id]{scroll-margin-top:96px} /* R8 visual fix 2: see scroll-padding note */
 :focus-visible{outline:3px solid #25D366;outline-offset:3px;border-radius:4px}
 .skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
@@ -1627,6 +1627,10 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
     phone.add(pulses);
     var pulseDummy = new THREE.Object3D();
     var pulsePos = new THREE.Vector3(), pulseTan = new THREE.Vector3(), pulseAim = new THREE.Vector3();
+    /* R14 L1 P1: preallocated temps for the allocation-free tangent below
+       (and the reply pulse, P2) — Curve.getTangent allocates 2 fresh
+       Vector3 per call, 240/frame at 120 pulses. */
+    var pulseTanA = new THREE.Vector3(), pulseTanB = new THREE.Vector3();
 
     /* Bot-reply emerald pulse: rides spline A (~1.2 s); the card nearest the
        spline start springs +0.12 Z. Triggered by CustomEvent('bot-reply'). */
@@ -2123,8 +2127,27 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
         wasting 60 getPointAt + getTangentAt + setMatrixAt calls per frame */
         var arc = pi2 < 60 ? arcA : arcB;
         var u2 = (((pi2 % 60) / 60) + t * 0.12 + (arc === arcB ? 0.5 : 0)) % 1;
-        arc.getPointAt(u2, pulsePos);
-        arc.getTangentAt(u2, pulseTan);
+        /* R14 L1 P0: one arc-length mapping per pulse — getPointAt(u)
+           and getTangentAt(u) each run getUtoTmapping(u) (binary search
+           over the 200-division length cache, three r187 Curve.js), so
+           the old pair paid the search twice for the same u2.
+           getPointAt(u) is exactly getPoint(getUtoTmapping(u)) by
+           definition, so hoisting the mapping changes no value (the
+           harness proves it bit-identical over a 240-point u-sweep). */
+        var pt = arc.getUtoTmapping(u2);
+        arc.getPoint(pt, pulsePos);
+        /* R14 L1 P1: allocation-free tangent — Curve.getTangent(t)
+           (three r187) calls getPoint(t +/- 0.0001) with NO target, so it
+           allocated 2 fresh Vector3 per pulse per frame. This is the same
+           formula (delta 0.0001, clamped to [0,1], pt2-pt1 normalized)
+           into the preallocated temps above, so the tangent is
+           bit-identical and nothing allocates. Pinned to the
+           three@0.187.0 formula; re-check if three is ever bumped. */
+        var tanT1 = pt - 0.0001; if (tanT1 < 0) tanT1 = 0;
+        var tanT2 = pt + 0.0001; if (tanT2 > 1) tanT2 = 1;
+        arc.getPoint(tanT1, pulseTanA);
+        arc.getPoint(tanT2, pulseTanB);
+        pulseTan.copy(pulseTanB).sub(pulseTanA).normalize();
         pulseDummy.position.copy(pulsePos);
         pulseAim.copy(pulsePos).add(pulseTan);
         pulseDummy.lookAt(pulseAim);
@@ -2138,8 +2161,20 @@ html.tier-3 [data-tilt]{transition:transform .25s ease}
         replyT += dt / 1.2;
         if (replyT >= 1) { replyActive = false; replyPulse.visible = false; }
         else {
-          arcA.getPointAt(replyT, pulsePos);
-          arcA.getTangentAt(replyT, pulseTan);
+          /* R14 L1 P2: same treatment as the pulse loop (P0+P1) for
+             the single bot-reply pulse — one mapping, allocation-free
+             tangent — so no getPointAt/getTangentAt pair remains in
+             frame() except the two camera-curve samples (camCurve /
+             lookCurve), which take no tangent. Saving here is one
+             mapping + 2 allocations per frame for ~1.2 s per trigger;
+             the value is consistency, not the saving. */
+          var rpt = arcA.getUtoTmapping(replyT);
+          arcA.getPoint(rpt, pulsePos);
+          var rtanT1 = rpt - 0.0001; if (rtanT1 < 0) rtanT1 = 0;
+          var rtanT2 = rpt + 0.0001; if (rtanT2 > 1) rtanT2 = 1;
+          arcA.getPoint(rtanT1, pulseTanA);
+          arcA.getPoint(rtanT2, pulseTanB);
+          pulseTan.copy(pulseTanB).sub(pulseTanA).normalize();
           pulseDummy.position.copy(pulsePos);
           pulseAim.copy(pulsePos).add(pulseTan);
           pulseDummy.lookAt(pulseAim);

@@ -560,12 +560,17 @@ function syncFaces(){
 function flipTo(angle, done) {
   $("flipper").classList.toggle("flipped", angle === 180);
   syncFaces();
+  /* Round 14: the GSAP flip + camera dolly ran at fixed durations with no
+     reduced-motion check (2.3.3) — the `reduced` flag at :593 is scoped
+     inside the tilt IIFE and never reaches here. Under reduce the flip is
+     instant: same content change, no motion. */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (window.gsap) {
     var tl = gsap.timeline({ onComplete: done || undefined });
-    tl.to("#flipper", { rotationY: angle, duration: 0.85, ease: "power2.inOut" }, 0);
-    tl.to(cam, { z: 5.2, duration: 0.425, ease: "power2.out", onUpdate: applyCam }, 0);
-    tl.to(cam, { z: 4.4, duration: 0.425, ease: "power2.in", onUpdate: applyCam }, 0.425);
-  } else if (done) { setTimeout(done, 850); }
+    tl.to("#flipper", { rotationY: angle, duration: reduceMotion ? 0 : 0.85, ease: "power2.inOut" }, 0);
+    tl.to(cam, { z: 5.2, duration: reduceMotion ? 0 : 0.425, ease: "power2.out", onUpdate: applyCam }, 0);
+    tl.to(cam, { z: 4.4, duration: reduceMotion ? 0 : 0.425, ease: "power2.in", onUpdate: applyCam }, reduceMotion ? 0 : 0.425);
+  } else if (done) { setTimeout(done, reduceMotion ? 0 : 850); }
 }
 applyCam();
 $("flipBtn").onclick=()=>{ startClock(); flipTo(180); flipDone=true;
@@ -681,6 +686,7 @@ $("dlBtn").onclick=()=>{ const blob=new Blob([summaryText()+"\n\nAssumptions: mo
   <a class="demo-cta-link" href="https://swarnnim.github.io/freelancing-samples/#pricing">See prices →</a>
 </div>
 <style>
+html{scroll-padding-bottom:calc(186px + env(safe-area-inset-bottom))}
 .demo-cta{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(7,10,9,.94);border-top:1px solid rgba(37,211,102,.45);color:#f2f5f3;font-size:.95rem;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .demo-cta-btn{background:#25D366;color:#062b16;font-weight:700;border-radius:999px;text-decoration:none;padding:11px 20px;font-size:.92rem;white-space:nowrap}
 .demo-cta-link{color:#25D366;font-weight:700;white-space:nowrap;padding:11px 12px}

@@ -26,7 +26,9 @@
 <meta name="twitter:image" content="https://swarnnim.github.io/freelancing-samples/og-image.png">
 <meta name="theme-color" content="#0f1f2e">
 <style>
-html{scroll-padding-top:144px}
+html{scroll-padding-top:144px;scroll-padding-bottom:calc(186px + env(safe-area-inset-bottom))}
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#25D366;color:#062b16;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+.skip-link:focus{top:12px}
 *{box-sizing:border-box}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0f1f2e;color:#eaf2f8;margin:0;line-height:1.55}
 a{color:#8fd3ff}
@@ -176,6 +178,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
 </script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <!-- ROUND7-3D-SCENE-START --><div class="scene" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><span class="beam"></span></div><!-- ROUND7-3D-SCENE-END -->
 <header id="top">
   <div class="wrap nav">
@@ -189,7 +192,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
   </div>
 </header>
 <div class="banner">SAMPLE DEMO — fictional builder · code-first build structured for a direct Blutui port · not hosted on Blutui yet</div>
-<main class="wrap">
+<main id="main" tabindex="-1" class="wrap">
   <section class="hero">
     <h1>Homes built around the way you live.</h1>
     <p>Boutique builder, six current listings. Every home below is structured content — one record per home — so the sales team can edit price, status or photos without touching the design. That is the whole point of this demo.</p>
@@ -317,6 +320,7 @@ button:active,.btn:active{transform:translateY(0) translateZ(2px)}
 </footer>
 <script>
 var DATA=JSON.parse(document.getElementById('listings-data').textContent);
+var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; /* Round 14: the smooth scrolls below must honour the preference (2.3.3) — the `reduce` flag in the later script block is never consulted here. */
 function inr(n){
   if(n>=10000000){ return '₹'+(n/10000000).toFixed(2)+' Cr'; }
   return '₹'+Math.round(n/100000)+' L';
@@ -392,7 +396,7 @@ function showCompare(){
     +row('Status',function(h){return h.status==='reserved'?'Reserved':'Available';})
     +row('About',function(h){return h.blurb;})
     +'</table></div><p><a class="btn ghost" href="#/homes/'+hs[0].slug+'">View '+hs[0].name+' →</a> <a class="btn ghost" href="#/homes/'+hs[1].slug+'">View '+hs[1].name+' →</a></p>';
-  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  box.scrollIntoView({behavior:(prefersReducedMotion?'auto':'smooth'),block:'nearest'});
 }
 var sel=document.getElementById('f-home');
 DATA.forEach(function(h){var o=document.createElement('option');o.value=h.slug;o.textContent=h.name+' — '+inr(h.price);sel.appendChild(o);});
@@ -412,7 +416,7 @@ function show(slug){
   document.getElementById('close-detail').addEventListener('click',function(){location.hash='#/homes';});
   document.getElementById('enquire-home').addEventListener('click',function(){
     sel.value=h.slug;
-    document.getElementById('enquire').scrollIntoView({behavior:'smooth'});
+    document.getElementById('enquire').scrollIntoView({behavior:(prefersReducedMotion?'auto':'smooth')});
     document.getElementById('f-name').focus();
   });
   document.getElementById('copy-link').addEventListener('click',function(){
@@ -421,7 +425,7 @@ function show(slug){
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){document.getElementById('copy-note').textContent='Copy this link: '+url;});}
     else{document.getElementById('copy-note').textContent='Copy this link: '+url;}
   });
-  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  box.scrollIntoView({behavior:(prefersReducedMotion?'auto':'smooth'),block:'nearest'});
 }
 document.getElementById('cards').addEventListener('click',function(e){
   if(e.target.matches('input[data-compare]'))return;
